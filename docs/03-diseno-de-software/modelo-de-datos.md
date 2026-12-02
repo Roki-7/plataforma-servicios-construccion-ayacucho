@@ -24,13 +24,14 @@ El diagrama usa la notación pata de gallo: una línea doble indica «uno», el 
 | prestadores_perfiles, prestadores_especialidades, prestadores_zonas, prestadores_trabajos, prestadores_fotografias, prestadores_objetos_pendientes | Prestadores | Perfil profesional, especialidades y zonas declaradas, trabajos anteriores y sus fotografías, y tareas técnicas de preparación y purga de objetos (002). La verificación pertenece a la 012. |
 | catalogo_clasificaciones, catalogo_servicios, catalogo_distritos, catalogo_proyeccion_prestadores, catalogo_revision_oferta, catalogo_confirmaciones_desactivacion | Catálogo y búsqueda | Categorías y subcategorías, servicios, distritos de cobertura, proyección de búsqueda, revisión durable de la oferta y confirmaciones temporales de desactivación (002). |
 | administracion_permisos, administracion_constancias, administracion_aprobaciones, administracion_auditoria | Administración e incidencias | Permiso persistente de gestión de categorías, constancias y aprobaciones del alta inicial y auditoría inmutable de RF39 (002). |
-| solicitudes | Solicitudes y visitas | Necesidad del cliente, tipo (dirigida o publicada), estado y versión. |
-| cotizaciones | Cotizaciones | Oferta del prestador para una versión de la solicitud, con importe y vigencia. |
+| solicitudes, solicitudes_versiones, solicitudes_bitacora, solicitudes_archivos, solicitudes_objetos_pendientes | Solicitudes y visitas (003) | Necesidad del cliente (dirigida o publicada; borrador, abierta o cerrada), sus versiones de trabajo inmutables, la bitácora del dueño, las fotografías y las preparaciones y purgas de objetos. |
+| cotizaciones, cotizaciones_versiones, cotizaciones_aclaraciones | Cotizaciones (003) | Oferta del prestador sobre una solicitud, sus versiones inmutables (importe, plazo y vigencia) y el hilo de aclaraciones. |
 | contrataciones | Contrataciones y acuerdos | Estado de la contratación, versión y fecha límite de confirmación. |
 | versiones_acuerdo | Contrataciones y acuerdos | Condiciones aceptadas por ambas partes; nunca se sobrescriben. |
 | avances y pagos_registrados | Seguimiento y pagos registrados | Avances del trabajo y pagos directos declarados y confirmados. |
 | calificaciones | Calificaciones | Una calificación por contratación finalizada. |
 | avisos_pendientes | Notificaciones | Avisos guardados en la misma transacción y enviados después (Outbox). |
+| avisos_negocio | Notificaciones (003) | Aviso REGISTRADO de la primera publicación de una dirigida, de un cambio relevante y del cierre, con solo identificadores. La 003 los registra y no los entrega ni los lee (006); es independiente de `avisos_pendientes`. |
 | claves_idempotencia | Infraestructura compartida | Resultado de cada petición crítica para responder igual a un reintento. |
 
 Cada módulo modifica solo sus tablas. Cuando necesita datos de otro módulo, usa su operación pública. En el diseño general las claves foráneas entre módulos aseguran la integridad sin autorizar escrituras cruzadas; **en la 002 materializada las referencias entre módulos no usan claves foráneas** (`cuenta_id`, `prestador_id` de la proyección y de los servicios, `categoria_id` de las especialidades) sino la validación por las APIs públicas dentro de la misma transacción. Las claves foráneas existen solo dentro de cada módulo.
@@ -87,6 +88,25 @@ Las migraciones aditivas de la 002 (1795000000001 a 1795000000009, junto a las o
 | administracion_constancias, administracion_aprobaciones | Constancia previa del alta inicial y aprobación firmada que la consume. | Quien firma y quien ejecuta son distintos; motivo obligatorio; una aprobación por constancia. |
 | administracion_auditoria | Responsable, aprobación, fecha UTC, acción, recurso y motivo. | Inmutable (sin `UPDATE`, `DELETE` ni `TRUNCATE`); índice por recurso y fecha. |
 | restauracion_002 | Puerta de restauración con estado y espacio de Redis; **se crea solo en la base restaurada**, no en la de origen. | Impide arrancar réplicas sobre una base restaurada hasta validar todo. |
+
+### Persistencia de Solicitudes y cotizaciones (003)
+
+Las tablas de la 003 no tienen claves foráneas hacia tablas de otros módulos: los identificadores externos (categoría, prestador, servicio y cuentas) se validan al escribir mediante las APIs públicas y se guardan como identificadores. Detalle completo en `specs/003-solicitudes-y-cotizaciones/data-model.md`. Migraciones aditivas `1796000000001` (Solicitudes), `1796000000002` (Cotizaciones) y `1796000000003` (Notificaciones), posteriores a las de la 002.
+
+| Tabla | Propiedad y contenido | Restricciones y límites |
+|---|---|---|
+| solicitudes | Dueño (`cliente_cuenta_id`, nunca expuesto), tipo `DIRIGIDA`/`PUBLICADA`, estado `BORRADOR`/`ABIERTA`/`CERRADA`, destinatario, campos del trabajo, `compartir_fotografias`, `version` (control) y `version_trabajo`. | Dominios cerrados, `PUBLICADA` sin destinatario, campos obligatorios al publicar, `(publicada_en IS NOT NULL) = (version_trabajo >= 1)`, contadores de archivos de 0 a 5; disparadores de inmutabilidad tras publicar, de terminalidad y de no borrado. |
+| solicitudes_versiones | Copia inmutable de cada versión de trabajo (1, 2, …) con el conjunto de archivos. | Clave `(solicitud_id, numero)`, numeración consecutiva por disparador, sin `UPDATE` ni `DELETE`. |
+| solicitudes_bitacora | Sucesos del dueño (creada, editada, publicada, privacidad cambiada, cerrada). | Solo para el dueño; inmutable. |
+| solicitudes_archivos | Referencia a un objeto del bucket privado: estado `PREPARANDO`/`PREPARADO`/`CONFIRMADO`/`DESCARTADO`/`ELIMINADO`, clave opaca, WebP, bytes, dimensiones y SHA-256. | Clave única con la forma `solicitudes/<solicitud>/<archivo>`; el disparador impide cambiar identidad y contenido y valida las transiciones, y otro mantiene los contadores de la solicitud. |
+| solicitudes_objetos_pendientes | Entradas `PREPARACION` (a las 24 h) y `PURGA` de limpieza física, con reserva temporal e intentos. | Sobrevive a reinicios; la limpieza no toca archivos en carga. |
+| cotizaciones | Una por prestador y solicitud mientras no esté retirada: estado `ACTIVA`/`RETIRADA`, `version` y `version_actual`. | Índice único parcial `(solicitud_id, prestador_id) WHERE estado <> 'RETIRADA'`; una retirada es de solo lectura. |
+| cotizaciones_versiones | Versión inmutable: tipo `ESTIMADA`/`DEFINITIVA`, alcance, importe en céntimos, plazo, condiciones y vigencia. | Clave `(cotizacion_id, numero)`; reglas de campos por tipo; sin `UPDATE` ni `DELETE`. |
+| cotizaciones_aclaraciones | Mensaje de texto plano (hasta 1 000 caracteres), autor (cliente o prestador) y versión de la cotización. | Numeración 1 a 20 por hilo, única; inmutables. |
+| avisos_negocio | Aviso del tipo `SOLICITUD_DIRIGIDA_PUBLICADA`, `SOLICITUD_CAMBIADA` o `SOLICITUD_CERRADA`, solo con identificadores. | Estado siempre `REGISTRADO`; clave lógica única `tipo:solicitud:versión:cuenta`; se escribe en la misma transacción que el cambio. |
+| restauracion_003 | Puerta de restauración (`CERRADO`/`ABIERTO`); **se crea solo en la base restaurada**. | Impide arrancar la 003 sobre una base `ayacucho_003_restauracion_*` hasta validar todo. |
+
+Los índices parciales de oportunidades (`solicitudes_oportunidades`, `solicitudes_dirigidas_abiertas`) y de «mis solicitudes» (`solicitudes_por_cliente`, `solicitudes_dirigidas_del_prestador`) se confirmaron con `EXPLAIN` sobre 20 000 solicitudes y 40 000 cotizaciones ficticias (ver `implementation-status.md`). **Respaldo de la 003.** El volcado incluye todas las tablas; el inventario de objetos sale de `solicitudes_archivos` (estados `PREPARADO` y `CONFIRMADO`) y el manifiesto se guarda cifrado (`specs/003-solicitudes-y-cotizaciones/operacion.md`).
 
 **Inventario de referencias y respaldo coordinado.** El inventario canónico de objetos es `prestadores_fotografias` (referencias vigentes) más `prestadores_objetos_pendientes` (preparaciones y purgas). El manifiesto privado del respaldo enlaza ese inventario con el volcado PostgreSQL del mismo corte, junto con las claves y sumas de verificación de los objetos saneados. Al restaurar, se reconcilian referencias, preparaciones y purgas contra los objetos antes de reactivar el limpiador y el acceso público, y se asigna un espacio de claves de Redis nuevo. Un respaldo solo es compatible con la lista exacta de migraciones del código que lo restaura.
 

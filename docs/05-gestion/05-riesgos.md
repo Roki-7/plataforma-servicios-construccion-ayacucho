@@ -15,11 +15,15 @@ Probabilidad e impacto: Alta (A), Media (M) o Baja (B).
 | R09 | El tiempo del curso no alcanza para todas las funcionalidades | A | M | Priorización MoSCoW y líneas de corte ([02](02-backlog-y-sprints.md#3-líneas-de-corte)) | Plan de contingencia |
 | R10 | El asistente de IA genera código que no respeta la arquitectura | M | M | Constitución, pruebas de arquitectura (PR12) y revisión de cada pull request | Requiere pruebas y revisión |
 | R11 | Un desacuerdo entre cliente y prestador sobre pagos directos | M | M | Registro de pagos declarados y confirmados, con historial (RC10) | Reducido por diseño; la plataforma no procesa dinero |
+| R12 | **Problema operativo independiente de la 002.** La limpieza física del portafolio (`LimpiezaPortafolio`) no está conectada a ningún proceso ni comando: solo la instancian las pruebas. Los objetos de portafolio retirados o caducados siguen existiendo físicamente hasta que alguien ejecute esa limpieza | M | M | La 003 cableó la suya propia (proceso periódico y comandos `solicitudes:limpiar:003` y `solicitudes:verificar:003`) y **no modifica la 002**. Decisión del Product Owner: conectar la limpieza del portafolio en una tarea propia de la 002 o asumir el riesgo | **Abierto: decisión del Product Owner.** No se corrige dentro de la 003 |
+| R13 | **Retención física temporal de fotografías de solicitudes (003, P2).** Si el monolito está detenido, los objetos vencidos permanecen en el almacenamiento hasta que el proceso de limpieza (cada 300 s, con control a los 900 s) se reanude. No hay borrado físico automático a las 24 horas | M | B | Los objetos son inaccesibles desde la API desde la caducidad lógica (24 h) y no hay enlaces públicos ni firmados; `solicitudes:verificar:003` detecta el retraso (`specs/003-solicitudes-y-cotizaciones/operacion.md`) | Riesgo residual aceptado a decidir por el Product Owner |
+| R14 | **Respaldo y restauración de la 003 solo ensayados con datos ficticios.** OP-301 a OP-304 se ejercitaron en local (bases y prefijos descartables y una restauración de la instancia de validación a un destino nuevo), pero no se ejecutan en la integración continua ni se han probado con datos reales, otro servidor, réplicas ni volúmenes grandes | M | A | La 003 **no se usa con datos reales** hasta que el Product Owner acepte la evidencia (OP-307); designar al responsable operativo y repetir el ensayo en la infraestructura de despliegue | **Abierto: requisito previo al uso con datos reales** |
 
 ## Riesgos reducidos por diseño frente a riesgos que requieren pruebas o monitoreo
 
 - **Reducidos por diseño:** R01, R03, R04, R07, R08 y R11. La arquitectura ya incluye la solución; las pruebas confirman que funciona.
 - **Requieren pruebas o monitoreo continuo:** R02, R05, R06 y R10. Dependen de la implementación y del uso real.
+- **Operativos de la 002 y la 003, para decisión del Product Owner:** R12, R13 y R14.
 - **Riesgo del proyecto:** R09, que se gestiona con el backlog y las líneas de corte.
 
 ---

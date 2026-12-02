@@ -6,11 +6,17 @@ import { cargarConfiguracion } from './configuracion.js';
 import { cargarConfiguracion002 } from './configuracion-002.js';
 import { crearAplicacion } from './app.module.js';
 import { entornoTrasRestauracion } from './puerta-restauracion-002.js';
+import { entornoTrasRestauracion003 } from './puerta-restauracion-003.js';
 import { crearAplicacionCompleta002 } from './aplicacion-002.js';
+import { crearAplicacionCompleta003 } from './aplicacion-003.js';
+import { cargarConfiguracion003 } from './configuracion-003.js';
+import { iniciarLimpiezaPeriodica003 } from './solicitudes-003.js';
+import { leerConfiguracionDeLimpieza, limpiezaPorOmision } from '../modulos/solicitudes/infraestructura/archivos/limpieza-solicitudes.js';
+import { SolicitudesS3 } from '../modulos/solicitudes/infraestructura/archivos/solicitudes-s3.js';
 import { ClienteRedis002 } from '../modulos/catalogo/infraestructura/cache/cliente-redis.js';
 import { PortafolioS3 } from '../modulos/prestadores/infraestructura/archivos/portafolio-s3.js';
 
-export type Composicion = 'base' | 'oferta-002';
+export type Composicion = 'base' | 'oferta-002' | 'oferta-003';
 
 /**
  * Composición que arranca el punto de entrada. Por omisión es la base de Usuarios y acceso (17 operaciones), igual que antes de la 002. La composición completa
@@ -20,12 +26,15 @@ export function composicionSolicitada(env: NodeJS.ProcessEnv): Composicion {
   const valor = env['COMPOSICION'];
   if (valor === undefined || valor === '' || valor === 'base') return 'base';
   if (valor === 'oferta-002') return 'oferta-002';
-  throw new Error('COMPOSICION no es válida: use base u oferta-002.');
+  if (valor === 'oferta-003') return 'oferta-003';
+  throw new Error('COMPOSICION no es válida: use base, oferta-002 u oferta-003.');
 }
 
 /** Composición base: solo Usuarios y acceso (17 operaciones). Con COMPOSICION=oferta-002 arranca la composición completa de la 002. */
 export async function iniciar(): Promise<{ readonly cerrar: () => Promise<void> }> {
-  if (composicionSolicitada(process.env) === 'oferta-002') return iniciarOferta002(process.env);
+  const composicion = composicionSolicitada(process.env);
+  if (composicion === 'oferta-002') return iniciarOferta002(process.env);
+  if (composicion === 'oferta-003') return iniciarOferta003(process.env);
   const config = cargarConfiguracion();
   const { app } = await crearAplicacion(config);
   await app.listen(config.puerto, config.validacion ? '127.0.0.1' : '0.0.0.0');
@@ -54,6 +63,40 @@ export async function iniciarOferta002(entorno: NodeJS.ProcessEnv = process.env)
     return { cerrar: () => app.close() };
   } catch (error) { cliente.destroy(); redis.cerrar(); throw error; }
 }
+
+/**
+ * Composición completa de la 003 (T088): las 17 operaciones de la 001, las 23 de la 002 y las 18 de la 003, **58 en total**. El ensamblador exige los controladores de las cuatro historias y
+ * aborta el arranque si el router no coincide exactamente con la unión de los tres contratos. Las migraciones se aplican antes con `db:migrate:003`. Una base de restauración solo arranca con
+ * su puerta ABIERTA y con el espacio Redis nuevo. Arranca además el proceso periódico de limpieza física de archivos de solicitudes.
+ */
+export async function iniciarOferta003(entorno: NodeJS.ProcessEnv = process.env): Promise<{ readonly cerrar: () => Promise<void> }> {
+  const inicial = cargarConfiguracion003(entorno);
+  // Una base restaurada solo arranca si la restauración de la 003 se completó (puerta ABIERTA) y con el espacio Redis nuevo que esa restauración fijó.
+  const env = await entornoTrasRestauracion003(inicial.databaseUrl, entorno);
+  const config = cargarConfiguracion003(env);
+  const limpieza = leerConfiguracionDeLimpieza(env);
+  const cliente = new S3Client({ endpoint: config.s3.endpoint, region: config.s3.region, forcePathStyle: true, requestChecksumCalculation: 'WHEN_REQUIRED',
+    credentials: { accessKeyId: config.s3.accessKeyId, secretAccessKey: config.s3.secretAccessKey } });
+  // El adaptador de Catálogo reserva el prefijo 002. La instancia de validación sigue siendo la Redis dedicada de 003.
+  const espacio = env['REDIS_NAMESPACE'];
+  const redis = new ClienteRedis002({
+    ...env,
+    REDIS_NAMESPACE: espacio?.replace(/^ayacucho:003:/, 'ayacucho:002:003:'),
+  });
+  const cache = { almacen: redis, entorno: config.validacion ? 'validacion' : 'produccion' };
+  let detenerLimpieza: (() => Promise<void>) | undefined;
+  try {
+    const almacen = new SolicitudesS3(cliente, config.s3.bucket);
+    const { app, db } = await crearAplicacionCompleta003(config, { prestadores: { almacen: new PortafolioS3(cliente, config.s3.bucket) }, busqueda: { cache }, categorias: { cache }, solicitudes: { almacen } });
+    detenerLimpieza = iniciarLimpiezaPeriodica003(db, almacen, limpieza.intervaloSegundos, { ...limpiezaPorOmision, umbralSegundos: limpieza.umbralSegundos },
+      conteos => process.stdout.write(`Limpieza periódica 003: ${JSON.stringify(conteos)}\n`));
+    app.getHttpServer().once('close', () => { void detenerLimpieza?.(); cliente.destroy(); redis.cerrar(); });
+    await app.listen(config.puerto, config.validacion ? '127.0.0.1' : '0.0.0.0');
+    process.stdout.write('Backend iniciado con Usuarios y acceso, Prestadores, Catálogo, Administración, Solicitudes y Cotizaciones (58 operaciones).\n');
+    return { cerrar: () => app.close() };
+  } catch (error) { await detenerLimpieza?.(); cliente.destroy(); redis.cerrar(); throw error; }
+}
+export const iniciarValidacion003 = iniciarOferta003;
 
 /** Nombre anterior de la composición completa en validación. Se conserva para `start:validation:002` y las pruebas. */
 export const iniciarValidacion002 = iniciarOferta002;

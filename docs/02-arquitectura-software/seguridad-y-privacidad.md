@@ -89,6 +89,39 @@ Una misma cuenta puede tener los perfiles de cliente y de prestador; los permiso
 - **Privacidad del respaldo de la 002.** El manifiesto privado enlaza el volcado de PostgreSQL con el inventario de objetos del mismo corte; los artefactos del respaldo se cifran con una clave que vive fuera del repositorio y el directorio del respaldo debe estar fuera de él. Ninguna credencial aparece en procesos, argumentos, registros ni artefactos. La restauración se hace solo en destinos nuevos y mantiene cerrada la puerta de arranque hasta validar todo; después se asigna un espacio de claves de Redis nuevo. Los respaldos y sus claves contienen datos de la plataforma y se custodian como tales.
 - **Redis.** Solo contiene datos públicos de lectura; permisos, sesiones y datos privados nunca se guardan en caché.
 
+## 8. Solicitudes y cotizaciones (003)
+
+El acceso de un prestador a una solicitud es la **unión de tres títulos independientes** (FR-324): (a) ser destinatario de una dirigida, (b) ser compatible con una publicada ABIERTA (servicio publicado y elegible cuya categoría coincide y cobertura del distrito; la especialidad declarada no basta, FR-334) o (c) ser autor de una cotización no retirada. El servidor decide por la identidad de la sesión, nunca por el cuerpo. Una cuenta con ambos perfiles se evalúa según su papel en cada operación. «Autor retirado» es quien retiró su cotización y no tiene otro título: conserva solo la lectura de su propia cotización y de su hilo.
+
+| Operación | Visitante | Cliente dueño | Destinatario (a) | Compatible (b) | Autor no retirado (c) | Autor retirado | Otra cuenta |
+|---|---|---|---|---|---|---|---|
+| Crear, editar y cerrar solicitud propia | No | Sí | No | No | No | No | No |
+| Ver un borrador | No | Sí | No | No | No | No | No |
+| Ver dirigida ABIERTA | No | Sí | Sí | n/a | n/a | No | No |
+| Ver dirigida CERRADA | No | Sí | Sí, lectura | n/a | n/a | No | No |
+| Ver publicada ABIERTA | No | Sí | n/a | Sí | Sí | No | No |
+| Ver publicada CERRADA | No | Sí | n/a | No | Sí, lectura | No | No |
+| Fotografías de una dirigida (abierta o cerrada) | No | Sí | Sí | n/a | n/a | No | No |
+| Fotografías de una publicada ABIERTA | No | Sí | n/a | Solo con permiso vigente | Solo con permiso vigente | No | No |
+| Fotografías de una publicada CERRADA | No | Sí | n/a | No | Solo con permiso vigente | No | No |
+| Versiones de trabajo (historial autorizado) | No | Sí | Sí | Solo la versión vigente, si está ABIERTA | Sí | No | No |
+| Bitácora completa | No | Sí | No | No | No | No | No |
+| Cotizar una solicitud ABIERTA | No | No | Sí | Sí | No (ya cotizó) | No | No |
+| Actualizar o retirar su cotización (solicitud ABIERTA) | No | No | Su cotización | Su cotización | Su cotización | No | No |
+| Leer su propia cotización y sus versiones | No | No | Sí | Sí | Sí | Sí, solo la suya | No |
+| Preguntar y responder aclaraciones de una cotización | No | Sí, en las de su solicitud | Autor | Autor | Autor | Lectura de su hilo | No |
+| Listar y comparar cotizaciones de una solicitud | No | Sí, de la suya | No | No | No | No | No |
+
+«n/a» indica que el título no aplica a ese tipo de solicitud.
+
+**Fotografías de solicitudes.** Se guardan en el bucket privado y solo se entregan por la API con sesión y autorización por archivo; no hay direcciones públicas ni firmadas (FR-323). En una publicada, el cliente decide si las comparte; **revocar el permiso surte efecto en la siguiente petición para todos los prestadores**, incluidos quienes ya cotizaron, y volver a compartir lo restablece. Sin permiso, un prestador solo ve que existen fotografías no compartidas. Una fotografía solo es accesible si está `CONFIRMADO` (el dueño ve también las `PREPARADO` vigentes). Se recodifican a WebP sin metadatos.
+
+**Solicitud cerrada.** Una solicitud `CERRADA` es terminal. El destinatario de una dirigida conserva la lectura; el autor de una cotización no retirada conserva la lectura de la publicada cerrada (título c); un compatible sin cotización la pierde. Las escrituras sobre una cerrada se rechazan con 409 `SOLICITUD_NO_ABIERTA` sin cambiar datos, y el hilo de aclaraciones pasa a solo lectura.
+
+**Respuestas.** Un recurso ajeno, o al que el solicitante no tiene título, responde **404 `RECURSO_NO_DISPONIBLE`** con el mismo cuerpo que un identificador inexistente; la falta de perfil responde 403 `SIN_PERMISO` y la falta de sesión 401. Ninguna respuesta incluye correo, teléfono, cuentas ni datos de contacto de la otra parte. El nombre público del autor lo recibe solo el cliente dueño dentro de su propia solicitud. Un rechazo no modifica datos.
+
+**Verificación (PR04).** `seguridad-end-to-end.spec.ts` de la 003 ejecuta 320 celdas (8 identidades por 40 filas que cubren las 18 operaciones) con PostgreSQL y Garage reales, y compara antes y después 10 tablas y los objetos de almacenamiento. Demuestra los casos evaluados, no la ausencia de cualquier vulnerabilidad.
+
 ### Frontera con la funcionalidad 012
 
 La 002 solo cubre RF39 y la auditoría de sus operaciones. Quedan para la 012: el flujo de verificación de prestadores (RF07 y RF41), el panel y los reportes administrativos, las restricciones de cuentas y el alcance completo de RF45. Mientras la fuente de verificaciones no exista, el perfil público muestra el aviso «Verificaciones aún no disponibles».

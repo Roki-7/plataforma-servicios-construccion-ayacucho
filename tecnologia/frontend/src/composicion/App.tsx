@@ -20,10 +20,42 @@ import { usuarios, sesion, recuperacion, perfilWeb, correoWeb, prepararCambioCon
 import { BarraLateral, type EnlaceMenu } from './BarraLateral.js';
 import { PortadaMarca } from '../compartido/Marca.js';
 import { useCuentaSesion } from '../features/usuarios-acceso/presentacion/useCuentaSesion.js';
+import { EditorSolicitud } from '../features/solicitudes-cotizaciones/presentacion/EditorSolicitud.js';
+import { ListaSolicitudes } from '../features/solicitudes-cotizaciones/presentacion/ListaSolicitudes.js';
+import { Oportunidades, SolicitudesRecibidas } from '../features/solicitudes-cotizaciones/presentacion/ListasPrestador.js';
+import { DetalleSolicitudPrestador } from '../features/solicitudes-cotizaciones/presentacion/DetalleSolicitudPrestador.js';
+import { ComparacionDeCotizaciones } from '../features/solicitudes-cotizaciones/presentacion/ComparacionDeCotizaciones.js';
+import { CotizacionesRecibidas } from '../features/solicitudes-cotizaciones/presentacion/CotizacionesRecibidas.js';
+import { DetalleCotizacionRecibida } from '../features/solicitudes-cotizaciones/presentacion/DetalleCotizacionRecibida.js';
+import { DetalleCotizacion } from '../features/solicitudes-cotizaciones/presentacion/DetalleCotizacion.js';
+import { MisCotizaciones } from '../features/solicitudes-cotizaciones/presentacion/MisCotizaciones.js';
+import { PantallaActualizar, PantallaCotizar } from '../features/solicitudes-cotizaciones/presentacion/PantallasDeCotizacion.js';
+import { cotizacionesWeb, solicitudesWeb } from './solicitudes-cotizaciones.js';
 import './estilos.css';
+import '../features/solicitudes-cotizaciones/presentacion/solicitudes.css';
+
+const uuidRuta = '([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})';
+const detalleSolicitud = new RegExp('^/solicitudes/' + uuidRuta + '$');
+const cotizacionesRecibidas = new RegExp('^/solicitudes/' + uuidRuta + '/cotizaciones$');
+const compararCotizaciones = new RegExp('^/solicitudes/' + uuidRuta + '/comparar$');
+const cotizacionRecibida = new RegExp('^/solicitudes/' + uuidRuta + '/cotizaciones/' + uuidRuta + '$');
+/** HU11 (cliente): cotizaciones recibidas, comparación y detalle de una cotización con su hilo de aclaraciones. */
+const esRutaCotizacionesRecibidas = (ruta: string) => cotizacionesRecibidas.test(ruta) || compararCotizaciones.test(ruta) || cotizacionRecibida.test(ruta);
+const esRutaSolicitudes = (ruta: string) => ruta === '/solicitudes' || ruta === '/solicitudes/nueva' || detalleSolicitud.test(ruta) || esRutaCotizacionesRecibidas(ruta);
+const detalleSolicitudPrestador = new RegExp('^/prestador/solicitudes/' + uuidRuta + '$');
+/** Recorrido del prestador (HU08): oportunidades, solicitudes recibidas y su detalle de solo lectura. */
+const cotizarSolicitud = new RegExp('^/prestador/solicitudes/' + uuidRuta + '/cotizar$');
+const detalleCotizacion = new RegExp('^/prestador/cotizaciones/' + uuidRuta + '$');
+const actualizarCotizacion = new RegExp('^/prestador/cotizaciones/' + uuidRuta + '/actualizar$');
+/** HU10: mis cotizaciones, su detalle, enviar una nueva y actualizar. */
+const esRutaCotizaciones = (ruta: string) => ruta === '/prestador/cotizaciones' || cotizarSolicitud.test(ruta) || detalleCotizacion.test(ruta) || actualizarCotizacion.test(ruta);
+const esRutaPrestadorSolicitudes = (ruta: string) => ruta === '/prestador/oportunidades' || ruta === '/prestador/solicitudes' || detalleSolicitudPrestador.test(ruta) || esRutaCotizaciones(ruta);
+
 export function App() {
   const [ruta, setRuta] = useState(location.pathname); const [estado, setEstado] = useState(sesion.estado()); const [cargando, setCargando] = useState(true); const [mensaje, setMensaje] = useState('');
   const [enlaceVersion, setEnlaceVersion] = useState(0);
+  // Cotizaciones marcadas para comparar (de una sola solicitud). No es sensible: son identificadores del propio cliente y se pierden al recargar.
+  const [seleccion, setSeleccion] = useState<{ solicitudId: string; ids: string[] }>({ solicitudId: '', ids: [] });
   const [correoInicial, setCorreoInicial] = useState('');
   const [cierres, setCierres] = useState(0); const [trasCierre, setTrasCierre] = useState(false);
   const { cuenta, refrescar: refrescarCuenta } = useCuentaSesion(perfilWeb, estado.autenticada);
@@ -42,7 +74,9 @@ export function App() {
     evento.preventDefault();
     setCorreoInicial('');
     setTrasCierre(false);
-    ir(new URL(evento.currentTarget.href).pathname);
+    const destino = new URL(evento.currentTarget.href).pathname;
+    ir(destino);
+    if (esRutaSolicitudes(destino) || esRutaPrestadorSolicitudes(destino)) window.scrollTo(0, 0);
   }
 
   const acceso = <Acceso key={cierres} trasCierre={trasCierre} correoInicial={correoInicial} entrar={async (datos) => {
@@ -50,14 +84,21 @@ export function App() {
     await sesion.entrar(datos);
     setCorreoInicial('');
     setTrasCierre(false);
-    // Las pantallas profesionales conservan su destino tras iniciar sesión (la URL no cambia mientras se muestra el acceso). El resto de los recorridos base no cambia.
-    if (location.pathname !== '/confirmar-correo' || !correoWeb.tieneEnlace()) ir(rutasProfesionales.includes(location.pathname) ? location.pathname : '/cuenta');
+    if (location.pathname !== '/confirmar-correo' || !correoWeb.tieneEnlace()) {
+      const destino = location.pathname;
+      ir(rutasProfesionales.includes(destino) || esRutaSolicitudes(destino) || esRutaPrestadorSolicitudes(destino) ? destino : '/cuenta');
+    }
   }} />;
   const pantallaRecuperacion = recuperacion.tieneEnlace() ? <EstablecerContrasena key={enlaceVersion} establecer={(nueva, confirmacion) => recuperacion.consumir(nueva, confirmacion)} completada={() => { sesion.invalidar(); history.replaceState(null, '', '/acceso'); setRuta('/acceso'); setMensaje('Contraseña actualizada. Inicie sesión con su nueva contraseña.'); }} /> : recuperacion.enlaceInvalido ? <section><h2>Enlace no válido</h2><p>Solicite un enlace nuevo para recuperar el acceso.</p><a href="/recuperar">Solicitar un enlace nuevo</a></section> : <RecuperarAcceso solicitar={(correo) => recuperacion.solicitar(correo)} />;
   const rutaCuenta = ruta === '/cuenta' || ruta === '/habilitar-perfil';
   let contenido: ReactNode;
-  const uuidRuta = '([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})';
   const prestadorRuta = new RegExp('^/prestadores/' + uuidRuta + '$').exec(ruta)?.[1]; const servicioRuta = new RegExp('^/servicios/' + uuidRuta + '$').exec(ruta)?.[1];
+  const solicitudRuta = detalleSolicitud.exec(ruta)?.[1];
+  const recibidasRuta = cotizacionesRecibidas.exec(ruta)?.[1]; const compararRuta = compararCotizaciones.exec(ruta)?.[1]; const recibidaRuta = cotizacionRecibida.exec(ruta);
+  const idsMarcados = (solicitudId: string) => seleccion.solicitudId === solicitudId ? seleccion.ids : [];
+  const solicitudPrestadorRuta = detalleSolicitudPrestador.exec(ruta)?.[1];
+  const cotizarRuta = cotizarSolicitud.exec(ruta)?.[1]; const cotizacionRuta = detalleCotizacion.exec(ruta)?.[1]; const actualizarRuta = actualizarCotizacion.exec(ruta)?.[1];
+  const borradorGuardado = Boolean(solicitudRuta && mensaje === 'Borrador guardado.');
   if (cargando && ruta !== '/buscar' && !prestadorRuta && !servicioRuta) contenido = <p>Comprobando sesión…</p>;
   else if (ruta === '/buscar') contenido = <PantallaBusqueda alVerPrestador={id => ir('/prestadores/' + id)} alVerServicio={id => ir('/servicios/' + id)} />;
   else if (prestadorRuta) contenido = <DetallePrestador key={prestadorRuta} busqueda={busquedaWeb} prestadorId={prestadorRuta} alVerServicio={id => ir('/servicios/' + id)} />;
@@ -68,8 +109,24 @@ export function App() {
     else if (ruta === '/cambiar-contrasena') contenido = <PantallaCambiarContrasena />;
     else if (ruta === '/prestador/perfil') contenido = <RequierePrestador><PantallaPerfilProfesional /></RequierePrestador>;
     else if (ruta === '/prestador/servicios') contenido = <RequierePrestador><PantallaServicios /></RequierePrestador>;
+    else if (ruta === '/prestador/oportunidades') contenido = <RequierePrestador><Oportunidades api={solicitudesWeb} categorias={categoriasWeb} alNavegar={navegar} /></RequierePrestador>;
+    else if (ruta === '/prestador/solicitudes') contenido = <RequierePrestador><SolicitudesRecibidas api={solicitudesWeb} categorias={categoriasWeb} alNavegar={navegar} /></RequierePrestador>;
+    else if (solicitudPrestadorRuta) contenido = <RequierePrestador><DetalleSolicitudPrestador key={solicitudPrestadorRuta} api={solicitudesWeb} cotizaciones={cotizacionesWeb} categorias={categoriasWeb} id={solicitudPrestadorRuta} alNavegar={navegar} /></RequierePrestador>;
+    else if (ruta === '/prestador/cotizaciones') contenido = <RequierePrestador><MisCotizaciones api={cotizacionesWeb} alNavegar={navegar} /></RequierePrestador>;
+    else if (cotizarRuta) contenido = <RequierePrestador><PantallaCotizar key={cotizarRuta} api={cotizacionesWeb} solicitudes={solicitudesWeb} categorias={categoriasWeb} alNavegar={navegar} ir={ir} solicitudId={cotizarRuta} /></RequierePrestador>;
+    else if (cotizacionRuta) contenido = <RequierePrestador><DetalleCotizacion key={cotizacionRuta} api={cotizacionesWeb} id={cotizacionRuta} alNavegar={navegar} ir={ir} /></RequierePrestador>;
+    else if (actualizarRuta) contenido = <RequierePrestador><PantallaActualizar key={actualizarRuta} api={cotizacionesWeb} solicitudes={solicitudesWeb} categorias={categoriasWeb} alNavegar={navegar} ir={ir} cotizacionId={actualizarRuta} /></RequierePrestador>;
+    else if (recibidasRuta) contenido = <CotizacionesRecibidas key={recibidasRuta} api={cotizacionesWeb} solicitudId={recibidasRuta} seleccion={idsMarcados(recibidasRuta)} alNavegar={navegar}
+      alCambiarSeleccion={ids => setSeleccion({ solicitudId: recibidasRuta, ids })} alComparar={() => ir(`/solicitudes/${recibidasRuta}/comparar`)} />;
+    else if (compararRuta) contenido = <ComparacionDeCotizaciones key={compararRuta} api={cotizacionesWeb} solicitudId={compararRuta} ids={idsMarcados(compararRuta)} alNavegar={navegar}
+      alQuitar={id => setSeleccion({ solicitudId: compararRuta, ids: idsMarcados(compararRuta).filter(i => i !== id) })} />;
+    else if (recibidaRuta) contenido = <DetalleCotizacionRecibida key={recibidaRuta[2]} api={cotizacionesWeb} solicitudId={recibidaRuta[1]!} cotizacionId={recibidaRuta[2]!} alNavegar={navegar} />;
+    else if (ruta === '/solicitudes') contenido = <ListaSolicitudes api={solicitudesWeb} alNavegar={navegar} />;
+    else if (ruta === '/solicitudes/nueva' || solicitudRuta) contenido = <EditorSolicitud key={solicitudRuta ?? 'nueva'} id={solicitudRuta} api={solicitudesWeb} busqueda={busquedaWeb} categorias={categoriasWeb}
+      alNavegar={navegar} mensajeInicial={borradorGuardado ? mensaje : undefined}
+      alCrear={id => { ir('/solicitudes/' + id, 'Borrador guardado.'); window.scrollTo(0, 0); }} />;
     else contenido = <Perfil vista={ruta === '/habilitar-perfil' ? 'perfiles' : 'cuenta'} servicio={perfilWeb} habilitar={usuarios.habilitar} correo={correoWeb} alActualizar={refrescarCuenta} />;
-  } else if (rutaCuenta || ['/acceso', '/confirmar-correo', '/cambiar-contrasena', '/prestador/perfil', '/prestador/servicios'].includes(ruta)) {
+  } else if (rutaCuenta || esRutaSolicitudes(ruta) || esRutaPrestadorSolicitudes(ruta) || ['/acceso', '/confirmar-correo', '/cambiar-contrasena', '/prestador/perfil', '/prestador/servicios'].includes(ruta)) {
     contenido = <><PortadaMarca />{rutaCuenta && <EstadoAcceso autenticada={false} comprobando={false} />}{acceso}</>;
   } else {
     contenido = <><PortadaMarca /><Registro registrar={usuarios.registrar} iniciarSesion={correo => { setCorreoInicial(correo); ir('/acceso'); }} /></>;
@@ -77,8 +134,12 @@ export function App() {
 
   const enlaces: EnlaceMenu[] = estado.autenticada
     ? [{ href: '/buscar', texto: 'Buscar servicios', icono: 'buscar', actual: ruta === '/buscar' }, { href: '/cuenta', texto: 'Mi cuenta', icono: 'cuenta', actual: ruta === '/cuenta' },
+      { href: '/solicitudes', texto: 'Mis solicitudes', icono: 'servicios', actual: esRutaSolicitudes(ruta) },
       { href: '/habilitar-perfil', texto: 'Mis perfiles', icono: 'perfiles', actual: ruta === '/habilitar-perfil' }, { href: '/prestador/perfil', texto: 'Mi perfil profesional', icono: 'profesional', actual: ruta === '/prestador/perfil' },
-      { href: '/prestador/servicios', texto: 'Mis servicios', icono: 'servicios', actual: ruta === '/prestador/servicios' }]
+      { href: '/prestador/servicios', texto: 'Mis servicios', icono: 'servicios', actual: ruta === '/prestador/servicios' },
+      { href: '/prestador/oportunidades', texto: 'Oportunidades', icono: 'buscar', actual: ruta === '/prestador/oportunidades' },
+      { href: '/prestador/solicitudes', texto: 'Solicitudes recibidas', icono: 'servicios', actual: ruta === '/prestador/solicitudes' || Boolean(solicitudPrestadorRuta) || Boolean(cotizarRuta) },
+      { href: '/prestador/cotizaciones', texto: 'Mis cotizaciones', icono: 'servicios', actual: ruta === '/prestador/cotizaciones' || Boolean(cotizacionRuta) || Boolean(actualizarRuta) }]
     : [{ href: '/buscar', texto: 'Buscar servicios', icono: 'buscar', actual: ruta === '/buscar' }, { href: '/registro', texto: 'Crear cuenta', icono: 'registro', actual: ruta === '/' || ruta === '/registro' },
       { href: '/acceso', texto: 'Acceder', icono: 'acceso', actual: ruta === '/acceso' }];
   return <div className="app">
@@ -89,7 +150,7 @@ export function App() {
     }} /> : undefined} />
     <main id="contenido" className="app-contenido" tabIndex={-1}>
     <div className="superficie">
-      {mensaje && <p className="aviso" role="status">{mensaje}</p>}
+      {mensaje && !borradorGuardado && <p className="aviso" role="status">{mensaje}</p>}
       {contenido}
     </div>
     </main>
