@@ -17,7 +17,7 @@ Documentos de origen: [HU](01-analisis-de-sistema/02-historias-de-usuario.md) ·
 | HU07 | RF12, RF13 | AC06 / EQ-06 | DA09 | ADR-004, ADR-011 | Solicitudes y visitas | PR06 | 003 |
 | HU08 | RF14 | AC04 / EQ-04 | DA03 | ADR-006 | Solicitudes y visitas | PR04 | 003 |
 | HU09 | RF15, RF16 | AC06 / EQ-06 | DA09 | ADR-004 | Solicitudes y visitas | PR06 | 008 |
-| HU10 | RF17, RF18 | AC09 / EQ-09 | DA04 | ADR-005, ADR-012 | Cotizaciones | PR11 | 003 |
+| HU10 | RF17, RF18 | AC09 / EQ-09 | DA04 | ADR-005, ADR-012 | Cotizaciones | Integridad de cotizaciones de la 003 (CP-309): `ciclo-cotizaciones.spec.ts`, `concurrencia.spec.ts` y `errores-concurrencia.spec.ts` | 003 |
 | HU11 | RF18, RF19 | AC01 / EQ-01 | DA02 | ADR-010 | Cotizaciones | PR01 | 003 |
 | HU12 | RF20, RF21 | AC09 / EQ-09 | DA04 | ADR-001, ADR-005 | Contrataciones y acuerdos | PR09, PR10, PR11 | 004 |
 | HU13 | RF22 | AC08 / EQ-08 | DA05 | ADR-009 | Contrataciones y acuerdos, Notificaciones | PR15 | 004 |
@@ -356,6 +356,18 @@ versión, el alcance y los resultados. [Matriz de 001](../specs/001-usuarios-y-a
 | HU07 · recorrido web y API REST | AC07/EQ-07 · DA10 · ADR-004 | `solicitudes.spec.ts` valida las nueve operaciones y sus esquemas. `editor.test.tsx` verifica estados y errores en React. `us1.spec.ts` recorre la aplicación HTTPS con Playwright. |
 
 El [informe de implementación 003](../specs/003-solicitudes-y-cotizaciones/implementation-status.md#9-fase-3--us1-hu07-t043t059) recoge los resultados locales, los pendientes y la ubicación de la evidencia.
+
+### Solicitudes y cotizaciones 003 · HU08, HU10 y HU11 y cierre de la funcionalidad
+
+| HU y requisitos | Atributo y decisiones | Componente y verificación |
+|---|---|---|
+| HU08 · RF14 · FR-324 a FR-329 y FR-332 a FR-334 | AC04/EQ-04 · DA03 · ADR-006 | Política única de acceso (`politica-acceso.ts`), oportunidades y fotografías por título. CA-OPO y CA-PRI en `oportunidades.spec.ts` y `seguridad-solicitudes.spec.ts`; **PR04 completa** en `seguridad-end-to-end.spec.ts` (320 celdas, 8 identidades, 18 operaciones). |
+| HU10 · RF17 y RF18 parcial (E2) · FR-335 a FR-339 | AC09/EQ-09 · DA04 y DA11 · ADR-005 y ADR-012 | Cotizaciones con versiones inmutables y una no retirada por prestador y solicitud. CA-COT y CA-CON en `ciclo-cotizaciones.spec.ts` y `concurrencia.spec.ts`; **CA-ERR-01 a 03 y CP-309** (integridad con interbloqueo real, fallos inyectados y rollback) en `errores-concurrencia.spec.ts`. Las transiciones de la contratación son de otra funcionalidad. |
+| HU11 · RF18 y RF19 · FR-340 a FR-343 | AC01/EQ-01 y AC06/EQ-06 · DA02 · ADR-010 | Aclaraciones y comparación neutral. CA-ACL y CA-COT-08/11/12 en `aclaraciones-comparacion.spec.ts`. **PR01 de la 003** (CP-305): `solicitudes-cotizaciones.k6.js` con 20 000 solicitudes y 40 000 cotizaciones. |
+| HU07 a HU11 · arquitectura | AC05/EQ-05 · DA08 · ADR-001 y ADR-002 | **PR12:** `test/architecture/solicitudes-cotizaciones.spec.ts` (dominio puro, capas, consumo por `api-publica`, sin ciclos). |
+| HU07 a HU11 · recorridos web | AC07/EQ-07 · DA10 · ADR-004 | `us1` a `us4` y `accesibilidad.spec.ts` en Chromium, Firefox y WebKit a 360, 768 y 1366 px. PR07 manual en celular real: pendiente. |
+| E1 y E2 | AC08, AC09 · ADR-009 | `diferimientos-e1-e2.spec.ts` y `frontera-004.spec.ts`: sin afirmaciones de entrega de avisos y sin selección ni contratación. |
+| Respaldo y restauración (OP-301 a OP-304) | AC08/EQ-08 · DA05 · ADR-005 y ADR-011 | `respaldo-solicitudes.spec.ts` y `restauracion-solicitudes.spec.ts`; procedimiento en `specs/003-solicitudes-y-cotizaciones/operacion.md`. |
 
 ## 5. Diagramas y su evidencia
 

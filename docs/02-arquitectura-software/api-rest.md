@@ -80,22 +80,42 @@ Las 17 operaciones de esta tabla coinciden con el OpenAPI versionado de 001. 001
 
 **Fotografías.** El cuerpo es JSON con el tipo de contenido (`image/jpeg`, `image/png` o `image/webp`) y la imagen en base64. El transporte admite hasta 14 000 000 bytes, la imagen decodificada hasta 10 000 000 bytes y cada dimensión hasta 4 096 píxeles. El servidor valida el formato real, elimina los metadatos y publica una imagen WebP saneada de hasta 1 600 px por lado; el almacenamiento es un bucket privado accesible solo por el servidor. Los excesos responden 413 y las imágenes inválidas, 422.
 
-### Solicitudes y visitas
+### Solicitudes y cotizaciones (003)
 
-| Método y ruta | Descripción | RF |
-|---|---|---|
-| `POST /solicitudes` | Crear una solicitud (borrador, dirigida o publicada) | RF12 |
-| `PATCH /solicitudes/{id}` · `POST /solicitudes/{id}/cierre` | Editar o cerrar | RF13 |
-| `GET /solicitudes/oportunidades` | Solicitudes compatibles para el prestador | RF14 |
-| `POST /solicitudes/{id}/visitas` · `POST /visitas/{id}/confirmacion` | Proponer y confirmar visitas | RF16 |
+Dieciocho operaciones bajo `/api/v1`, todas protegidas por el Bearer de la 001 y ninguna pública. Las mutaciones exigen `Origin` con el origen HTTPS configurado e `Idempotency-Key`. Contrato normativo: `specs/003-solicitudes-y-cotizaciones/contracts/openapi.json` (espejo ejecutable `tecnologia/backend/contracts/solicitudes-cotizaciones.openapi.json`, idéntico byte a byte).
 
-### Cotizaciones
+| Método y ruta | Descripción | Acceso | RF |
+|---|---|---|---|
+| `POST /solicitudes` | Crear una solicitud (nace en borrador; solo `tipo` es obligatorio) | Cliente | RF12 |
+| `GET /solicitudes` | Listar las solicitudes propias (`rol=cliente`, por defecto) o, con `rol=prestador`, las dirigidas al prestador en cualquier estado salvo borrador y aquellas donde tiene una cotización no retirada. Filtro `estado` | Cliente o prestador | RF12, RF14 |
+| `GET /solicitudes/oportunidades` | Publicadas compatibles y dirigidas, solo ABIERTAS | Prestador | RF14 |
+| `GET /solicitudes/{solicitudId}` | Vista privada (dueño) o visible (prestador con título); 404 sin título | Dueño o prestador con título | RF12, RF14 |
+| `PATCH /solicitudes/{solicitudId}` | Editar con la versión de control (`version`) | Dueño | RF13 |
+| `POST /solicitudes/{solicitudId}/publicacion` | Publicar: queda ABIERTA con la versión de trabajo 1 | Dueño | RF12 |
+| `POST /solicitudes/{solicitudId}/cierre` | Cerrar | Dueño | RF13 |
+| `GET /solicitudes/{solicitudId}/historial?tipo=versiones\|bitacora` | Versiones de trabajo (dueño, destinatario y autores no retirados) o bitácora (solo el dueño) | Según el tipo | RF13 |
+| `POST /solicitudes/{solicitudId}/archivos` | Cargar una fotografía (una por petición, hasta 10 000 000 bytes decodificados, recodificada a WebP sin metadatos) | Dueño | RF12 |
+| `GET /solicitudes/{solicitudId}/archivos/{archivoId}` | Fotografía saneada, solo por la API y según la política de fotografías; 404 sin permiso | Dueño o prestador con título | RF12 |
+| `POST /solicitudes/{solicitudId}/cotizaciones` | Enviar una cotización | Prestador compatible o destinatario | RF17 |
+| `GET /solicitudes/{solicitudId}/cotizaciones` | Cotizaciones recibidas, paginadas y sin clasificación de «mejor». Con `ids` (hasta 10), vista de comparación | Dueño | RF19 |
+| `GET /cotizaciones` | Cotizaciones propias | Prestador | RF17 |
+| `GET /cotizaciones/{cotizacionId}` | Cotización con todas sus versiones | Autor y dueño de la solicitud | RF17 |
+| `POST /cotizaciones/{cotizacionId}/versiones` | Actualizar: crea una versión nueva (`versionCotizacion`) | Autor | RF18 |
+| `POST /cotizaciones/{cotizacionId}/retiro` | Retirar | Autor | RF18 |
+| `POST /cotizaciones/{cotizacionId}/aclaraciones` | Escribir una aclaración (hasta 1 000 caracteres y 20 por hilo) | Dueño o autor | RF18 |
+| `GET /cotizaciones/{cotizacionId}/aclaraciones` | Leer el hilo | Dueño o autor | RF18 |
 
-| Método y ruta | Descripción | RF |
-|---|---|---|
-| `POST /solicitudes/{id}/cotizaciones` | Enviar una cotización | RF17 |
-| `POST /cotizaciones/{id}/versiones` · `POST /cotizaciones/{id}/retiro` | Actualizar o retirar | RF18 |
-| `GET /solicitudes/{id}/cotizaciones` | Comparar cotizaciones | RF19 |
+**Visitas (RF16)** pertenecen a la 008 y no existen todavía: `POST /solicitudes/{id}/visitas` y `POST /visitas/{id}/confirmacion` siguen siendo diseño.
+
+**Parámetros y versiones.** `pagina` desde 1 y `tamano` hasta 50, con orden determinista y total de la misma lectura. El historial y la bitácora comparten operación (`tipo`). La comparación usa `ids` sobre el listado de cotizaciones. La localización de una dirigida cerrada usa `rol=prestador`. Tres versiones distintas: **`version`** (control de las modificaciones de la solicitud, 409 `VERSION_DESACTUALIZADA`), **`versionTrabajo`** (la que una cotización revisó, 409 `SOLICITUD_MODIFICADA` si cambió) y **`versionCotizacion`** (protege la actualización y el retiro).
+
+**Códigos de error de la 003** (cuerpo `{ codigo, mensaje, detalles }`): 400 `DATOS_INVALIDOS`, `PROPIEDAD_NO_ADMITIDA`, `CABECERA_REQUERIDA`; 401 `NO_AUTENTICADO`, `SESION_NO_VALIDA`; 403 `SIN_PERMISO`, `ORIGEN_NO_ADMITIDO`; 404 `RECURSO_NO_DISPONIBLE` (también sin título, sin revelar la existencia); 409 `VERSION_DESACTUALIZADA`, `CLAVE_IDEMPOTENCIA_REUTILIZADA`, `SOLICITUD_MODIFICADA`, `SOLICITUD_NO_ABIERTA`, `COTIZACION_EXISTENTE`, `COTIZACION_RETIRADA`, `CONFLICTO_CONCURRENTE`; 413 `ARCHIVO_DEMASIADO_GRANDE`, `CUERPO_DEMASIADO_GRANDE`; 422 `SOLICITUD_INCOMPLETA`, `COTIZACION_INCOMPLETA`, `CAMPO_NO_MODIFICABLE`, `COTIZACION_PROPIA`, `DATOS_PERSONALES_EN_TEXTO`, `LIMITE_ARCHIVOS`, `ARCHIVO_NO_LISTO`, `ARCHIVO_EXPIRADO`, `IMAGEN_FORMATO_NO_ADMITIDO`, `LIMITE_ACLARACIONES`, `LIMITE_COMPARACION` y los de validación de destinatario y fechas del contrato; 503 `DEPENDENCIA_NO_DISPONIBLE`. La lista completa está en `contracts/README.md`.
+
+**Límites.** La 003 no ofrece selección, aceptación ni contratación (004) ni entrega o lectura de avisos (006): el aviso solo se registra y nunca se afirma como enviado. `motivosNoAceptable` vacío no significa que una cotización pueda aceptarse.
+
+### Cotizaciones y contratación (004, posterior)
+
+Las operaciones de aceptación y contratación (`POST /contrataciones/aceptaciones` y siguientes) siguen en la sección de Contrataciones y acuerdos.
 
 ### Contrataciones y acuerdos
 
@@ -148,6 +168,10 @@ El arranque completo publica **40 operaciones en un solo monolito NestJS**: las 
 **Seguridad.** Las operaciones protegidas usan el Bearer opaco de la 001; las de gestión de categorías exigen además el permiso vigente de RF39, que se comprueba en cada operación. El alta y la revocación de ese permiso no tienen ruta HTTP: pertenecen a un procedimiento operativo interno.
 
 **Errores de la 002.** Cuerpo `{ codigo, mensaje, detalles }` con códigos estables: 400 `DATOS_INVALIDOS` y `PROPIEDAD_NO_ADMITIDA`; 401 `NO_AUTENTICADO` o `SESION_NO_VALIDA`; 403 `SIN_PERMISO` u `ORIGEN_NO_ADMITIDO`; 404 `RECURSO_NO_DISPONIBLE` (también para recursos ajenos o no visibles); 409 `VERSION_DESACTUALIZADA`, `CLAVE_IDEMPOTENCIA_REUTILIZADA`, `CONFIRMACION_NO_VALIDA`, `IMPACTO_DESACTUALIZADO` y `NOMBRE_CLASIFICACION_EN_USO`; 413 `CUERPO_DEMASIADO_GRANDE` o `ARCHIVO_DEMASIADO_GRANDE`; 422 reglas de negocio (jerarquía, estado, cuota, formato); 503 `DEPENDENCIA_NO_DISPONIBLE`. Redis caído no produce error: se consulta PostgreSQL.
+
+### Composición de la 001, la 002 y la 003 en `/api/v1`
+
+La composición completa de la 003 publica **58 operaciones en el mismo monolito NestJS**: 17 de la 001, 23 de la 002 y 18 de la 003. La 003 es **aditiva**: no cambia ninguna operación anterior, rechaza colisiones de `operationId` y de ruta, y la aplicación comprueba al arrancar que el router coincide exactamente con la unión de los tres contratos y que cada ruta literal precede a la parametrizada que podría ocultarla (por ejemplo `/solicitudes/oportunidades` antes de `/solicitudes/{solicitudId}`). Evidencia: `arranque-completo-003.spec.ts` y `operaciones-003.spec.ts`.
 
 ### Operaciones de Usuarios y acceso disponibles en `/api/v1`
 

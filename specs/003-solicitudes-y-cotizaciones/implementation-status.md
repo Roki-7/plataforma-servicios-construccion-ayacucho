@@ -891,3 +891,231 @@ Se inició cada grupo de contenedores existente por separado tras comprobar la s
 - Se confirmaron las 37 bases preexistentes `ayacucho_003_test_*` por nombre y OID. Los inventarios finales de bases y objetos de los cinco perfiles coinciden con los iniciales. No quedaron bases u objetos nuevos en esos inventarios. Los servicios temporales iniciados para las pruebas volvieron al estado detenido y la infraestructura 003 quedó activa. [Conciliación](../../tecnologia/.local/evidencia/003/t093/corrida-1795812359227-d6e6c635/reconciliacion.json) · [Inventario final de 003](../../tecnologia/.local/evidencia/003/t093/corrida-1795812359227-d6e6c635/fin-003-verificacion.json).
 
 Los comandos de Jest y la selección verificada quedaron en `comando.txt` y `seleccion.txt` de cada ejecución, junto con los JUnit. El directorio local `tecnologia/.local/evidencia/003/t093/corrida-1795812359227-d6e6c635` conserva también el lanzador, el inventario y el registro de operaciones.
+
+
+## 21. Fase 7 · T094 — flujo de integración continua y guía de ejecución
+
+**Estado.** Completada y marcada `[x]` con verificación **local y estática**, el 2 de diciembre de 2026, sobre `57bdaad` (T093 publicada; GitHub Actions #13 aprobada, según informó el PO). **El flujo modificado no se ha ejecutado en GitHub Actions**: su resultado sobre el commit exacto lo registra el propietario del repositorio y está **pendiente**. No se implementó T095 ni posteriores, ni se tocó código de producción, pruebas, contratos ni frontend. Sin `git add`, `commit`, `push`, rama ni Pull Request.
+
+### 21.1 Revisión inicial
+Rama `003-solicitudes-y-cotizaciones`, HEAD `57bdaad`, árbol limpio al empezar. T001 a T093 marcadas `[x]` en `tasks.md`. Lo que **ya** hacía el flujo (esqueleto de T007 más ampliaciones): calidad, validación 003 (infraestructura propia, migraciones, bucket, semilla, unitarias, contratos, arquitectura e integración) y una regresión de **001** solamente. Lo que **faltaba** respecto al cierre de T094: la regresión de **002** (el comentario del archivo la daba por añadida en T024 y T089, pero no estaba), la comprobación de bases residuales de 003 y la guía.
+
+### 21.2 Cambios
+| Archivo | Cambio |
+|---|---|
+| `.github/workflows/solicitudes-cotizaciones.yml` | Cabecera actualizada (ya no es un esqueleto) con los cinco trabajos y lo excluido. `validar-003`: nuevo paso «Verificar que no quedan bases temporales de 003» (`^ayacucho_003_test_[0-9a-f]{32}$`, evidencia `bases-residuales-003.txt`, falla si hay alguna o si no puede consultar PostgreSQL). El trabajo de 001 pasa a llamarse `regresion-001`. Nuevo `regresion-002`: mismo contenido que `validar-002` de `prestadores-catalogo.yml` (infraestructura de 002, ensayo de restauración y contenedores aislados de Redis y PostgreSQL; unitarias y arquitectura todo menos 003; contratos de 002; integración ordinaria y de infraestructura; semilla y huella de 002 antes y después; bases residuales) con la evidencia bajo `003/ci/regresion-002`. Nuevo `regresion-001-002`: resumen con el nombre del trabajo original, que falla si cualquiera de las dos regresiones no es `success`. |
+| `specs/003-solicitudes-y-cotizaciones/guia-ci.md` | Nuevo. Qué ejecuta cada trabajo y qué excluye, compatibilidad de nombres de contenedores, equivalentes locales en PowerShell (con la precaución del `--`), selecciones verificadas, pasos para publicar y verificar la ejecución, plantilla para anotar el resultado y riesgos. |
+| `specs/003-solicitudes-y-cotizaciones/tasks.md` | T094 marcada `[x]`. |
+| `specs/003-solicitudes-y-cotizaciones/implementation-status.md` | Este apartado. |
+
+Se **conserva** el nombre visible «Regresión de compatibilidad con 001 y 002» mediante el trabajo de resumen, por si alguna regla de protección lo exige. Cambia el nombre de los otros dos trabajos de regresión (ver riesgos).
+
+### 21.3 Alcance respetado
+- **Sin k6 ni Playwright de 003** en el flujo (PR01, PR06 y PR07), ni cobertura Jest, ni el ensayo de respaldo y restauración de 003 (T096 a T100). Se declara en la cabecera del flujo y en la guía.
+- La regresión de 002 se repite en el flujo de 003 porque `prestadores-catalogo.yml` solo se activa con empujes a `main` y a la rama de 002.
+
+### 21.4 Verificación local (qué se comprobó y qué no)
+| Comprobación | Resultado |
+|---|---|
+| Sintaxis YAML (PyYAML `safe_load`) | Aprobada. Cinco trabajos: `calidad`, `validar-003`, `regresion-001`, `regresion-002`, `regresion-001-002`; dependencias `calidad` → las tres primeras, y el resumen depende de las dos regresiones. |
+| Selección de suites con `jest --listTests` (sin ejecutar pruebas) | 003: unitarias 17, contratos 6, arquitectura 1, integración 23. 001: unitarias 9, contratos 11, integración 12. 002: unitarias (todo menos 003) 24, arquitectura (todo menos 003) 2, contratos 7, integración ordinaria 17, infraestructura 4. Coinciden con las cifras de T093 y no se cruzan entre grupos. |
+| Nombres de contenedores | Revisadas las referencias: las pruebas de 003 solo usan `ayacucho-003-validacion-objetos-1` (`aislamiento-almacenamiento.spec.ts`). Los nombres de 002 son los del flujo de 002 ya aprobado. Los de 003 salen de `-p ayacucho-003-validacion` y de `compose.003.yaml` (usuario `ayacucho_validacion_003`). Comprobación estática. |
+| Paso nuevo de bases residuales | **No se pudo ejecutar contra PostgreSQL**: Docker Desktop estaba detenido y no se arrancó (restricción de recursos y de entorno). Su consulta y su expresión son las del flujo de 002, con el contenedor y usuario de 003. |
+| Ejecución del flujo en GitHub Actions | **No realizada.** No hay `act` ni acceso a GitHub desde esta sesión. |
+| Pruebas Jest, Playwright, k6 | **No ejecutadas** (T094 no modifica pruebas ni producción). |
+
+### 21.5 Incidencias y riesgos
+1. **Resultado remoto pendiente.** Hasta que el PO publique y verifique los cinco trabajos sobre el SHA exacto, T094 no tiene resultado verde en CI. No se declara aprobada.
+2. **Paso nuevo de bases residuales.** Es un control que puede fallar si una suite deja una base `ayacucho_003_test_*`. En el equipo local hay bases residuales de ejecuciones abortadas; en un ejecutor limpio deberían ser cero. Si falla, `bases-residuales-003.txt` lo identifica.
+3. **`regresion-002` es nuevo en este flujo** y es el trabajo más largo (límite de 60 minutos); incluye las 4 suites de infraestructura de 002 (35 pruebas), que se ejecutaron en local en T093 y que el flujo de 002 ya ejecuta en su propio ejecutor.
+4. **Renombre de trabajos.** `regresion-001-002` ahora es el resumen; la regresión de 001 es `regresion-001`. Si existiera una regla de protección de rama que exija el trabajo original por nombre, seguirá satisfecha por el resumen, pero conviene revisarla.
+5. **Parámetro de Jest en PowerShell.** `npm run … -- <filtro>` ejecutado directamente en PowerShell pierde el filtro y ejecuta todas las suites; la guía documenta el uso de `cmd /c` y `--listTests`.
+6. Pendientes que se mantienen: aborto nativo intermitente `0xC0000409` (sin diagnóstico), avisos intermitentes `worker failed to exit`, 3 casos `todo` de `frontera-004`, Firefox y WebKit de 003, k6, cobertura Jest y los 422 declarados sin escenario.
+
+
+## 22. Fase 7 · T095 — diferimientos E1 y E2
+
+**Estado.** Completada el 2 de diciembre de 2026 sobre `57bdaad` (más los cambios locales de T094). Archivo nuevo: `tecnologia/backend/test/integration/solicitudes-cotizaciones/diferimientos-e1-e2.spec.ts` (9 casos, PostgreSQL y Garage reales, cuentas ficticias).
+
+- **Avisos solo en los tres casos de FR-344.** Una secuencia completa comprueba el número de avisos tras cada paso: crear y guardar un borrador, publicar una publicada y cambiar la privacidad **no** registran avisos (CA-AVI-03); un cambio relevante con una cotización registra **un** `SOLICITUD_CAMBIADA` solo para su autor (ni quien no cotizó ni el dueño); el cierre de una ABIERTA registra un `SOLICITUD_CERRADA` para ese autor; la primera publicación de una dirigida registra exactamente un `SOLICITUD_DIRIGIDA_PUBLICADA` para el destinatario, y repetir la petición con la misma clave no lo duplica (CA-AVI-02 a 04). Todos quedan `REGISTRADO`, con clave lógica única y solo identificadores. Las restricciones de la base solo admiten esos tres tipos y el estado `REGISTRADO`; la tabla no tiene columnas de entrega, vista, lectura ni canal.
+- **CA-AVI-01 / FR-345.** Un detector de afirmaciones («se le notificó», «aviso enviado/entregado/leído/visto», «hemos notificado»…) se valida con textos buenos y malos y se aplica a **todas** las respuestas de la secuencia, al contrato OpenAPI y a todo el texto de la interfaz de 003 (`frontend/src/features/solicitudes-cotizaciones`, sin comentarios): 0 hallazgos. Ninguna ruta del contrato ni `/avisos` o `/notificaciones` expone avisos (400 o 404, nunca datos).
+- **RF13 y RF18 parciales.** `spec.md` conserva los diferimientos E1 («RF13 se cierra en la 003 como parcial», «no completa las notificaciones») y E2; la prueba lo exige. **RF13: parcial. RF18: parcial.** La entrega, visualización y lectura de avisos son de la 006; la selección, la guarda de retiro de una seleccionada y los cambios de una contratación son de la 004 o la 009.
+- **CA-FRO-01.** Las rutas típicas de selección, aceptación y contratación (`…/seleccion`, `…/aceptacion`, `…/aceptar`, `/contrataciones…`) no existen (400 del contrato o 404, jamás 2xx), no cambian ninguna cotización y ninguna respuesta produce `SELECCIONADA`, `NO_SELECCIONADA`, `CONTRATADA` ni `COMPLETADA`. Se suma a `frontera-004.spec.ts` (sus 3 casos `todo` siguen siendo el contrato futuro de la 004).
+- **Resultado:** 9/9. Un aborto nativo `0xC0000409` al arrancar la primera ejecución; la repetición corrió. Dos supuestos propios corregidos en la prueba (una expresión regular con `\b` tras una vocal acentuada; y que una ruta desconocida o con identificador no UUID responde 400 y no solo 404).
+
+## 23. Fase 8 · T096 a T101 — respaldo, restauración y procedimiento operativo
+
+**Estado.** T096 a T101 completadas con evidencia **local** del 2 de diciembre de 2026. No se modificó el respaldo de 002 ni ningún módulo de 001 o 002.
+
+### 23.1 Implementación
+| Archivo | Contenido |
+|---|---|
+| `src/modulos/solicitudes/infraestructura/respaldo/respaldo-solicitudes.ts` | Corte, inventario con SHA-256, manifiesto firmado y **cifrado** (AES-256-GCM con el identificador del respaldo como dato autenticado), declaración `COMPLETO` solo tras cotejar ambos lados (OP-301) y reanudación siempre. |
+| `src/modulos/solicitudes/infraestructura/respaldo/restauracion-solicitudes.ts` | Verificación previa de todo el conjunto, validación de destino, puerta cerrada, restauración, conciliación y cotejo final (OP-302, OP-303). |
+| `scripts/respaldo-003.ts` | Adaptadores de PostgreSQL por `docker exec` (la clave solo por el entorno del proceso), bloqueo `SHARE` de `solicitudes_archivos` y `solicitudes_objetos_pendientes` con la instantánea (OP-304) y lista de migraciones esperadas. |
+| `src/composicion/puerta-restauracion-003.ts` y `main.ts` | Una base `ayacucho_003_restauracion_*` solo arranca con la puerta `ABIERTO`. |
+| `scripts/solicitudes-respaldar-003.ts` y `solicitudes-restaurar-003.ts`, `package.json` | Comandos `solicitudes:respaldar:003` y `solicitudes:restaurar:003`. Solo imprimen conteos. |
+| `test/integration/solicitudes-cotizaciones/respaldo-solicitudes.spec.ts`, `restauracion-solicitudes.spec.ts`, `test/soporte/solicitudes-cotizaciones/respaldo.ts` | Pruebas con infraestructura descartable e inyección de fallos. |
+| `specs/003-solicitudes-y-cotizaciones/operacion.md` | Procedimiento operativo (T099). |
+
+Nota: el adaptador que lanza `docker exec` vive en `scripts/` y no en `src/` porque una guarda de 002 (`respaldo-002-procesos.spec.ts`) exige que solo `respaldo-002.ts` lance procesos dentro de `src`; la regresión de 002 lo detectó (ver 27.2).
+
+### 23.2 Hallazgos de diseño al probar (corregidos antes de cerrar)
+1. El disparador `solicitudes_archivos_proteger` prohíbe cambiar `objeto_clave`, y la restauración a un prefijo nuevo necesita remapearla. Se desactiva **solo dentro de la transacción de remapeo** sobre la base nueva y se reactiva antes de confirmar; la prueba comprueba que queda activo y que un cambio posterior se rechaza.
+2. La primera conciliación borraba **todas** las preparaciones pendientes; eso habría dejado sin caducidad los objetos `PREPARADO` de un borrador. Ahora retira solo la preparación del `PREPARANDO` descartado y conserva las demás y las purgas.
+3. El `PREPARANDO` descartado deja de contar en los contadores de la solicitud: la única diferencia legítima entre origen y destino.
+
+### 23.3 Pruebas (T096)
+- **Respaldo (8/8):** `COMPLETO` solo con objeto, tamaño y SHA-256 coincidentes (3 objetos de 3 referencias; el `PREPARANDO` no se inventaría); objeto ausente, alterado (mismo y distinto tamaño) → `INCOMPLETO` con su causa; artefactos cifrados y sin credenciales, claves de objetos ni texto de la base en claro; **OP-304:** durante el corte una escritura de archivos y una de la limpieza esperan el bloqueo (55P03) mientras las lecturas siguen, y se reanudan al terminar o al fallar en cualquier etapa; la pasada de limpieza espera y termina después; sin drenaje confirmado → `DRENAJE_NO_CONFIRMADO` sin bloqueos residuales. **Tres intentos de ejecución:** los dos primeros abortaron al arrancar con `0xC0000409` (sin salida de Jest); el tercero pasó 8/8.
+- **Restauración (12/12 tras la revisión; 11 en la primera versión):** **OP-302:** tablas de negocio idénticas fila a fila, objetos copiados con su SHA-256 al prefijo nuevo, `PREPARANDO` → `DESCARTADO`, puerta `ABIERTO` solo al final, y una aplicación levantada sobre la base restaurada entrega la fotografía al dueño y responde 404 a un ajeno y al autor sin permiso de compartir; sin credenciales en los argumentos de ningún proceso. **OP-303:** volcado o manifiesto de otro respaldo, byte cambiado, volcado truncado, objeto ausente, alterado o con otro contenido, manifiesto sin firma válida o ausente, clave incorrecta, respaldo `INCOMPLETO`, otra versión de migraciones o de PostgreSQL, destino con objetos, base existente: todos rechazados **antes** de crear base u objetos; una interrupción tras la puerta, el volcado, 1 objeto o la conciliación deja la puerta `CERRADO`, la base no arranca y no se reanuda sobre el mismo destino; un objeto sin fila queda en cuarentena y una fila sin objeto no se publica; destinos no permitidos (validación, 001, 002, remotos, sin confirmación, mismo prefijo).
+
+### 23.4 Ensayo (T100)
+Ensayo con las órdenes de operación sobre la instancia de validación 003 (datos ficticios: 205 solicitudes, 35 archivos vigentes, 142 cotizaciones, 108 avisos), con base y prefijo **nuevos** (`ayacucho_003_restauracion_ensayo_…`, `pruebas/<uuid>/solicitudes/`):
+`solicitudes:respaldar:003` terminó `COMPLETO` en 16 s (35 objetos copiados, 0 `PREPARANDO`, 0 purgas); `solicitudes:restaurar:003` terminó en 14 s con 35 objetos, 0 en cuarentena, puerta `ABIERTO`, 35 claves con el prefijo nuevo y los mismos recuentos (205, 142, 108). Evidencia: `tecnologia/.local/evidencia/003/t100/`. Se retiraron solo los recursos creados por el ensayo (la base de destino, sus 35 objetos y el directorio temporal del respaldo, cuya clave nunca se guardó).
+
+| Criterio | Estado | Evidencia y alcance |
+|---|---|---|
+| OP-301 | **APROBADA** (local) | 4 pruebas de respaldo y el ensayo con manifiesto `COMPLETO` |
+| OP-302 | **APROBADA** (local) | Restauración con datos, objetos y accesos por la política |
+| OP-303 | **APROBADA** (local) | Más de una docena de rechazos (artefactos alterados o de otro respaldo, versiones, destino no vacío o existente) y cuatro interrupciones con inyección de fallos |
+| OP-304 | **APROBADA** (local) | Pausa y reanudación de escrituras de archivos y limpieza, con instancia única |
+
+**Limitaciones declaradas.** La «infraestructura descartable» es la instancia de validación 003 (contenedores compartidos) con bases y prefijos propios; no se probó con réplicas de la API ni con otro servidor de PostgreSQL ni en la CI; la protección de los archivos del respaldo en Windows depende de los permisos del directorio (el modo `0600` no se aplica).
+
+### 23.5 T101 · OP-307
+OP-307 (requisito previo al uso con datos reales) exige OP-301 a OP-304 ejecutados y aprobados **con evidencia**: la evidencia existe en local (23.3 y 23.4). **Estado vigente de OP-307: cumplido en evidencia local, pendiente de aceptación del Product Owner** (y de la designación del responsable operativo y de repetirlo en la infraestructura de despliegue). **La 003 no se usa con datos reales** hasta entonces. Consta también en `README.md` y en `docs/05-gestion/05-riesgos.md` (R14).
+
+## 24. Fase 9 · T102 y T103 — extremo a extremo y celular real
+
+**T102 completada.** Los recorridos de las cuatro historias pasan en **los nueve proyectos** (Chromium, Firefox y WebKit a 360, 768 y 1366 px) sobre la aplicación real (HTTPS 8447, API y Vite de validación 003) el 2 de diciembre de 2026:
+| Navegador | `us1` a `us4` (10 pruebas por ancho) | `accesibilidad.spec.ts` (4 por ancho) |
+|---|---|---|
+| Chromium | 30/30 (283 s) | 12/12 |
+| Firefox | 30/30 (596 s) | 12/12 |
+| WebKit | 30/30 (484 s) | 12/12 |
+Total: **126 pruebas aprobadas**. Firefox y WebKit se ejecutaron con `PLAYWRIGHT_BROWSERS_PATH=tecnologia\\.local\\ms-playwright` (los navegadores del proyecto) y la CA 003 en `NODE_EXTRA_CA_CERTS`; con la ruta por omisión de Playwright no se encontraron. Evidencia: `tecnologia/.local/evidencia/003/t102/<navegador>/`.
+
+**Accesibilidad (nuevo `test/e2e/solicitudes-cotizaciones/accesibilidad.spec.ts`).** Cliente (lista, editor, errores, cotizaciones recibidas) y prestador (oportunidades y mis cotizaciones): (a) todo control visible tiene **nombre accesible**; (b) el **contraste** del texto (calculado con los estilos reales: 4,5:1, 3:1 en texto grande) no tiene hallazgos; (c) el **teclado** recorre los controles sin trampa de foco y cada parada tiene **indicador de foco visible**; (d) un borrador sin datos publicado muestra un **error anunciado** (`role="alert"`), mueve el foco a él y marca los campos con `aria-invalid`; (e) sin desplazamiento horizontal general. Una prueba de sensibilidad comprueba que la auditoría detecta un botón sin nombre, un texto de contraste insuficiente y un control sin foco. Límite: son comprobaciones propias sobre la aplicación real y no sustituyen una auditoría con lector de pantalla.
+
+Las pruebas de extremo a extremo crearon datos ficticios nuevos en la base de validación 003 (de 205 a 394 solicitudes), como en las historias anteriores.
+
+**T103: PENDIENTE.** No hay celular real disponible para esta sesión. `evidencia/registro-manual-pr07.md` contiene los seis recorridos, el procedimiento y la tabla vacía. **PR07 manual no se declara cumplido y SC-304 queda PENDIENTE.** No se hereda ninguna excepción de la 002.
+
+## 25. Fase 9 · T104 a T107 — rendimiento (PR01) y usabilidad (PR06)
+
+### 25.1 T104 · escenario y datos
+`test/performance/solicitudes-cotizaciones.k6.js` y `test/soporte/solicitudes-cotizaciones/carga.ts` con el ejecutor `scripts/ejecutar-carga-003.ts`. Datos **ficticios y reproducibles** por semilla (`20260101`): los 1 000 prestadores y 5 000 servicios de la semilla de carga de 002, 1 200 cuentas (una por prestador y 200 clientes), **20 000 solicitudes publicadas ABIERTAS** y **40 000 cotizaciones** (dos por solicitud, de prestadores distintos) con sus versiones, cargados en 11 a 12 s en una **base descartable** `ayacucho_003_test_<id>` con su propia API en 127.0.0.1:3005 y un prefijo propio en el bucket; todo se retira al terminar y se comprueba que la base de validación 003 no cambió (394 solicitudes antes y después, ver `condiciones.json`). Mezcla: **cliente** (mis solicitudes, cotizaciones recibidas, comparación, detalle) y **prestador** (oportunidades y su segunda página, «mis solicitudes como prestador», mis cotizaciones, detalle), con pausas de 3 a 8 s. Métricas por operación (etiqueta `operacion`, sin identificadores) y **aserciones de corrección** contra totales calculados por el cargador (100 solicitudes por cliente, 2 cotizaciones por solicitud, comparación de 2, sin «mejor»/«ranking», ausencia de datos privados, páginas sin solapamiento, totales coherentes). Un ensayo rápido (4 usuarios, 4 iteraciones) validó el escenario y el cargador.
+
+### 25.2 T105 · planes de ejecución (informativo)
+`EXPLAIN (ANALYZE, BUFFERS)` con el volumen de carga (`evidencia/003/t106/nominal-50vu-15m/explain.txt`):
+| Consulta | Índice usado | Tiempo de ejecución |
+|---|---|---|
+| Oportunidades de un prestador (4 categorías, 1 distrito, 348 compatibles) | `solicitudes_oportunidades` (parcial, `Bitmap Index Scan`) y `solicitudes_dirigidas_abiertas` (parcial) | 1,9 ms |
+| «Mis solicitudes como prestador» (autoría en 40 solicitudes) | `solicitudes_dirigidas_del_prestador` (parcial) y `solicitudes_pkey` | 0,6 ms |
+| Mis solicitudes del cliente (100) | `solicitudes_por_cliente` | 0,5 ms |
+| Cotizaciones de una solicitud | `cotizaciones_por_solicitud` (solo índice) | 0,07 ms |
+**Los índices parciales se usan; sin hallazgos que corregir antes de PR01.**
+
+### 25.3 T106 · PR01 en el entorno de validación (CP-305, SC-303)
+Corrida del 2 de diciembre de 2026, **50 usuarios virtuales (25 clientes y 25 prestadores), 15 minutos, pausas de 3 a 8 s**, k6 v2.0.0, en el equipo de desarrollo (i7-10510U, 8 hilos, 8 GB; PostgreSQL y Garage en Docker de 4 GB; la API dentro del proceso de Node del ejecutor, todo en la misma máquina):
+| Operación | p95 | Mediana |
+|---|---|---|
+| Mis solicitudes (cliente) | 48 ms | 14 ms |
+| Cotizaciones recibidas | 66 ms | 21 ms |
+| Comparación | 56 ms | 19 ms |
+| Detalle (cliente) | 45 ms | 15 ms |
+| Oportunidades | 144 ms | 34 ms |
+| Oportunidades, página 2 | 87 ms | 32 ms |
+| Mis solicitudes como prestador | 51 ms | 19 ms |
+| Mis cotizaciones | 64 ms | 26 ms |
+| Detalle (prestador) | 83 ms | 28 ms |
+Global: p95 de 84 ms, máximo 2 685 ms (una página 2 de oportunidades). 8 354 peticiones (8,9 por segundo) y 1 856 iteraciones. **Errores técnicos: 0 %** (umbral < 1 %). **Corrección: 100 %** (24 762 comprobaciones, 0 fallidas). Todos los umbrales de k6 pasaron (código de salida 0): p95 ≤ 2 s en cada operación. Recursos: RSS de la API hasta 210 MB, PostgreSQL con CPU máxima de 29,9 % (media 8,3 %) y 218 MiB, RAM libre mínima 306 MB. Evidencia: `tecnologia/.local/evidencia/003/t106/nominal-50vu-15m/` (resumen de k6, bitácora, recursos, condiciones, manifiesto y planes).
+
+**PR01 de la 003: APROBADA en local** (CP-305 y SC-303 cumplidos con estas condiciones). **Limitaciones:** una sola corrida; k6, API y bases comparten la misma máquina; los usuarios virtuales usan 25+25 cuentas distintas; el token se renueva a los 10 minutos; no es una medición de producción. **La CI no ejecuta k6**: la evidencia es local. La prueba académica de 2 000 usuarios **no se ejecutó** (requiere entorno aislado y autorización; ver `GUIA-DEMO-SPRINT2-WASIMAKI.txt`).
+
+### 25.4 T107 · protocolo de usabilidad
+`evidencia/protocolo-pr06.md` redactado (tarea, tiempo de la búsqueda a la confirmación del envío sin registro ni espera, éxito sin ayuda en ≤ 5 min, cinco participantes nuevos, registro). **No se realizó ninguna sesión: PR06 y SC-302 quedan PENDIENTES.**
+
+## 26. Fase 10 · T108 a T115 — documentación
+
+| Tarea | Archivo | Cambio |
+|---|---|---|
+| T108 | `docs/02-arquitectura-software/api-rest.md` | Sustituye las tablas genéricas por las **18 operaciones** de la 003 con acceso, historial (`tipo`), comparación por `ids`, parámetro `rol`, las tres versiones y los códigos de error; añade la composición de 58 operaciones. Coincide con `contracts/README.md`. |
+| T109 | `docs/03-diseno-de-software/modelo-de-datos.md` | Tablas de la 003 y `avisos_negocio`, restricciones, índices confirmados con `EXPLAIN`, `restauracion_003` y el respaldo. Coincide con `data-model.md`. |
+| T110 | `docs/02-arquitectura-software/seguridad-y-privacidad.md` | Nuevo apartado 8: títulos de acceso, matriz de la especificación, fotografías (y revocación inmediata), solicitud cerrada y respuestas. |
+| T111 | `docs/05-gestion/04-pruebas.md` | Estado real de PR01, PR04, PR06, PR07 y PR12 de la 003 (ver 26.1). |
+| T112 | `docs/trazabilidad.md` | Fila de HU10 corregida (ya no cita PR11) y filas de la 003 (CP-309). No se tocó la 002 ni código. |
+| T113 | `docs/05-gestion/05-riesgos.md` | R12 (limpieza del portafolio de 002, abierto, no se corrige), R13 (retención física temporal) y R14 (respaldo solo ensayado con datos ficticios). |
+| T114 | este archivo y `checklists/requirements.md` | Consolidación (ver 26.2). |
+| T115 | `README.md`, `docs/05-gestion/02-backlog-y-sprints.md` | Estado de la 003 sin declarar completas las notificaciones ni la contratación. |
+
+
+## 27. Fase 10 · T116 — revisión integral y estado para la revisión del Product Owner
+
+**Estado de T116: NO CERRADA (y no puede cerrarse desde esta sesión).** La tarea exige (a) una revisión independiente en sesión nueva, (b) la revisión manual del Product Owner contra la especificación y la constitución, (c) el pull request revisado y fusionado y (d) la evidencia de CI sobre el commit exacto. Nada de eso existe todavía. Este apartado deja registrado el estado verificable para esas revisiones. Cualquier prueba aplicable en estado PENDIENTE (ver 27.3) impide cerrar la funcionalidad sin una excepción aprobada por el Product Owner.
+
+### 27.1 Verificación integral ejecutada el 2 de diciembre de 2026 (Node 24.15.0, Windows, secuencial)
+| Comprobación | Resultado |
+|---|---|
+| Backend: `tsc --noEmit`, `eslint --max-warnings=0` y `build` | Sin errores |
+| Frontend: `typecheck`, `lint`, `build` | Sin errores |
+| Frontend: pruebas unitarias (Vitest) | 24 archivos aprobados |
+| Backend: unitarias | 669/669, 41 suites |
+| Backend: arquitectura (001, 002 y 003) | 15/15, 3 suites |
+| Backend: contratos (todos) | 297/297, 24 suites (001, 002 y 003) |
+| Backend: integración 003 (como la CI, `--maxWorkers=2`) | **827 aprobadas + 3 `todo`, 26/26 suites** (antes de mover un adaptador de lugar; tras moverlo se repitieron `respaldo-solicitudes` 8/8 y `restauracion-solicitudes` 12/12) |
+| Regresión 001: integración | 123/123, 11 suites |
+| Regresión 002: integración ordinaria | 165/165, 17 suites |
+| Extremo a extremo de 003 (T102) | 126 pruebas aprobadas en 9 proyectos |
+| PR01 (T106) | Aprobada en local, ver 25.3 |
+
+Cifras previas que no se repitieron en esta pasada: 35 pruebas de infraestructura de 002 (35/35 en T093), unitarias de 001 y 002 (incluidas en las 669).
+
+### 27.2 Errores encontrados y corregidos en esta fase
+1. Una guarda de 002 (`respaldo-002-procesos.spec.ts`) exige que **solo `composicion/respaldo-002.ts` lance procesos** dentro de `src`. El adaptador de 003 (que usa `docker exec`) la rompía y las pruebas de regresión lo detectaron. Se movió a `tecnologia/backend/scripts/respaldo-003.ts` (los scripts y las pruebas sí pueden lanzar procesos), sin tocar la guarda ni código de 002.
+2. Conciliación de la restauración: borraba todas las preparaciones pendientes (dejaría sin caducidad los objetos `PREPARADO`); ahora solo la del `PREPARANDO` descartado.
+3. El disparador que protege la identidad de los archivos impedía remapear el prefijo en la base nueva; se desactiva solo dentro de la transacción de remapeo y se comprueba que vuelve a estar activo.
+4. Aserciones propias de pruebas nuevas ajustadas sin debilitar su alcance (detector de afirmaciones con `\b`, rutas desconocidas que responden 400 o 404, contadores derivados de la solicitud, columna generada `correo_canonico` en el cargador de carga).
+5. Aborto nativo de Node `0xC0000409` al arrancar: 1 vez en `diferimientos-e1-e2`, 2 veces en `respaldo-solicitudes` y 1 vez en el contrato 003 (T092); cada una pasó al repetir. Sigue sin causa identificada: las cifras de esas suites provienen de repeticiones.
+
+### 27.3 Lo que sigue PENDIENTE (no se presenta como probado)
+- **T116** completo (revisión independiente, revisión del Product Owner, PR fusionado, CI sobre el commit exacto).
+- **GitHub Actions:** el flujo modificado en T094 (y las pruebas nuevas de T095 a T102) **no se han ejecutado en GitHub**. La última ejecución aprobada que conozco es la n.º 13 (T093, según informó el PO). No se declara verde ningún trabajo hasta que el PO publique y confirme. Ver `guia-ci.md`.
+- **T103 / SC-304 / PR07 manual:** celular real, sin ejecutar.
+- **T107 / SC-302 / PR06:** protocolo listo, sin sesiones.
+- **OP-307:** evidencia local lista, pendiente de aceptación del Product Owner, de designar al responsable operativo y de repetir el ensayo en la infraestructura de despliegue. La 003 **no se usa con datos reales**.
+- Prueba académica de 2 000 usuarios (no forma parte de PR01); Firefox y WebKit **sí** se ejecutaron en T102.
+- Los 3 casos `todo` de `frontera-004.spec.ts` (contrato futuro de la 004), los 422 declarados sin escenario (`cerrarSolicitud003` y `retirarCotizacion003`), las 35 pruebas de infraestructura de 002 en la CI, y el aborto nativo intermitente de Node.
+
+### 27.4 Entorno y recursos
+- **PostgreSQL 003 (validación):** sano; la base de validación quedó con 394 solicitudes, 295 cotizaciones y 52 archivos vigentes (datos ficticios de las pruebas de extremo a extremo; el ensayo de carga y el de respaldo no la modificaron). **Redis 003:** responde (`PONG`). **Garage 003:** sano; los prefijos de prueba se retiraron. Contenedores de 001 y 002: se iniciaron para las regresiones (sin tocar volúmenes) y se volvieron a detener.
+- **Bases temporales `ayacucho_003_test_*` en la instancia 003: 42** (eran 34 al empezar esta serie de tareas). El aumento coincide con los abortos nativos de esta sesión y con una ejecución accidental de la integración completa detenida a medias; **no se eliminó ninguna** porque la propiedad de cada una no se puede acreditar individualmente. Son descartables; conviene retirarlas con autorización del PO (ver `evidencia` y `operacion.md`). Las bases de restauración y de carga creadas por esta fase (`ayacucho_003_restauracion_*` y la de carga) se eliminaron: 0 restantes.
+- **58 operaciones REST:** la composición se verificó en T088 y T089 (router igual a la unión de los tres contratos, 17 + 23 + 18) y la aplicación de validación 003 respondió a las historias de extremo a extremo.
+- **Frontend:** `typecheck`, `lint`, `build` y 24 archivos de pruebas unitarias aprobados; recorridos y accesibilidad en nueve proyectos.
+
+### 27.5 Riesgos y limitaciones
+Los principales: CI remota sin ejecutar con los cambios; PR06 y PR07 manual sin ejecutar; OP-307 sin aceptar; PR01 de una sola corrida en una sola máquina; respaldo y restauración probados con datos ficticios y una instancia; retención física temporal de objetos (R13) y limpieza del portafolio de 002 sin cablear (R12, decisión del PO); residuales de bases temporales; abortos nativos de Node en Windows; aviso intermitente `worker failed to exit`.
+
+### 27.6 Preparación para revisión y publicación
+Antes de publicar: revisar `git status` (archivos nuevos y modificados), ejecutar la CI sobre el commit exacto con los **cinco trabajos** y registrar el resultado (plantilla en `guia-ci.md`), y programar la revisión independiente en una sesión nueva contra `spec.md` y la constitución. No se realizó ninguna operación de publicación (`git add`, `commit`, `push`, `merge`) ni de ramas.
+
+## 28. Revisión independiente previa a la publicación (2 de diciembre de 2026)
+
+Revisión de los 14 archivos modificados y los 18 nuevos (más sus directorios) frente a `spec.md`, el plan, `tasks.md` y la constitución. No sustituye la revisión independiente en sesión nueva ni la del Product Owner que exige T116.
+
+### 28.1 Defectos encontrados y corregidos
+1. **Caché de Redis tras una restauración (defecto real).** La caché de lectura de la oferta pública (002) se indexa por revisión y la 003 la comparte. Una base restaurada que arrancara con el espacio Redis del origen podía recibir entradas de revisiones posteriores del origen que no corresponden a sus datos. La restauración ahora fija un **espacio Redis nuevo** en la puerta, el arranque lo impone (`entornoTrasRestauracion003`) y se rechaza reutilizar el del origen. Pruebas nuevas en `restauracion-solicitudes.spec.ts` (espacio nuevo por restauración, impuesto al entorno, sin cambio en bases sin puerta).
+2. **Arranque real con un ensamblador parcial.** `iniciarOferta003` usaba `crearAplicacionConHistorias003` (modo «prueba», sin verificar el inventario) y su mensaje y comentario decían «hoy HU07». Ahora usa `crearAplicacionCompleta003`, que **aborta el arranque si el router no es exactamente la unión de los tres contratos (58 operaciones)**. Verificado: la aplicación de validación arrancó con la composición completa, los 9 GET de la 003 respondieron 401, y `arranque-completo-003` 20/20.
+3. **Comprobación de bases residuales de la CI** solo miraba `ayacucho_003_test_*`; ahora incluye `ayacucho_003_restauracion_*` (validada contra la instancia local: coincide con las 42 bases existentes).
+4. **Evidencia documental.** T097 declaraba «permisos separados de lectura y restauración» sin matizar: se registra la salvedad (subclaves de cifrado y firma distintas y permisos `0600`/`0700`, pero una sola clave y sin credenciales distintas; separación solo operativa). T114 no tenía el recuento por escenario: se añadió el recuento de los 109 `CA` citados en pruebas y su estado por familia. `operacion.md` documenta el nombre del contenedor y el espacio Redis.
+
+### 28.2 Comprobado sin hallazgo
+- **Disparador desactivado en la restauración:** `ALTER TABLE … DISABLE TRIGGER` y `ENABLE TRIGGER` están dentro de **la misma transacción** de remapeo, sobre una base **nueva con la puerta CERRADA** y sin tráfico. Prueba nueva: un remapeo que falla revierte las claves y el disparador queda **activo** (`tgenabled = 'O'`); tras una restauración correcta también lo está y un cambio posterior de `objeto_clave` se rechaza. Al ser DDL transaccional de PostgreSQL, una caída de la conexión a mitad también revierte. Requiere ser propietario de la tabla (el usuario de la aplicación lo es).
+- **Aislamiento de módulos:** el adaptador con `docker exec` está en `scripts/` (no en `src`), conforme a la guarda de 002; PR12 aprobada; los módulos nuevos solo importan su propio módulo y el núcleo de Node.
+- **Compatibilidad con 001 y 002:** unitarias 669/669, contratos 297/297, integración de 001 123/123 e integración ordinaria de 002 165/165 (ejecutadas el mismo día; la guarda de 002 que falló la primera vez se resolvió moviendo mi código, no la guarda).
+- **Secretos:** ninguna credencial, clave ni contraseña real en los 32 archivos publicables (escaneo de patrones de claves privadas, tokens y contraseñas literales); la única coincidencia es la variable aleatoria enmascarada del flujo de CI, igual que en 002. `tecnologia/.local/` y `tecnologia/build/` están ignorados por Git. Las contraseñas del cargador y de las semillas son ficticias y de prueba.
+- **Flujo de GitHub Actions:** YAML válido, cinco trabajos, dependencias correctas, nombres de contenedores de Compose v2 (`-p ayacucho-003-validacion`), selecciones de pruebas verificadas con `--listTests`, sin k6 ni Playwright. No se pudo ejecutar fuera de GitHub.
+- **Documentación frente al contrato:** las 18 operaciones del contrato aparecen con su método y ruta en `api-rest.md`; las tablas de la 003 figuran en `modelo-de-datos.md`.
+
+### 28.3 Veredicto
+**Listo para publicar con salvedades; T116 sigue bloqueada.** No hay defectos conocidos abiertos que impidan publicar la rama para su revisión. Lo que impide cerrar la funcionalidad: T116 (revisión independiente en sesión nueva, revisión del Product Owner, PR fusionado), la CI sin ejecutar con los cambios de T094 a T116 (cinco trabajos sobre el SHA exacto), T103 y PR07 manual, PR06 y SC-302, y la aceptación de OP-307. Las 42 bases `ayacucho_003_test_*` residuales no se tocaron.

@@ -6,8 +6,9 @@ import { cargarConfiguracion } from './configuracion.js';
 import { cargarConfiguracion002 } from './configuracion-002.js';
 import { crearAplicacion } from './app.module.js';
 import { entornoTrasRestauracion } from './puerta-restauracion-002.js';
+import { entornoTrasRestauracion003 } from './puerta-restauracion-003.js';
 import { crearAplicacionCompleta002 } from './aplicacion-002.js';
-import { crearAplicacionConHistorias003 } from './aplicacion-003.js';
+import { crearAplicacionCompleta003 } from './aplicacion-003.js';
 import { cargarConfiguracion003 } from './configuracion-003.js';
 import { iniciarLimpiezaPeriodica003 } from './solicitudes-003.js';
 import { leerConfiguracionDeLimpieza, limpiezaPorOmision } from '../modulos/solicitudes/infraestructura/archivos/limpieza-solicitudes.js';
@@ -64,31 +65,34 @@ export async function iniciarOferta002(entorno: NodeJS.ProcessEnv = process.env)
 }
 
 /**
- * Composición con las historias de la 003 implementadas (hoy HU07: nueve operaciones de solicitudes y archivos) sobre las 40 de la 001 y la 002. Las migraciones se aplican antes
- * con `db:migrate:003`. Arranca además el proceso periódico de limpieza física de archivos de solicitudes. Mientras falten historias, la composición `completa` de las 58
- * operaciones no existe (T088): esta usa solo las operaciones registradas.
+ * Composición completa de la 003 (T088): las 17 operaciones de la 001, las 23 de la 002 y las 18 de la 003, **58 en total**. El ensamblador exige los controladores de las cuatro historias y
+ * aborta el arranque si el router no coincide exactamente con la unión de los tres contratos. Las migraciones se aplican antes con `db:migrate:003`. Una base de restauración solo arranca con
+ * su puerta ABIERTA y con el espacio Redis nuevo. Arranca además el proceso periódico de limpieza física de archivos de solicitudes.
  */
 export async function iniciarOferta003(entorno: NodeJS.ProcessEnv = process.env): Promise<{ readonly cerrar: () => Promise<void> }> {
-  const config = cargarConfiguracion003(entorno);
-  const limpieza = leerConfiguracionDeLimpieza(entorno);
+  const inicial = cargarConfiguracion003(entorno);
+  // Una base restaurada solo arranca si la restauración de la 003 se completó (puerta ABIERTA) y con el espacio Redis nuevo que esa restauración fijó.
+  const env = await entornoTrasRestauracion003(inicial.databaseUrl, entorno);
+  const config = cargarConfiguracion003(env);
+  const limpieza = leerConfiguracionDeLimpieza(env);
   const cliente = new S3Client({ endpoint: config.s3.endpoint, region: config.s3.region, forcePathStyle: true, requestChecksumCalculation: 'WHEN_REQUIRED',
     credentials: { accessKeyId: config.s3.accessKeyId, secretAccessKey: config.s3.secretAccessKey } });
   // El adaptador de Catálogo reserva el prefijo 002. La instancia de validación sigue siendo la Redis dedicada de 003.
-  const espacio = entorno['REDIS_NAMESPACE'];
+  const espacio = env['REDIS_NAMESPACE'];
   const redis = new ClienteRedis002({
-    ...entorno,
+    ...env,
     REDIS_NAMESPACE: espacio?.replace(/^ayacucho:003:/, 'ayacucho:002:003:'),
   });
   const cache = { almacen: redis, entorno: config.validacion ? 'validacion' : 'produccion' };
   let detenerLimpieza: (() => Promise<void>) | undefined;
   try {
     const almacen = new SolicitudesS3(cliente, config.s3.bucket);
-    const { app, db } = await crearAplicacionConHistorias003(config, { prestadores: { almacen: new PortafolioS3(cliente, config.s3.bucket) }, busqueda: { cache }, categorias: { cache }, solicitudes: { almacen } });
+    const { app, db } = await crearAplicacionCompleta003(config, { prestadores: { almacen: new PortafolioS3(cliente, config.s3.bucket) }, busqueda: { cache }, categorias: { cache }, solicitudes: { almacen } });
     detenerLimpieza = iniciarLimpiezaPeriodica003(db, almacen, limpieza.intervaloSegundos, { ...limpiezaPorOmision, umbralSegundos: limpieza.umbralSegundos },
       conteos => process.stdout.write(`Limpieza periódica 003: ${JSON.stringify(conteos)}\n`));
     app.getHttpServer().once('close', () => { void detenerLimpieza?.(); cliente.destroy(); redis.cerrar(); });
     await app.listen(config.puerto, config.validacion ? '127.0.0.1' : '0.0.0.0');
-    process.stdout.write('Backend iniciado con Usuarios y acceso, Prestadores, Catálogo, Administración y Solicitudes (HU07).\n');
+    process.stdout.write('Backend iniciado con Usuarios y acceso, Prestadores, Catálogo, Administración, Solicitudes y Cotizaciones (58 operaciones).\n');
     return { cerrar: () => app.close() };
   } catch (error) { await detenerLimpieza?.(); cliente.destroy(); redis.cerrar(); throw error; }
 }

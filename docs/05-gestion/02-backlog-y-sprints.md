@@ -32,7 +32,7 @@ Las funcionalidades 001 a 006 cubren los **24 requisitos del MVP**.
 | 1 | Análisis del sistema | Contexto, actores, HU, RF, atributos, restricciones, drivers, ADR y escenarios | Terminado |
 | 2 | Diseño arquitectónico | Estilo, enfoque, componentes, diseño interno, modelo C4 y diagramas | Terminado |
 | 3 | Base de SDD y acceso | Constitución y funcionalidad 001 | Planificado |
-| 4 | Oferta y demanda | Funcionalidades 002 y 003 | Planificado |
+| 4 | Oferta y demanda | Funcionalidades 002 y 003 | 002 implementada y fusionada. 003 implementada en su rama con evidencia local, **pendiente de revisión y fusión**: RF13 y RF18 parciales (E1 y E2), sin entrega de avisos (006) ni contratación (004); PR06 y PR07 manual pendientes; sin datos reales hasta aceptar OP-307 |
 | 5 | Contratación | Funcionalidades 004 y 006 (integridad y avisos) | Planificado |
 | 6 | Cierre del MVP | Funcionalidad 005, pruebas de calidad (EQ-01, EQ-04, EQ-09) y exposición | Planificado |
 
