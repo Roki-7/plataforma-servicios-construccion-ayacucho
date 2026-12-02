@@ -1119,3 +1119,53 @@ Revisión de los 14 archivos modificados y los 18 nuevos (más sus directorios) 
 
 ### 28.3 Veredicto
 **Listo para publicar con salvedades; T116 sigue bloqueada.** No hay defectos conocidos abiertos que impidan publicar la rama para su revisión. Lo que impide cerrar la funcionalidad: T116 (revisión independiente en sesión nueva, revisión del Product Owner, PR fusionado), la CI sin ejecutar con los cambios de T094 a T116 (cinco trabajos sobre el SHA exacto), T103 y PR07 manual, PR06 y SC-302, y la aceptación de OP-307. Las 42 bases `ayacucho_003_test_*` residuales no se tocaron.
+
+## 29. Preparación del cierre administrativo (2 de diciembre de 2026)
+
+**Qué es este apartado.** Registra lo que el Product Owner comunicó tras la publicación y deja preparado el cierre **sin cambiar ningún requisito**. No ejecuta pruebas ni modifica código.
+
+### 29.1 Evidencia de CI sobre el commit exacto (T094 y T116)
+| Dato | Valor |
+|---|---|
+| Commit | `5d512fb` («feat(003): completar implementacion y validaciones finales») |
+| Flujo | «003 Solicitudes y cotizaciones» |
+| Resultado | **Aprobada: los cinco trabajos** (Calidad, Validación 003, Regresión con 001, Regresión con 002 y el resumen «con 001 y 002») |
+| Fuente | **Comunicada por el Product Owner**; no se leyó el registro de GitHub desde esta sesión (no hay acceso). El número de ejecución no se comunicó: anótelo aquí al fusionar. |
+| Alcance de la CI | Lint, build, unitarias, contratos, arquitectura e integración de 003 (PostgreSQL y Garage reales) y regresión de 001 y 002. **No ejecuta k6 ni Playwright de 003**, y así consta. |
+
+Con esto el resultado remoto de T094 y de los cambios de T095 a T116 queda **aprobado para `5d512fb`**. Cualquier commit posterior (incluidos los cambios documentales de este apartado) requiere su propia ejecución.
+
+### 29.2 Estado de lo no verificado
+| Elemento | Estado | Registro |
+|---|---|---|
+| T103 y PR07 manual en celular real | **PENDIENTE** (no ejecutado). Parte automatizada: aprobada. | `evidencia/registro-manual-pr07.md`; **EXC-003-01 aprobada** |
+| PR06 y SC-302 | **NO VERIFICADOS con participantes reales** (PENDIENTE). Protocolo redactado. | `evidencia/protocolo-pr06.md`; **EXC-003-02 aprobada** |
+| SC-304 | **PARCIAL / sin cumplir** (falta el celular real) | EXC-003-01 aprobada |
+| OP-307 | **PENDIENTE de aceptación del Product Owner.** La evidencia local existe. **La 003 no se usa con datos reales ni se declara apta para producción con datos reales.** | §23.5 y R14 |
+| T116 | **NO cerrada** (falta el pull request revisado y fusionado y la comprobación de los demás requisitos de cierre; las excepciones ya están aprobadas) | 29.3 y 29.5 |
+
+La revisión independiente en sesión nueva consta como **realizada, según comunica el Product Owner**; no hay un informe suyo en el repositorio. Conviene enlazarlo aquí o en el pull request. La revisión de §28 (misma sesión de implementación) es una revisión previa y **no** la sustituye.
+
+### 29.3 ¿Puede fusionarse a `main`? Análisis frente a la constitución y a T116
+Detalle en `excepciones.md`. Resumen:
+- **Constitución:** una funcionalidad solo se «declara terminada» al cumplir la Definition of Done (escenarios probados, CI en verde, pull request fusionado…). Fusionar no es declarar terminada. Las excepciones «DEBEN documentarse y aprobarse antes de aplicarse», y cada pull request debe identificar desviaciones, justificación y aprobación.
+- **`spec.md` D9 y T103/T107:** no heredar excepciones de 002 y declarar PENDIENTE lo no ejecutado. No prohíben una excepción **nueva y propia** de la 003.
+- **T116:** una prueba aplicable en estado PENDIENTE impide cerrar **sin excepción aprobada**. Con excepción aprobada no impide cerrar.
+- **Conclusión:** **sí puede fusionarse sin incumplir los criterios obligatorios, con una condición:** que el Product Owner **apruebe por escrito** EXC-003-01 (PR07 manual) y EXC-003-02 (PR06) antes de fusionar. **Condición cumplida el 2 de diciembre de 2026 (ver 29.5).** Sin esa aprobación, la fusión habría incumplido la regla de excepciones. Aun fusionada, la 003 debe describirse como **«implementada con excepciones aprobadas»**, no como terminada.
+
+### 29.4 Pasos hasta el cierre (los realiza el Product Owner)
+1. ~~Revisar y aprobar `excepciones.md`~~ **Hecho el 2 de diciembre de 2026** (29.5).
+2. Anotar aquí (29.1) el número de ejecución de la CI y, si aplica, enlazar el informe de la revisión independiente.
+3. Hacer el `commit` de los cambios documentales de este apartado y publicarlos; confirmar que la CI de ese commit pasa (cambia solo documentación y no ejecuta k6 ni Playwright).
+4. Crear el pull request de `003-solicitudes-y-cotizaciones` a `main` con la descripción preparada en `evidencia/descripcion-pull-request.md` (instrucciones allí).
+5. Revisión manual del Product Owner contra `spec.md` y la constitución; fusionar.
+6. Marcar T116 `[x]` anotando el pull request fusionado, la CI y las excepciones aprobadas; y actualizar el estado en `README.md` y el backlog de «implementada con excepciones» al que corresponda.
+
+### 29.5 Aprobación del Product Owner de EXC-003-01 y EXC-003-02 (2 de diciembre de 2026)
+El Product Owner, Anderson Ochoa, **aprobó expresamente EXC-003-01 y EXC-003-02**, con el alcance y las condiciones de `excepciones.md`, y autorizó diferir las pruebas manuales en celular real y las sesiones de usabilidad para continuar con el desarrollo. Condiciones registradas:
+- **T103, PR06 y SC-302 siguen PENDIENTES**, sin resultados inventados.
+- Las verificaciones diferidas se ejecutan **antes de habilitar el sistema para usuarios reales** y según los plazos aprobados (`excepciones.md` §6).
+- **OP-307 sigue pendiente de aceptación; no se declara aptitud para producción.**
+- **CI:** aprobada sobre `5d512fb` (cinco trabajos), según el Product Owner. **El número de ejecución no se conoce y no se anota** hasta que el Product Owner lo comunique.
+- **T116 no se cierra** hasta comprobar los requisitos de cierre, incluida la fusión del pull request, que realiza el Product Owner. Estado de la 003 hasta entonces: **implementada con excepciones aprobadas, no terminada.**
+

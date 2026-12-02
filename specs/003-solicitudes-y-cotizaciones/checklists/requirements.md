@@ -52,9 +52,9 @@ Consolidación de T114. Estados: APROBADA (ejecutada y cumple), EJECUTADA (ejecu
 | Criterio | Estado | Evidencia |
 |---|---|---|
 | SC-301 · escenarios de aceptación y matriz PR04 | **APROBADA** (local; PR04 también en CI n.º 10) | Cuatro historias, 109 escenarios CA y 320 celdas de seguridad |
-| SC-302 · usabilidad con cinco participantes (PR06) | **PENDIENTE** | Protocolo redactado, sin sesiones |
+| SC-302 · usabilidad con cinco participantes (PR06) | **PENDIENTE (no verificado con participantes reales)** | Protocolo redactado, sin sesiones; EXC-003-02 aprobada (2 de diciembre de 2026) |
 | SC-303 · p95 ≤ 2 s y < 1 % de errores (PR01, CP-305) | **APROBADA** (local; la CI no ejecuta k6) | T106: p95 de 48 a 144 ms, 0 % de errores |
-| SC-304 · recorridos en celular, tableta y computadora (PR07) | **PARCIAL** | Automatizada APROBADA (126 pruebas, 9 proyectos); **manual en celular real PENDIENTE** |
+| SC-304 · recorridos en celular, tableta y computadora (PR07) | **PARCIAL** | Automatizada APROBADA (126 pruebas, 9 proyectos); **manual en celular real PENDIENTE**; EXC-003-01 aprobada (2 de diciembre de 2026) |
 | SC-305 · carga simultánea de archivos y cotizaciones | **APROBADA** (local) | `archivos-solicitud`, `concurrencia` y `errores-concurrencia` |
 | SC-306 · regla de dependencia (PR12) | **APROBADA** | `solicitudes-cotizaciones.spec.ts` de arquitectura |
 | CP-301 a CP-304, CP-306 | **APROBADA** (local) | Oportunidades, listados y paginación, presupuesto constante de sentencias |
@@ -67,7 +67,7 @@ Consolidación de T114. Estados: APROBADA (ejecutada y cumple), EJECUTADA (ejecu
 | OP-307 | **PENDIENTE de aceptación del Product Owner** | La evidencia existe en local; la 003 no se usa con datos reales |
 | E1 y E2 | **APROBADA** | `diferimientos-e1-e2.spec.ts` y `frontera-004.spec.ts`: RF13 parcial, RF18 parcial, sin entrega de avisos ni contratación |
 | PR12 | **APROBADA** | T092 |
-| Ejecución del flujo de CI de T094 sobre el commit final | **PENDIENTE** | Lo registra la persona responsable tras publicar |
+| Ejecución del flujo de CI de T094 sobre el commit final | **APROBADA** para `5d512fb` (cinco trabajos; comunicada por el Product Owner) | `implementation-status.md` §29 |
 
 **Escenarios de aceptación (CA) por familia.** Un recuento por lectura del 2 de diciembre de 2026 comprobó que **los 109 identificadores** (105 `CA-XXX-NN` más `CA-RF17-01` a `04`) aparecen citados en el nombre o el cuerpo de pruebas del repositorio (backend y frontend); no es una matriz automática CA → resultado, y la ejecución de las suites asociadas fue aprobada en local.
 
@@ -83,4 +83,4 @@ Consolidación de T114. Estados: APROBADA (ejecutada y cumple), EJECUTADA (ejecu
 | CA-AVI, CA-FRO | 4, 1 | APROBADA (local) | `avisos-negocio`, `diferimientos-e1-e2`, `frontera-004` |
 | CA-SEG | 1 | APROBADA (local y CI n.º 10) | `seguridad-end-to-end` |
 
-Lo que **no** se ha ejecutado y no se presenta como probado: PR06 (sesión con participantes), PR07 manual en celular real, la prueba académica de 2 000 usuarios, el respaldo y la restauración en la infraestructura de despliegue o con datos reales, y el resultado remoto de GitHub Actions para los cambios posteriores a T093. La revisión independiente y la del Product Owner (T116) están pendientes.
+Lo que **no** se ha ejecutado y no se presenta como probado: PR06 (sesión con participantes), PR07 manual en celular real, la prueba académica de 2 000 usuarios, el respaldo y la restauración en la infraestructura de despliegue o con datos reales, La CI de GitHub Actions aprobó el commit `5d512fb`. La revisión del Product Owner contra la especificación y la constitución y el pull request fusionado (T116) siguen pendientes; las excepciones EXC-003-01 y EXC-003-02 están **aprobadas** por el Product Owner (2 de diciembre de 2026) en `excepciones.md`.

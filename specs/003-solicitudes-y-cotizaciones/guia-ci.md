@@ -73,6 +73,8 @@ Recursos: el equipo de desarrollo tiene unos 8 GB de RAM. Ejecute **un grupo a l
 5. Si un trabajo falla, abra su registro, identifique el primer paso rojo y use **Re-run failed jobs** solo si el fallo es de infraestructura (red, imagen, tiempo de espera). Registre cada intento: una repetición verde **no** equivale a una primera ejecución limpia.
 6. Anote el resultado en `implementation-status.md` (apartado de T094) con el número de la ejecución y el SHA exacto.
 
+Resultado registrado: commit `5d512fb` · cinco trabajos aprobados (comunicado por el Product Owner; número de ejecución sin anotar).
+
 Plantilla para anotar:
 
 ```
