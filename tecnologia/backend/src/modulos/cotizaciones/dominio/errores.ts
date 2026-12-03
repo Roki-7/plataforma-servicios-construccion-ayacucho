@@ -22,6 +22,9 @@ export const conflictoConcurrente = () => error(409, 'CONFLICTO_CONCURRENTE', 'H
 export const solicitudModificada = () => error(409, 'SOLICITUD_MODIFICADA', 'La solicitud cambió. Revise la versión vigente antes de cotizar.');
 export const solicitudNoAbierta = () => error(409, 'SOLICITUD_NO_ABIERTA', 'La solicitud no está abierta.');
 export const cotizacionExistente = () => error(409, 'COTIZACION_EXISTENTE', 'Ya tiene una cotización activa para esta solicitud.');
+/** 004 (FR-406, FR-411): la cotización tiene una selección pendiente o ya fue seleccionada o no seleccionada. `motivo` es lo que la bloquea. */
+export const cotizacionBloqueada = (motivo: 'SELECCION_PENDIENTE' | 'SELECCIONADA' | 'NO_SELECCIONADA') =>
+  error(409, 'COTIZACION_BLOQUEADA', 'La cotización no se puede modificar ni retirar en este momento.', [{ campo: 'cotizacionId', motivo }]);
 export const cotizacionRetirada = () => error(409, 'COTIZACION_RETIRADA', 'La cotización está retirada.');
 export const cotizacionIncompleta = (campos: readonly string[]) => error(422, 'COTIZACION_INCOMPLETA', 'Faltan datos de la cotización.', campos.map(campo => ({ campo, motivo: 'Campo obligatorio.' })));
 export const cotizacionPropia = () => error(422, 'COTIZACION_PROPIA', 'No puede cotizar su propia solicitud.');

@@ -11,9 +11,15 @@ const usan = fuentes.filter(f => readFileSync(resolve('src', f), 'utf8').include
 const leer = (ruta: string) => readFileSync(resolve('src', ruta), 'utf8');
 
 describe('alcance de nombresPublicos', () => {
-  test('solo aparece en Prestadores (que la define), en el puerto y el caso de uso de Cotizaciones, y en el adaptador de composición', () => {
+  test('solo aparece en Prestadores (que la define), en los puertos y casos de uso de Cotizaciones y Contrataciones, y en sus adaptadores de composición', () => {
     expect(usan.sort()).toEqual([
+      'composicion/contrataciones-004.ts',
       'composicion/cotizaciones-003.ts',
+      'modulos/contrataciones/aplicacion/consultas.ts',
+      'modulos/contrataciones/aplicacion/contratar.ts',
+      'modulos/contrataciones/aplicacion/puertos/entorno.ts',
+      'modulos/contrataciones/aplicacion/responder.ts',
+      'modulos/contrataciones/aplicacion/retirar.ts',
       'modulos/cotizaciones/aplicacion/cotizaciones.ts',
       'modulos/cotizaciones/aplicacion/puertos/entorno.ts',
       'modulos/prestadores/api-publica.ts',

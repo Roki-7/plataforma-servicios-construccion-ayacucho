@@ -31,6 +31,11 @@ import { DetalleCotizacion } from '../features/solicitudes-cotizaciones/presenta
 import { MisCotizaciones } from '../features/solicitudes-cotizaciones/presentacion/MisCotizaciones.js';
 import { PantallaActualizar, PantallaCotizar } from '../features/solicitudes-cotizaciones/presentacion/PantallasDeCotizacion.js';
 import { cotizacionesWeb, solicitudesWeb } from './solicitudes-cotizaciones.js';
+import { contratacionesWeb } from './contrataciones.js';
+import { ElegirCotizacion } from '../features/contrataciones/presentacion/ElegirCotizacion.js';
+import type { Cotizacion } from '../features/solicitudes-cotizaciones/modelos/cotizaciones.js';
+import { MisContrataciones } from '../features/contrataciones/presentacion/MisContrataciones.js';
+import { DetalleContratacion } from '../features/contrataciones/presentacion/DetalleContratacion.js';
 import './estilos.css';
 import '../features/solicitudes-cotizaciones/presentacion/solicitudes.css';
 
@@ -49,7 +54,10 @@ const detalleCotizacion = new RegExp('^/prestador/cotizaciones/' + uuidRuta + '$
 const actualizarCotizacion = new RegExp('^/prestador/cotizaciones/' + uuidRuta + '/actualizar$');
 /** HU10: mis cotizaciones, su detalle, enviar una nueva y actualizar. */
 const esRutaCotizaciones = (ruta: string) => ruta === '/prestador/cotizaciones' || cotizarSolicitud.test(ruta) || detalleCotizacion.test(ruta) || actualizarCotizacion.test(ruta);
-const esRutaPrestadorSolicitudes = (ruta: string) => ruta === '/prestador/oportunidades' || ruta === '/prestador/solicitudes' || detalleSolicitudPrestador.test(ruta) || esRutaCotizaciones(ruta);
+/** HU12 y HU13: mis contrataciones (como cliente y como prestador) y el detalle de una. */
+const detalleContratacion = new RegExp('^/contrataciones/' + uuidRuta + '$');
+const esRutaContrataciones = (ruta: string) => ruta === '/contrataciones' || detalleContratacion.test(ruta);
+const esRutaPrestadorSolicitudes = (ruta: string) => ruta === '/prestador/oportunidades' || ruta === '/prestador/solicitudes' || detalleSolicitudPrestador.test(ruta) || esRutaCotizaciones(ruta) || esRutaContrataciones(ruta);
 
 export function App() {
   const [ruta, setRuta] = useState(location.pathname); const [estado, setEstado] = useState(sesion.estado()); const [cargando, setCargando] = useState(true); const [mensaje, setMensaje] = useState('');
@@ -95,6 +103,8 @@ export function App() {
   const prestadorRuta = new RegExp('^/prestadores/' + uuidRuta + '$').exec(ruta)?.[1]; const servicioRuta = new RegExp('^/servicios/' + uuidRuta + '$').exec(ruta)?.[1];
   const solicitudRuta = detalleSolicitud.exec(ruta)?.[1];
   const recibidasRuta = cotizacionesRecibidas.exec(ruta)?.[1]; const compararRuta = compararCotizaciones.exec(ruta)?.[1]; const recibidaRuta = cotizacionRecibida.exec(ruta);
+  /** HU12: «Elegir esta cotización» dentro de las pantallas de la 003; al crearse la contratación se lleva al cliente a su detalle. */
+  const elegirEnDetalle = (c: Cotizacion, recargar: () => void) => <ElegirCotizacion api={contratacionesWeb} cotizacion={c} prestador={c.prestadorNombrePublico ?? 'el prestador'} alElegir={ctr => ir(`/contrataciones/${ctr.contratacionId}`)} alRecargar={recargar} />;
   const idsMarcados = (solicitudId: string) => seleccion.solicitudId === solicitudId ? seleccion.ids : [];
   const solicitudPrestadorRuta = detalleSolicitudPrestador.exec(ruta)?.[1];
   const cotizarRuta = cotizarSolicitud.exec(ruta)?.[1]; const cotizacionRuta = detalleCotizacion.exec(ruta)?.[1]; const actualizarRuta = actualizarCotizacion.exec(ruta)?.[1];
@@ -119,8 +129,10 @@ export function App() {
     else if (recibidasRuta) contenido = <CotizacionesRecibidas key={recibidasRuta} api={cotizacionesWeb} solicitudId={recibidasRuta} seleccion={idsMarcados(recibidasRuta)} alNavegar={navegar}
       alCambiarSeleccion={ids => setSeleccion({ solicitudId: recibidasRuta, ids })} alComparar={() => ir(`/solicitudes/${recibidasRuta}/comparar`)} />;
     else if (compararRuta) contenido = <ComparacionDeCotizaciones key={compararRuta} api={cotizacionesWeb} solicitudId={compararRuta} ids={idsMarcados(compararRuta)} alNavegar={navegar}
-      alQuitar={id => setSeleccion({ solicitudId: compararRuta, ids: idsMarcados(compararRuta).filter(i => i !== id) })} />;
-    else if (recibidaRuta) contenido = <DetalleCotizacionRecibida key={recibidaRuta[2]} api={cotizacionesWeb} solicitudId={recibidaRuta[1]!} cotizacionId={recibidaRuta[2]!} alNavegar={navegar} />;
+      alQuitar={id => setSeleccion({ solicitudId: compararRuta, ids: idsMarcados(compararRuta).filter(i => i !== id) })} accionElegir={elegirEnDetalle} />;
+    else if (recibidaRuta) contenido = <DetalleCotizacionRecibida key={recibidaRuta[2]} api={cotizacionesWeb} solicitudId={recibidaRuta[1]!} cotizacionId={recibidaRuta[2]!} alNavegar={navegar} accionElegir={elegirEnDetalle} />;
+    else if (ruta === '/contrataciones') contenido = <MisContrataciones api={contratacionesWeb} alNavegar={navegar} />;
+    else if (detalleContratacion.test(ruta)) contenido = <DetalleContratacion key={ruta} api={contratacionesWeb} contratacionId={detalleContratacion.exec(ruta)![1]!} alNavegar={navegar} />;
     else if (ruta === '/solicitudes') contenido = <ListaSolicitudes api={solicitudesWeb} alNavegar={navegar} />;
     else if (ruta === '/solicitudes/nueva' || solicitudRuta) contenido = <EditorSolicitud key={solicitudRuta ?? 'nueva'} id={solicitudRuta} api={solicitudesWeb} busqueda={busquedaWeb} categorias={categoriasWeb}
       alNavegar={navegar} mensajeInicial={borradorGuardado ? mensaje : undefined}
@@ -135,6 +147,7 @@ export function App() {
   const enlaces: EnlaceMenu[] = estado.autenticada
     ? [{ href: '/buscar', texto: 'Buscar servicios', icono: 'buscar', actual: ruta === '/buscar' }, { href: '/cuenta', texto: 'Mi cuenta', icono: 'cuenta', actual: ruta === '/cuenta' },
       { href: '/solicitudes', texto: 'Mis solicitudes', icono: 'servicios', actual: esRutaSolicitudes(ruta) },
+      { href: '/contrataciones', texto: 'Mis contrataciones', icono: 'servicios', actual: esRutaContrataciones(ruta) },
       { href: '/habilitar-perfil', texto: 'Mis perfiles', icono: 'perfiles', actual: ruta === '/habilitar-perfil' }, { href: '/prestador/perfil', texto: 'Mi perfil profesional', icono: 'profesional', actual: ruta === '/prestador/perfil' },
       { href: '/prestador/servicios', texto: 'Mis servicios', icono: 'servicios', actual: ruta === '/prestador/servicios' },
       { href: '/prestador/oportunidades', texto: 'Oportunidades', icono: 'buscar', actual: ruta === '/prestador/oportunidades' },

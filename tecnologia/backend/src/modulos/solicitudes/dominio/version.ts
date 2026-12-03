@@ -23,7 +23,7 @@ export interface EstadoCanonico {
   readonly compartirFotografias: boolean;
 }
 
-export type TipoBitacora = 'CREADA' | 'BORRADOR_EDITADO' | 'PUBLICADA' | 'EDITADA' | 'PRIVACIDAD_CAMBIADA' | 'CERRADA';
+export type TipoBitacora = 'CREADA' | 'BORRADOR_EDITADO' | 'PUBLICADA' | 'EDITADA' | 'PRIVACIDAD_CAMBIADA' | 'CERRADA' | 'CONTRATADA';
 
 const texto = (v: string | null | undefined): string | null => { const t = v?.trim(); return t ? t : null; };
 

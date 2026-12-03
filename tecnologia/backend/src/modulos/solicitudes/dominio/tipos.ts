@@ -2,8 +2,10 @@
 export const tiposDeSolicitud = ['DIRIGIDA', 'PUBLICADA'] as const;
 export type TipoSolicitud = typeof tiposDeSolicitud[number];
 
-export const estadosDeSolicitud = ['BORRADOR', 'ABIERTA', 'CERRADA'] as const;
+export const estadosDeSolicitud = ['BORRADOR', 'ABIERTA', 'CERRADA', 'CONTRATADA'] as const;
 export type EstadoSolicitud = typeof estadosDeSolicitud[number];
+/** `CERRADA` y `CONTRATADA` (004) son de solo lectura: no admiten edición, cierre, cotizaciones ni cambios de archivos. */
+export const estaResuelta = (estado: EstadoSolicitud): boolean => estado === 'CERRADA' || estado === 'CONTRATADA';
 
 export const estadosDeArchivo = ['PREPARANDO', 'PREPARADO', 'CONFIRMADO', 'DESCARTADO', 'ELIMINADO'] as const;
 export type EstadoDeArchivo = typeof estadosDeArchivo[number];

@@ -1169,3 +1169,7 @@ El Product Owner, Anderson Ochoa, **aprobó expresamente EXC-003-01 y EXC-003-02
 - **CI:** aprobada sobre `5d512fb` (cinco trabajos), según el Product Owner. **El número de ejecución no se conoce y no se anota** hasta que el Product Owner lo comunique.
 - **T116 no se cierra** hasta comprobar los requisitos de cierre, incluida la fusión del pull request, que realiza el Product Owner. Estado de la 003 hasta entonces: **implementada con excepciones aprobadas, no terminada.**
 
+
+## Nota posterior: dominios ampliados por la 004
+
+La funcionalidad 004 (`specs/004-contratacion/`) amplía de forma **aditiva** dominios que la 003 había cerrado, con la aprobación del Product Owner: el estado de solicitud `CONTRATADA`; los estados de cotización `SELECCIONADA` y `NO_SELECCIONADA` y la bandera `seleccionPendiente`; seis tipos de aviso de contratación y la columna `contratacion_id` en `avisos_negocio`; el error 409 `COTIZACION_BLOQUEADA`; y cuatro migraciones (`1796000000004` a `7`, 24 en total). Las pruebas de la 003 que fijaban esos dominios se actualizaron sin debilitarlas (CA-FRO-01, `frontera-004.spec.ts`, migraciones, tipos y columnas de avisos). Lo descrito arriba es el estado de la 003 al cerrarse.

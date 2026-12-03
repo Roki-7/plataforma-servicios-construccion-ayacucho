@@ -42,6 +42,20 @@ export interface SolicitudesApi {
   validarClienteYDisponibilidad(solicitudId: string, actorCuentaId: string, tx?: ContextoTransaccion): Promise<ValidacionDeClienteYDisponibilidad>;
 }
 
+/**
+ * Escrituras de Solicitudes para la 004 (FR-402, FR-408). Solo Contrataciones las usa, siempre dentro de su transacción y respetando el orden global de
+ * bloqueos (idempotencia → solicitud → cotización → contratación). No registran rutas HTTP.
+ */
+export interface SolicitudesParaContratar {
+  /** Toma el bloqueo exclusivo (`FOR UPDATE`) de la solicitud hasta el commit del llamador y devuelve su resumen vigente, o `null` si no existe. Exige una transacción. */
+  bloquearExclusivo(solicitudId: string, tx: ContextoTransaccion): Promise<ResumenDeSolicitud | null>;
+  /**
+   * `ABIERTA → CONTRATADA` (solo lectura desde entonces): sube la versión de control, deja la bitácora `CONTRATADA` y no crea versión de trabajo. Exige haber tomado
+   * el bloqueo exclusivo en la misma transacción. Rechaza con 409 `SOLICITUD_NO_ABIERTA` cualquier otro estado de origen.
+   */
+  registrarContratacion(solicitudId: string, actorCuentaId: string, tx: ContextoTransaccion): Promise<void>;
+}
+
 export type MotivoDeNoDisponibilidad = 'SOLICITUD_INEXISTENTE' | 'NO_ES_EL_CLIENTE' | 'SOLICITUD_NO_ABIERTA';
 export interface ValidacionDeClienteYDisponibilidad {
   readonly esCliente: boolean;

@@ -132,6 +132,16 @@ Los valores monetarios se representan en unidades menores enteras. Las condicion
 
 Los errores se traducen a respuestas controladas: 401 o 400 antes del caso de uso; 403 sin permiso; 404 si no existe la propuesta; 409 por versión, vigencia o contratación activa; 422 por reglas de validación; y 500 por un fallo técnico inesperado.
 
+### 5.1. Estado de la implementación en la 004
+
+El flujo anterior es el diseño de referencia. La **004** implementa el subconjunto que su spec aprobó, con estas diferencias deliberadas:
+
+- **No hay aceptación directa (D-01).** El paso 7 crea siempre `EN_CONFIRMACION` con su fecha límite (el menor entre 24 h y la vigencia de la cotización); `CONFIRMADA` solo se alcanza cuando el prestador confirma.
+- **Los avisos solo se registran (D-02).** El paso 10 deja un aviso `REGISTRADO` en la misma transacción (con solo identificadores); el envío posterior a la confirmación de la transacción es de la 006.
+- Las demás operaciones del diseño (cambios de condiciones, cancelación de una contratación confirmada) quedan fuera (D-04 y D-05).
+
+Piezas reales en `tecnologia/backend/src/modulos/contrataciones/`: `dominio/{estados,contratacion,errores}.ts` (sin dependencias externas); `aplicacion/{contratar,responder,retirar,vencer,consultas,avisos}.ts` y `aplicacion/puertos/`; `infraestructura/{migraciones,persistencia}`; `presentacion/contrataciones.controller.ts`; y `api-publica.ts`, lo único que otros módulos pueden importar (por ejemplo, Solicitudes llama `retirarSeleccionDeSolicitud` desde un puerto, sin importar Contrataciones). Los adaptadores hacia Solicitudes, Cotizaciones, Prestadores y Notificaciones están en la raíz de composición `src/composicion/contrataciones-004.ts`, y el proceso periódico de vencimiento corre en el mismo monolito (`src/composicion/vencimiento-004.ts`, intervalo `CONTRATACION_VENCIMIENTO_SEGUNDOS`; cada candidato se elige sin bloqueo y se reprocesa con la cadena completa de bloqueos, de modo que dos ejecuciones simultáneas vencen cada selección una sola vez; se usa esta cadena y no `SKIP LOCKED` para respetar el orden global de bloqueos). Orden global de bloqueos: idempotencia → solicitud → cotización → contratación → hijas y avisos. Las reglas de dependencia las comprueba `dependency-cruiser` y `test/architecture/contratacion.spec.ts`.
+
 ## 6. Código de referencia
 
 Los fragmentos siguientes son **pseudocódigo de diseño**, no archivos ejecutables. Conservan las responsabilidades y los nombres de los diagramas. Las consultas, errores, controles de acceso y tipos concretos se implementarán con NestJS y PostgreSQL.

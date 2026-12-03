@@ -117,6 +117,8 @@ const MODULOS_003 = ['solicitudes', 'cotizaciones'];
 const CONSUMO_APROBADO: Record<string, readonly string[]> = {
   solicitudes: ['catalogo', 'prestadores', 'notificaciones', 'usuarios-acceso'],
   cotizaciones: ['solicitudes'],
+  // La 004 (plan.md, «Fronteras con la 003»): Contrataciones consume solo las APIs públicas de Solicitudes y Cotizaciones. La regla inversa la fija test/architecture/contratacion.spec.ts.
+  contrataciones: ['solicitudes', 'cotizaciones'],
 };
 const PUERTO_DE_COTIZACIONES_A_SOLICITUDES = /modulos\/cotizaciones\/aplicacion\/puertos\/solicitudes\.ts$/;
 const NUCLEO_PERMITIDO = new Set(['crypto', 'node:crypto']);

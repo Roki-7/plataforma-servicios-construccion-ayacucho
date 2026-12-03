@@ -33,7 +33,7 @@ Las funcionalidades 001 a 006 cubren los **24 requisitos del MVP**.
 | 2 | Diseño arquitectónico | Estilo, enfoque, componentes, diseño interno, modelo C4 y diagramas | Terminado |
 | 3 | Base de SDD y acceso | Constitución y funcionalidad 001 | Planificado |
 | 4 | Oferta y demanda | Funcionalidades 002 y 003 | 002 implementada y fusionada. 003 implementada en su rama con evidencia local, **pendiente de revisión y fusión** (CI aprobada sobre `5d512fb`): RF13 y RF18 parciales (E1 y E2), sin entrega de avisos (006) ni contratación (004); PR06 y PR07 manual no verificados (excepciones aprobadas el 2 de diciembre de 2026); sin datos reales hasta aceptar OP-307 |
-| 5 | Contratación | Funcionalidades 004 y 006 (integridad y avisos) | Planificado |
+| 5 | Contratación | Funcionalidades 004 y 006 (integridad y avisos) | 004 implementada en su rama con evidencia local, **pendiente de commit, revisión y CI**: sin aceptación directa (D-01), avisos solo registrados (006), sin seguimiento más allá del estado (D-03). 006 planificada |
 | 6 | Cierre del MVP | Funcionalidad 005, pruebas de calidad (EQ-01, EQ-04, EQ-09) y exposición | Planificado |
 
 Las fechas de cada sprint se ajustan al calendario del curso.

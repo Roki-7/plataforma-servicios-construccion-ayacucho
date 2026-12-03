@@ -69,7 +69,7 @@ export function CotizacionesRecibidas({ api, solicitudId, seleccion, alCambiarSe
               <label className="cot-marca"><input type="checkbox" checked={marcada} disabled={!marcada && alMaximo} onChange={() => alCambiarSeleccion(alternarSeleccion(seleccion, c.cotizacionId))} />
                 <span>Comparar<span className="sol-solo-lectores"> la cotización de {nombre}</span></span></label>
             </div>
-            <div className="sol-acciones"><EtiquetaDeEstado estado={c.estado} /><span className="sol-suave">{etiquetasTipo[v.tipo]}</span>
+            <div className="sol-acciones"><EtiquetaDeEstado estado={c.estado} seleccionPendiente={c.seleccionPendiente} /><span className="sol-suave">{etiquetasTipo[v.tipo]}</span>
               {c.solicitudCerrada && <span className="sol-etiqueta" data-titulo="AUTOR_DE_COTIZACION">Solicitud cerrada</span>}</div>
             <p className={v.precioCentimos === undefined ? 'cot-precio cot-precio-pendiente' : 'cot-precio'}>{v.precioCentimos === undefined ? 'Precio por definir' : textoDePrecio(v)}</p>
             <dl className="sol-datos">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { MouseEventHandler } from 'react';
+import type { MouseEventHandler, ReactNode } from 'react';
 import { falloDeCotizacion } from '../aplicacion/cotizacion.js';
 import { MAXIMO_COMPARACION, vistaDeComparacion, type ColumnaDeComparacion } from '../aplicacion/comparacion.js';
 import type { ApiCotizaciones, Cotizacion } from '../modelos/cotizaciones.js';
@@ -24,13 +24,15 @@ interface Props {
   ids: readonly string[];
   alQuitar: (id: string) => void;
   alNavegar: MouseEventHandler<HTMLAnchorElement>;
+  /** La acción de elegir (HU12) la aporta la composición: esta pantalla no depende de la contratación. */
+  accionElegir?: (c: Cotizacion, recargar: () => void) => ReactNode;
 }
 
-function Encabezado({ c, solicitudId, alNavegar, alQuitar }: { c: ColumnaDeComparacion; solicitudId: string; alNavegar: MouseEventHandler<HTMLAnchorElement>; alQuitar: (id: string) => void }) {
+function Encabezado({ c, solicitudId, alNavegar, alQuitar, elegir }: { c: ColumnaDeComparacion; solicitudId: string; alNavegar: MouseEventHandler<HTMLAnchorElement>; alQuitar: (id: string) => void; elegir?: ReactNode }) {
   return <div className="cot-col-cabecera">
     <strong className="cot-col-nombre">{c.prestador}</strong>
     <div className="cot-col-chips">
-      <span className="cot-estado" data-estado-cotizacion={c.estado}>{c.etiquetaDeEstado}</span>
+      <span className="cot-estado" data-estado-cotizacion={c.etiquetaDeEstado === 'Selección pendiente' ? 'SELECCION_PENDIENTE' : c.estado}>{c.etiquetaDeEstado}</span>
       <span className="sol-etiqueta" data-titulo={c.esEstimada ? 'DESTINATARIO' : 'COMPATIBLE'}>{c.rotuloDeTipo}</span>
     </div>
     {c.senales.filter(s => s.motivo !== 'RETIRADA' && s.motivo !== c.estado).map(s => <span key={s.motivo} className="cot-senal">{s.texto}</span>)}
@@ -38,6 +40,7 @@ function Encabezado({ c, solicitudId, alNavegar, alQuitar }: { c: ColumnaDeCompa
       <a href={`/solicitudes/${solicitudId}/cotizaciones/${c.id}`} onClick={alNavegar} aria-label={`Ver detalle y aclaraciones de ${c.prestador}`}>Ver detalle</a>
       <button type="button" className="boton boton-secundario boton-compacto" onClick={() => alQuitar(c.id)} aria-label={`Quitar a ${c.prestador} de la comparación`}>Quitar</button>
     </div>
+    {elegir}
   </div>;
 }
 
@@ -47,7 +50,7 @@ function Encabezado({ c, solicitudId, alNavegar, alQuitar }: { c: ColumnaDeCompa
  * En pantallas amplias es una tabla con la primera columna fija y desplazamiento SOLO dentro del marco; en tableta y teléfono, una tarjeta por cotización con todos
  * sus datos, sin ocultar ninguno.
  */
-export function ComparacionDeCotizaciones({ api, solicitudId, ids, alQuitar, alNavegar }: Props) {
+export function ComparacionDeCotizaciones({ api, solicitudId, ids, alQuitar, alNavegar, accionElegir }: Props) {
   const amplia = useCoincide('(min-width: 64rem)');
   const [cotizaciones, setCotizaciones] = useState<Cotizacion[]>();
   const [error, setError] = useState('');
@@ -75,6 +78,8 @@ export function ComparacionDeCotizaciones({ api, solicitudId, ids, alQuitar, alN
   if (!cotizaciones) return <div className="solicitudes">{volver}<p role="status">Preparando la comparación…</p></div>;
 
   const vista = vistaDeComparacion(cotizaciones);
+  const recargar = () => { setCotizaciones(undefined); setIntento(n => n + 1); };
+  const elegirDe = (id: string) => { const c = cotizaciones.find(x => x.cotizacionId === id); return c && accionElegir ? accionElegir(c, recargar) : undefined; };
   return <div className="solicitudes">
     {volver}
     <header className="sol-cabecera">
@@ -86,14 +91,14 @@ export function ComparacionDeCotizaciones({ api, solicitudId, ids, alQuitar, alN
         <table className="cot-tabla" style={{ ['--columnas' as string]: vista.columnas.length }}>
           <caption className="sol-solo-lectores">Comparación de {vista.columnas.length} cotizaciones, en el orden elegido y sin clasificación</caption>
           <thead><tr><th scope="col"><span className="sol-solo-lectores">Dato</span></th>
-            {vista.columnas.map(c => <th scope="col" key={c.id}><Encabezado c={c} solicitudId={solicitudId} alNavegar={alNavegar} alQuitar={alQuitar} /></th>)}</tr></thead>
+            {vista.columnas.map(c => <th scope="col" key={c.id}><Encabezado c={c} solicitudId={solicitudId} alNavegar={alNavegar} alQuitar={alQuitar} elegir={elegirDe(c.id)} /></th>)}</tr></thead>
           <tbody>{vista.filas.map(f => <tr key={f.clave}><th scope="row">{f.etiqueta}</th>
             {f.celdas.map((celda, i) => <td key={vista.columnas[i]!.id} className={f.largo ? 'sol-texto' : 'cot-celda-dato'} data-vacio={celda === 'No indicado'}>{celda}</td>)}</tr>)}</tbody>
         </table>
       </div>
       : <ul className="cot-comparacion-tarjetas" aria-label="Cotizaciones comparadas">{vista.columnas.map((c, i) => <li key={c.id}>
         <article className="sol-panel">
-          <Encabezado c={c} solicitudId={solicitudId} alNavegar={alNavegar} alQuitar={alQuitar} />
+          <Encabezado c={c} solicitudId={solicitudId} alNavegar={alNavegar} alQuitar={alQuitar} elegir={elegirDe(c.id)} />
           <dl className="cot-campos">{vista.filas.map(f => <div key={f.clave} className={f.largo ? 'cot-campo-largo' : undefined}><dt>{f.etiqueta}</dt>
             <dd className={f.largo ? 'sol-texto' : undefined} data-vacio={f.celdas[i] === 'No indicado'}>{f.celdas[i]}</dd></div>)}</dl>
         </article>

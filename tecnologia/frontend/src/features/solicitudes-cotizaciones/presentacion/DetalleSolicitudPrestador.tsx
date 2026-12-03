@@ -52,6 +52,7 @@ export function DetalleSolicitudPrestador({ api, cotizaciones, categorias, id, a
 
   const categoria = opciones.find(o => o.id === solicitud.categoriaId)?.nombre;
   const cerrada = solicitud.estado === 'CERRADA';
+  const contratada = solicitud.estado === 'CONTRATADA';
   const puedeVerVersiones = solicitud.titulos.some(t => t === 'DESTINATARIO' || t === 'AUTOR_DE_COTIZACION');
   const { fotografias } = solicitud;
   return <div className="solicitudes">
@@ -64,6 +65,7 @@ export function DetalleSolicitudPrestador({ api, cotizaciones, categorias, id, a
     </header>
     <div className="sol-distribucion">
       <div className="sol-principal">
+        {contratada && <div className="aviso" role="status"><strong>Solicitud contratada.</strong> El cliente ya contrató esta solicitud y no recibe más cotizaciones. Puedes consultarla porque tienes acceso a ella.</div>}
         {cerrada && <div className="aviso" role="status"><strong>Solicitud cerrada.</strong> El cliente ya no la tiene abierta. Puedes consultarla porque tienes acceso a ella.</div>}
         <section className="sol-panel" aria-labelledby="sol-trabajo">
           <div className="sol-acciones">

@@ -6,9 +6,9 @@ import { cotizacionIncompleta, datosInvalidos, fechaNoValida } from './errores.j
  */
 
 export type TipoCotizacion = 'ESTIMADA' | 'DEFINITIVA';
-/** Estado efectivo con la prioridad RETIRADA > VENCIDA > PENDIENTE_REVISION > VIGENTE. Los estados de la 004 no existen aquí. */
-export type EstadoCotizacion = 'RETIRADA' | 'VENCIDA' | 'PENDIENTE_REVISION' | 'VIGENTE';
-export type MotivoNoAceptable = 'RETIRADA' | 'VENCIDA' | 'PENDIENTE_REVISION' | 'SOLICITUD_CERRADA';
+/** Estado efectivo con la prioridad RETIRADA > NO_SELECCIONADA > SELECCIONADA > VENCIDA > PENDIENTE_REVISION > VIGENTE (004, FR-416). */
+export type EstadoCotizacion = 'RETIRADA' | 'NO_SELECCIONADA' | 'SELECCIONADA' | 'VENCIDA' | 'PENDIENTE_REVISION' | 'VIGENTE';
+export type MotivoNoAceptable = 'RETIRADA' | 'VENCIDA' | 'PENDIENTE_REVISION' | 'SOLICITUD_CERRADA' | 'SELECCIONADA' | 'NO_SELECCIONADA' | 'SELECCION_PENDIENTE';
 
 /** Mayor entero que JSON representa sin pérdida: el único máximo del precio (sin máximo de negocio). */
 export const PRECIO_MAXIMO_CENTIMOS = Number.MAX_SAFE_INTEGER;
@@ -76,6 +76,11 @@ export interface EntradaDeEstado {
   readonly versionTrabajoSolicitud: number;
   readonly solicitudCerrada: boolean;
   readonly ahora: Date;
+  /** Estados de la 004. Omitidos equivalen a `false`, de modo que el comportamiento de la 003 no cambia. */
+  readonly seleccionada?: boolean;
+  readonly noSeleccionada?: boolean;
+  /** Hay una contratación `EN_CONFIRMACION` sobre la cotización. No cambia el estado efectivo: la bandera se muestra aparte. */
+  readonly seleccionPendiente?: boolean;
 }
 
 export interface EvaluacionDeCotizacion {
@@ -91,6 +96,8 @@ export const estaVencida = (vigenteHasta: Date, ahora: Date): boolean => vigente
 
 export function estadoEfectivo(e: EntradaDeEstado): EstadoCotizacion {
   if (e.retirada) return 'RETIRADA';
+  if (e.noSeleccionada) return 'NO_SELECCIONADA';
+  if (e.seleccionada) return 'SELECCIONADA';
   if (estaVencida(e.vigenteHasta, e.ahora)) return 'VENCIDA';
   if (e.versionTrabajoCotizada < e.versionTrabajoSolicitud) return 'PENDIENTE_REVISION';
   return 'VIGENTE';
@@ -103,6 +110,8 @@ export function evaluarCotizacion(e: EntradaDeEstado): EvaluacionDeCotizacion {
   const motivosNoAceptable: MotivoNoAceptable[] = [
     ...(e.retirada ? ['RETIRADA' as const] : []), ...(vencida ? ['VENCIDA' as const] : []),
     ...(requiereRevision ? ['PENDIENTE_REVISION' as const] : []), ...(e.solicitudCerrada ? ['SOLICITUD_CERRADA' as const] : []),
+    ...(e.seleccionada ? ['SELECCIONADA' as const] : []), ...(e.noSeleccionada ? ['NO_SELECCIONADA' as const] : []),
+    ...(e.seleccionPendiente ? ['SELECCION_PENDIENTE' as const] : []),
   ];
   return { estado: estadoEfectivo(e), vencida, requiereRevision, solicitudCerrada: e.solicitudCerrada, motivosNoAceptable };
 }

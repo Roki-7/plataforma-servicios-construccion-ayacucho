@@ -22,7 +22,7 @@ const version = (extra: { [K in keyof VersionDeCotizacion]?: VersionDeCotizacion
   return completo as unknown as VersionDeCotizacion;
 };
 const cotizacion = (n: number, extra: Partial<Cotizacion> = {}, v: Parameters<typeof version>[0] = {}): Cotizacion => ({
-  cotizacionId: idDe(n), solicitudId, prestadorId: `p${n}`, prestadorNombrePublico: `Prestador ${n}`, estado: 'VIGENTE', vencida: false, requiereRevision: false, solicitudCerrada: false,
+  cotizacionId: idDe(n), solicitudId, prestadorId: `p${n}`, prestadorNombrePublico: `Prestador ${n}`, estado: 'VIGENTE', vencida: false, requiereRevision: false, solicitudCerrada: false, seleccionPendiente: false,
   motivosNoAceptable: [], version: 1, versionVigente: version(v), creadaEn: '2026-11-26T18:00:00Z', ...extra,
 });
 const pagina = <T,>(elementos: T[]) => ({ elementos, total: elementos.length, pagina: 1, tamano: 20 });

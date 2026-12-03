@@ -68,7 +68,9 @@ interface RegistroHttp002 {
 type Composicion002 = RegistroHttp002 & ({ modo: 'completa' } | { modo: 'prueba'; operaciones: readonly string[] });
 /** Misma forma que la extensión de la 002: una extensión de la 003 solo se admite sobre la composición de la 002. */
 type Composicion003 = Composicion002;
-type Opciones = { worker?: boolean; registrarDiagnostico?: (linea: string) => void; registrar?: (linea: string) => void; oferta002?: Composicion002; oferta003?: Composicion003 };
+/** Misma forma: la extensión de la 004 solo se admite sobre las composiciones de la 002 y la 003. */
+type Composicion004 = Composicion002;
+type Opciones = { worker?: boolean; registrarDiagnostico?: (linea: string) => void; registrar?: (linea: string) => void; oferta002?: Composicion002; oferta003?: Composicion003; oferta004?: Composicion004 };
 export const USUARIOS_ACCESO_002 = Symbol('UsuariosAcceso público para 002');
 export const UNIDAD_DE_TRABAJO_002 = Symbol('Unidad de trabajo compartida de 002');
 export const REVISION_OFERTA_002 = Symbol('Revisión de oferta de Catálogo');
@@ -80,9 +82,10 @@ export const CLASIFICACIONES_EFECTIVAS_002 = Symbol('Clasificaciones efectivamen
 const extensionesDeContrato = [
   { etiqueta: '002', archivo: 'prestadores-catalogo.openapi.json', esperadas: 23 },
   { etiqueta: '003', archivo: 'solicitudes-cotizaciones.openapi.json', esperadas: 18 },
+  { etiqueta: '004', archivo: 'contratacion.openapi.json', esperadas: 7 },
 ] as const;
 
-async function contratoDeOferta(contrato001: string, registros: readonly [Composicion002, Composicion003 | undefined]) {
+async function contratoDeOferta(contrato001: string, registros: readonly [Composicion002, Composicion003 | undefined, Composicion004 | undefined]) {
   const base: DocumentoOpenApi = JSON.parse(await readFile(contrato001, 'utf8'));
   if (inventarioOpenApi(base).length !== 17) throw new Error('Inventario de los activos OpenAPI incompatible.');
   const documentos: DocumentoOpenApi[] = []; const propias = new Set<string>(); const ids = new Set<string>();
@@ -129,9 +132,10 @@ function verificarRouter(app: INestApplication, contrato: DocumentoOpenApi): voi
 }
 
 export async function crearAplicacion(config: Configuracion, opciones: Opciones = {}) {
-  const registro = opciones.oferta002; const registro003 = opciones.oferta003;
+  const registro = opciones.oferta002; const registro003 = opciones.oferta003; const registro004 = opciones.oferta004;
   if (registro003 && !registro) throw new Error('La extensión 003 requiere la composición de la 002.');
-  const oferta = registro ? await contratoDeOferta(config.contrato, [registro, registro003]) : undefined;
+  if (registro004 && !registro003) throw new Error('La extensión 004 requiere la composición de la 003.');
+  const oferta = registro ? await contratoDeOferta(config.contrato, [registro, registro003, registro004]) : undefined;
   const db = !registro ? persistenciaFundacional(config.databaseUrl)
     : registro003 ? persistencia003(config.databaseUrl, registro.persistencia, registro003.persistencia) : persistencia002(config.databaseUrl, registro.persistencia);
   const catalogo = new CatalogoLocal(config.catalogo, config.validacion);
@@ -188,7 +192,7 @@ export async function crearAplicacion(config: Configuracion, opciones: Opciones 
   limpieza?.unref();
   const cerrar = async () => { if (limpieza) clearInterval(limpieza); await worker.detener(); smtp.cerrar(); cliente.destroy(); if (db.isInitialized) await db.destroy(); };
   const proveedores002: Provider[] = registro ? [
-    ...(registro.proveedores ?? []), ...(registro003?.proveedores ?? []),
+    ...(registro.proveedores ?? []), ...(registro003?.proveedores ?? []), ...(registro004?.proveedores ?? []),
     { provide: USUARIOS_ACCESO_002, useValue: usuariosAcceso },
     { provide: UNIDAD_DE_TRABAJO_002, useValue: uow },
     { provide: REVISION_OFERTA_002, useValue: new RevisionDeOfertaPostgres(uow) },
@@ -196,7 +200,7 @@ export async function crearAplicacion(config: Configuracion, opciones: Opciones 
     { provide: IDEMPOTENCIA_002, useValue: idempotencia },
     { provide: CLASIFICACIONES_EFECTIVAS_002, useValue: new ClasificacionesEfectivasPostgres(uow) },
   ] : [];
-  @Module({ controllers: [ContrasenaController, CorreoController,ReautenticacionController,SaludController, RegistroController, SesionesController, RecuperacionController, PerfilController, FotografiasController, ...(registro?.controladores ?? []), ...(registro003?.controladores ?? [])], providers: [{ provide: CAMBIAR_CONTRASENA, useValue: cambiarContrasena }, {provide:SERVICIOS_CORREO,useValue:serviciosCorreo},{provide:REAUTENTICAR,useValue:reautenticar},{ provide: SERVICIOS_PERFIL, useValue: serviciosPerfil }, { provide: SERVICIO_FOTOGRAFIAS, useValue: servicioFotografias }, { provide: SERVICIOS_RECUPERACION, useValue: serviciosRecuperacion }, { provide: SERVICIOS_SESION, useValue: serviciosSesion }, { provide: REGISTRAR_CUENTA, useValue: registrar }, { provide: HABILITAR_PERFIL, useValue: habilitar }, { provide: ESTADO_SALUD, useValue: salud }, { provide: 'cierre-fundacion', useValue: { onModuleDestroy: cerrar } }, ...proveedores002] })
+  @Module({ controllers: [ContrasenaController, CorreoController,ReautenticacionController,SaludController, RegistroController, SesionesController, RecuperacionController, PerfilController, FotografiasController, ...(registro?.controladores ?? []), ...(registro003?.controladores ?? []), ...(registro004?.controladores ?? [])], providers: [{ provide: CAMBIAR_CONTRASENA, useValue: cambiarContrasena }, {provide:SERVICIOS_CORREO,useValue:serviciosCorreo},{provide:REAUTENTICAR,useValue:reautenticar},{ provide: SERVICIOS_PERFIL, useValue: serviciosPerfil }, { provide: SERVICIO_FOTOGRAFIAS, useValue: servicioFotografias }, { provide: SERVICIOS_RECUPERACION, useValue: serviciosRecuperacion }, { provide: SERVICIOS_SESION, useValue: serviciosSesion }, { provide: REGISTRAR_CUENTA, useValue: registrar }, { provide: HABILITAR_PERFIL, useValue: habilitar }, { provide: ESTADO_SALUD, useValue: salud }, { provide: 'cierre-fundacion', useValue: { onModuleDestroy: cerrar } }, ...proveedores002] })
   class AppModule {}
   let creada: INestApplication | undefined;
   const app = await (async () => {

@@ -12,11 +12,11 @@ interface FilaVersion {
   precio_centimos: string | null; forma_calculo: string | null; plazo_dias: number | null; vigente_hasta: Date; condiciones_pago: string | null; creada_en_version: Date;
 }
 interface FilaCotizacion extends FilaVersion {
-  id: string; solicitud_id: string; prestador_id: string; prestador_cuenta_id: string; estado: 'ACTIVA' | 'RETIRADA'; version: number; creada_en: Date; retirada_en: Date | null;
+  id: string; solicitud_id: string; prestador_id: string; prestador_cuenta_id: string; estado: 'ACTIVA' | 'RETIRADA' | 'SELECCIONADA' | 'NO_SELECCIONADA'; seleccion_pendiente: boolean; version: number; creada_en: Date; retirada_en: Date | null;
 }
 const columnasVersion = `v.numero, v.version_trabajo_solicitud, v.tipo, v.alcance, v.exclusiones, v.materiales, v.mano_de_obra, v.precio_centimos, v.forma_calculo,
   v.plazo_dias, v.vigente_hasta, v.condiciones_pago, v.creada_en AS creada_en_version`;
-const columnas = `c.id, c.solicitud_id, c.prestador_id, c.prestador_cuenta_id, c.estado, c.version, c.creada_en, c.retirada_en, ${columnasVersion}`;
+const columnas = `c.id, c.solicitud_id, c.prestador_id, c.prestador_cuenta_id, c.estado, c.seleccion_pendiente, c.version, c.creada_en, c.retirada_en, ${columnasVersion}`;
 
 const aDatos = (f: FilaVersion): DatosCotizacion => ({
   tipo: f.tipo, alcance: f.alcance, vigenteHasta: f.vigente_hasta,
@@ -28,7 +28,7 @@ const aDatos = (f: FilaVersion): DatosCotizacion => ({
 });
 const aVersion = (f: FilaVersion): VersionGuardada => ({ numero: f.numero, versionTrabajoSolicitud: f.version_trabajo_solicitud, datos: aDatos(f), creadaEn: f.creada_en_version });
 const aCotizacion = (f: FilaCotizacion): CotizacionGuardada => ({
-  id: f.id, solicitudId: f.solicitud_id, prestadorId: f.prestador_id, prestadorCuentaId: f.prestador_cuenta_id, estado: f.estado, version: f.version,
+  id: f.id, solicitudId: f.solicitud_id, prestadorId: f.prestador_id, prestadorCuentaId: f.prestador_cuenta_id, estado: f.estado, seleccionPendiente: f.seleccion_pendiente, version: f.version,
   creadaEn: f.creada_en, retiradaEn: f.retirada_en, vigente: aVersion(f),
 });
 const valoresDeVersion = (v: NuevaVersionDeCotizacion) => [v.versionTrabajoSolicitud, v.datos.tipo, v.datos.alcance, v.datos.exclusiones ?? null, v.datos.materiales ?? null,
@@ -39,6 +39,9 @@ const valoresDeVersion = (v: NuevaVersionDeCotizacion) => [v.versionTrabajoSolic
  * Persistencia de cotizaciones sobre las tablas propias. Cada lectura es una sola sentencia. El orden de bloqueos lo fija el caso de uso: solicitud `FOR SHARE`
  * y luego la cotización `FOR UPDATE`. La unicidad de la posición no retirada la garantiza el índice parcial `cotizaciones_unica_no_retirada`.
  */
+/** `UPDATE … RETURNING` devuelve `[filas, cantidad]` con el controlador de TypeORM; una consulta común devuelve solo las filas. */
+const filasAfectadas = (resultado: unknown): number => Array.isArray(resultado) && Array.isArray(resultado[0]) ? (resultado[0] as unknown[]).length : Array.isArray(resultado) ? resultado.length : 0;
+
 export class RepositorioCotizacionesPostgres implements RepositorioCotizaciones {
   constructor(private readonly uow: UnidadDeTrabajoPostgres) {}
   private ejecutor(tx?: ContextoTransaccion) { return tx ? this.uow.runner(tx) : this.uow.db; }
@@ -86,6 +89,29 @@ export class RepositorioCotizacionesPostgres implements RepositorioCotizaciones 
 
   async retirar(tx: ContextoTransaccion, id: string): Promise<void> {
     await this.uow.runner(tx).query(`UPDATE cotizaciones SET estado = 'RETIRADA', retirada_en = clock_timestamp(), version = version + 1 WHERE id = $1::uuid`, [id]);
+  }
+
+  async marcarSeleccionPendiente(tx: ContextoTransaccion, id: string, pendiente: boolean): Promise<void> {
+    const filas = await this.uow.runner(tx).query("UPDATE cotizaciones SET seleccion_pendiente = $2 WHERE id = $1::uuid AND estado = 'ACTIVA' RETURNING id", [id, pendiente]) as unknown;
+    // Fijar la bandera sobre una cotización que no está ACTIVA no puede pasar en silencio. Liberarla es idempotente.
+    if (pendiente && filasAfectadas(filas) !== 1) throw new Error('La cotización no está ACTIVA: no se puede fijar la selección pendiente.');
+  }
+
+  async marcarSeleccionada(tx: ContextoTransaccion, id: string): Promise<void> {
+    const filas = await this.uow.runner(tx).query("UPDATE cotizaciones SET estado = 'SELECCIONADA', seleccion_pendiente = false, version = version + 1 WHERE id = $1::uuid AND estado = 'ACTIVA' RETURNING id", [id]) as unknown;
+    if (filasAfectadas(filas) !== 1) throw new Error('La cotización no está ACTIVA: no se puede marcar como seleccionada.');
+  }
+
+  async bloquearActivasDeSolicitud(tx: ContextoTransaccion, solicitudId: string, exceptoId: string) {
+    const filas = await this.uow.runner(tx).query("SELECT id, prestador_cuenta_id FROM cotizaciones WHERE solicitud_id = $1::uuid AND estado = 'ACTIVA' AND id <> $2::uuid ORDER BY id FOR UPDATE",
+      [solicitudId, exceptoId]) as { id: string; prestador_cuenta_id: string }[];
+    return filas.map(f => ({ id: f.id, prestadorCuentaId: f.prestador_cuenta_id }));
+  }
+
+  async marcarNoSeleccionadas(tx: ContextoTransaccion, ids: readonly string[]): Promise<void> {
+    if (!ids.length) return;
+    const filas = await this.uow.runner(tx).query("UPDATE cotizaciones SET estado = 'NO_SELECCIONADA', seleccion_pendiente = false, version = version + 1 WHERE id = ANY($1::uuid[]) AND estado = 'ACTIVA' RETURNING id", [ids]) as unknown;
+    if (filasAfectadas(filas) !== ids.length) throw new Error('Alguna cotización ya no estaba ACTIVA al marcarla como no seleccionada.');
   }
 
   async listarDeCuenta(cuentaId: string, pagina: number, tamano: number): Promise<PaginaDeCotizaciones> {

@@ -122,6 +122,18 @@ El acceso de un prestador a una solicitud es la **unión de tres títulos indepe
 
 **Verificación (PR04).** `seguridad-end-to-end.spec.ts` de la 003 ejecuta 320 celdas (8 identidades por 40 filas que cubren las 18 operaciones) con PostgreSQL y Garage reales, y compara antes y después 10 tablas y los objetos de almacenamiento. Demuestra los casos evaluados, no la ausencia de cualquier vulnerabilidad.
 
+## 9. Contratación (004)
+
+**Quién puede qué.** Elegir (`POST /contrataciones/aceptaciones`) lo hace solo el cliente dueño de la solicitud, sobre una cotización definitiva, vigente, sin selección pendiente y no propia. Confirmar y rechazar son del prestador autor de la cotización; retirar, del cliente dueño; leer, de los dos participantes y solo de sus propias contrataciones. La sesión se comprueba en cada operación y el papel (cliente o prestador) sale de la contratación, no del navegador: una cuenta con ambos perfiles actúa solo en el papel que le corresponde en cada contratación y nunca sobre su propia cotización (422 `COTIZACION_PROPIA`).
+
+**Respuestas.** Sin sesión, 401; con un perfil que no corresponde, 403 `SIN_PERMISO`; una contratación o cotización ajena responde **404 `RECURSO_NO_DISPONIBLE`** con el mismo cuerpo que un identificador inexistente. Ninguna respuesta incluye correo, teléfono ni identificadores de cuenta de la otra parte; el cliente recibe el nombre público del prestador y el prestador no recibe datos del cliente. El historial expone el **rol** del actor, nunca su cuenta.
+
+**Integridad.** Las mutaciones exigen `Origin` y `Idempotency-Key`; la validación de forma precede a cualquier efecto (cuerpos con campos de más, identificadores inválidos y origen ausente se rechazan sin tocar datos). El plazo de respuesta se calcula y se comprueba en el servidor con su propio reloj: la pantalla solo lo muestra. La regla de una sola contratación activa por solicitud la sostiene el índice único parcial de la base de datos, no solo la consulta previa; los disparadores impiden borrar, reabrir estados terminales o alterar los términos aceptados y el historial.
+
+**Privacidad de los avisos.** Los avisos de la 004 guardan solo identificadores (destinatario, solicitud, contratación) y el tipo; **no incluyen texto libre, correo ni datos personales**, y solo se registran: no se entregan (006).
+
+**Verificación.** `permisos-avisos.spec.ts` y `api-publicas-003.spec.ts` comprueban la matriz de permisos, el 404 indistinguible y la ausencia de datos de contacto con PostgreSQL real; `concurrencia.spec.ts`, `carreras.spec.ts` e `idempotencia-atomicidad.spec.ts`, las carreras, la idempotencia y la atomicidad. Demuestran los casos evaluados, no la ausencia de cualquier vulnerabilidad. La matriz completa está en [`specs/004-contratacion/evidencia/matriz-de-seguridad.md`](../../specs/004-contratacion/evidencia/matriz-de-seguridad.md).
+
 ### Frontera con la funcionalidad 012
 
 La 002 solo cubre RF39 y la auditoría de sus operaciones. Quedan para la 012: el flujo de verificación de prestadores (RF07 y RF41), el panel y los reportes administrativos, las restricciones de cuentas y el alcance completo de RF45. Mientras la fuente de verificaciones no exista, el perfil público muestra el aviso «Verificaciones aún no disponibles».

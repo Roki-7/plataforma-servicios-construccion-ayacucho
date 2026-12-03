@@ -158,7 +158,8 @@ export function EditorSolicitud({ api, busqueda, categorias, id, alCrear, mensaj
     }, true);
   }
 
-  const cerrada = actual?.estado === 'CERRADA';
+  const contratada = actual?.estado === 'CONTRATADA';
+  const cerrada = actual?.estado === 'CERRADA' || contratada;
   const publicada = Boolean(actual?.versionTrabajo);
   const Titulo = id ? 'Detalle de solicitud' : 'Nueva solicitud';
   const nombreCategoria = opciones.find(c => c.id === datos.categoriaId)?.nombre;
@@ -182,6 +183,7 @@ export function EditorSolicitud({ api, busqueda, categorias, id, alCrear, mensaj
       <div className="sol-principal">
         {cerrada ? <div className="sol-panel">
           <h2>Datos del trabajo</h2>
+          {contratada && <p className="aviso" role="status">Esta solicitud ya está contratada: sus datos quedan en solo lectura. Revisa el estado en <a href="/contrataciones" onClick={alNavegar}>Mis contrataciones</a>.</p>}
           <p className="sol-texto">{datos.descripcion ?? 'Sin descripción.'}</p>
           {datos.medidas && <p className="sol-texto">Medidas: {datos.medidas}</p>}
           <p className="sol-suave">{[datos.tipo === 'DIRIGIDA' ? 'Dirigida' : 'Pública', actual?.servicio?.titulo, nombreCategoria, nombreDistrito(datos.distrito), datos.fechaDesde, datos.fechaHasta].filter(Boolean).join(' · ')}</p>

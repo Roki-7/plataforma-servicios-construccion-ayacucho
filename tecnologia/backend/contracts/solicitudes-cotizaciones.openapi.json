@@ -1367,7 +1367,8 @@
         "enum": [
           "BORRADOR",
           "ABIERTA",
-          "CERRADA"
+          "CERRADA",
+          "CONTRATADA"
         ]
       },
       "C003TipoCotizacion": {
@@ -1381,11 +1382,13 @@
         "type": "string",
         "enum": [
           "RETIRADA",
+          "NO_SELECCIONADA",
+          "SELECCIONADA",
           "VENCIDA",
           "PENDIENTE_REVISION",
           "VIGENTE"
         ],
-        "description": "Estado efectivo con la prioridad RETIRADA > VENCIDA > PENDIENTE_REVISION > VIGENTE. SELECCIONADA y NO_SELECCIONADA pertenecen a la 004 y no se producen aquí."
+        "description": "Estado efectivo con la prioridad RETIRADA > NO_SELECCIONADA > SELECCIONADA > VENCIDA > PENDIENTE_REVISION > VIGENTE. SELECCIONADA y NO_SELECCIONADA los produce la 004 al confirmarse una contratación."
       },
       "C003TipoMime": {
         "type": "string",
@@ -2548,7 +2551,10 @@
           "RETIRADA",
           "VENCIDA",
           "PENDIENTE_REVISION",
-          "SOLICITUD_CERRADA"
+          "SOLICITUD_CERRADA",
+          "SELECCIONADA",
+          "NO_SELECCIONADA",
+          "SELECCION_PENDIENTE"
         ]
       },
       "C003Cotizacion": {
@@ -2607,6 +2613,10 @@
             "type": "string",
             "format": "date-time",
             "description": "Instante en UTC (ISO 8601)."
+          },
+          "seleccionPendiente": {
+            "type": "boolean",
+            "description": "Hay una contratación en confirmación sobre esta cotización: no se puede modificar ni retirar hasta que se resuelva (004)."
           }
         },
         "required": [
@@ -2620,7 +2630,8 @@
           "motivosNoAceptable",
           "version",
           "versionVigente",
-          "creadaEn"
+          "creadaEn",
+          "seleccionPendiente"
         ]
       },
       "C003CotizacionDetalle": {
@@ -2686,6 +2697,10 @@
               "$ref": "#/components/schemas/C003VersionCotizacion"
             },
             "description": "Todas las versiones, de la más reciente a la más antigua. Sin máximo de negocio."
+          },
+          "seleccionPendiente": {
+            "type": "boolean",
+            "description": "Hay una contratación en confirmación sobre esta cotización: no se puede modificar ni retirar hasta que se resuelva (004)."
           }
         },
         "required": [
@@ -2700,6 +2715,7 @@
           "version",
           "versionVigente",
           "creadaEn",
+          "seleccionPendiente",
           "versiones"
         ]
       },
@@ -2996,7 +3012,8 @@
               "SOLICITUD_NO_ABIERTA",
               "COTIZACION_EXISTENTE",
               "COTIZACION_RETIRADA",
-              "CONFLICTO_CONCURRENTE"
+              "CONFLICTO_CONCURRENTE",
+              "COTIZACION_BLOQUEADA"
             ]
           },
           "mensaje": {

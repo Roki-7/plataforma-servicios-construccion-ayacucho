@@ -8,7 +8,7 @@ import {
   evaluarCotizacion, exigirCotizacionCompleta, normalizarDatosCotizacion, type DatosCotizacion, type EvaluacionDeCotizacion, type TipoCotizacion,
 } from '../dominio/cotizacion.js';
 import {
-  cotizacionPropia, cotizacionRetirada, fechaNoValida, recursoNoDisponible, solicitudModificada, solicitudNoAbierta, versionDesactualizada,
+  cotizacionBloqueada, cotizacionPropia, cotizacionRetirada, fechaNoValida, recursoNoDisponible, solicitudModificada, solicitudNoAbierta, versionDesactualizada,
 } from '../dominio/errores.js';
 import { autorDelHilo, exigirHiloAbierto, normalizarTextoDeAclaracion, numeroDelSiguienteMensaje, type AutorDeAclaracion } from '../dominio/aclaracion.js';
 import { idsDeComparacion } from '../dominio/comparacion.js';
@@ -77,7 +77,14 @@ export function evaluarContraSolicitud(c: CotizacionGuardada, solicitud: Resumen
   return evaluarCotizacion({
     retirada: c.estado === 'RETIRADA', vigenteHasta: c.vigente.datos.vigenteHasta, versionTrabajoCotizada: c.vigente.versionTrabajoSolicitud,
     versionTrabajoSolicitud: solicitud?.versionTrabajo ?? c.vigente.versionTrabajoSolicitud, solicitudCerrada: solicitud?.estado === 'CERRADA', ahora,
+    seleccionada: c.estado === 'SELECCIONADA', noSeleccionada: c.estado === 'NO_SELECCIONADA', seleccionPendiente: c.seleccionPendiente,
   });
+}
+
+/** 004 (FR-406, FR-411): una cotización con selección pendiente, seleccionada o no seleccionada no se modifica ni se retira. Lanza `COTIZACION_BLOQUEADA`. */
+export function exigirNoBloqueada(c: Pick<CotizacionGuardada, 'estado' | 'seleccionPendiente'>): void {
+  if (c.estado === 'SELECCIONADA' || c.estado === 'NO_SELECCIONADA') throw cotizacionBloqueada(c.estado);
+  if (c.seleccionPendiente) throw cotizacionBloqueada('SELECCION_PENDIENTE');
 }
 
 /** Vista de `C003Aclaracion`. No incluye la cuenta del autor: solo su rol. */
@@ -93,7 +100,7 @@ export function vistaDeCotizacion(c: CotizacionGuardada, solicitud: ResumenDeSol
   const e = evaluarContraSolicitud(c, solicitud, ahora);
   return {
     cotizacionId: c.id, solicitudId: c.solicitudId, prestadorId: c.prestadorId, ...(nombrePublico ? { prestadorNombrePublico: nombrePublico } : {}), estado: e.estado, vencida: e.vencida, requiereRevision: e.requiereRevision,
-    solicitudCerrada: e.solicitudCerrada, motivosNoAceptable: [...e.motivosNoAceptable], version: c.version, versionVigente: vistaDeVersion(c.vigente, false),
+    solicitudCerrada: e.solicitudCerrada, seleccionPendiente: c.seleccionPendiente, motivosNoAceptable: [...e.motivosNoAceptable], version: c.version, versionVigente: vistaDeVersion(c.vigente, false),
     creadaEn: c.creadaEn.toISOString(), ...(c.retiradaEn ? { retiradaEn: c.retiradaEn.toISOString() } : {}),
   };
 }
@@ -167,6 +174,7 @@ export class CotizacionesServicio {
     return this.escribir({ cuentaId, ruta: '/cotizaciones/{cotizacionId}/versiones', clave, ids: { cotizacionId }, version: cuerpo.versionCotizacion, cuerpo: cuerpo as unknown as ValorJson }, async tx => {
       const { cotizacion, solicitud } = await this.bloquearPropia(tx, cotizacionId, cuentaId);
       if (cotizacion.estado === 'RETIRADA') throw cotizacionRetirada();
+      exigirNoBloqueada(cotizacion);
       if (cuerpo.versionCotizacion !== cotizacion.version) throw versionDesactualizada();
       // Perder la compatibilidad no impide actualizar (FR-326): el título de autor lo conserva. Una solicitud cerrada rechaza toda actualización (FR-311).
       if (solicitud.estado !== 'ABIERTA') throw solicitudNoAbierta();
@@ -186,6 +194,7 @@ export class CotizacionesServicio {
     return this.escribir({ cuentaId, ruta: '/cotizaciones/{cotizacionId}/retiro', clave, ids: { cotizacionId }, version: cuerpo.versionCotizacion, cuerpo: cuerpo as unknown as ValorJson }, async tx => {
       const { cotizacion, solicitud } = await this.bloquearPropia(tx, cotizacionId, cuentaId);
       if (cotizacion.estado === 'RETIRADA') throw cotizacionRetirada();
+      exigirNoBloqueada(cotizacion);
       if (cuerpo.versionCotizacion !== cotizacion.version) throw versionDesactualizada();
       if (solicitud.estado !== 'ABIERTA') throw solicitudNoAbierta();
       await this.d.repositorio.retirar(tx, cotizacionId);
