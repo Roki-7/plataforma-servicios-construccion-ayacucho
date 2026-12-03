@@ -1,0 +1,1441 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Plataforma de Servicios de Construcción — Contratación",
+    "version": "1.0.0",
+    "description": "Contrato de diseño aditivo de la funcionalidad 004. Reutiliza la identidad de la 001 y las lecturas de la 003. Toda contratación requiere la confirmación del prestador (aceptación directa diferida). No incluye acuerdo descargable (009), seguimiento (005, 010), cancelación de una confirmada (011) ni entrega de avisos (006). Los componentes compartidos (`IdempotencyKey`, `Origin`, `bearerAuth`) son idénticos a los de la 001, 002 y 003."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Contrataciones"
+    }
+  ],
+  "paths": {
+    "/contrataciones/aceptaciones": {
+      "post": {
+        "tags": [
+          "Contrataciones"
+        ],
+        "operationId": "elegirCotizacion004",
+        "summary": "Elegir una cotización",
+        "description": "Crea una selección pendiente (EN_CONFIRMACION) con fecha límite igual al menor entre 24 h y la vigencia de la cotización. Toda contratación requiere la confirmación del prestador; la aceptación directa está diferida (D-01). Solo el cliente dueño.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-limite-cuerpo-bytes": 65536,
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/C004Eleccion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Selección pendiente creada.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C004CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C004Contratacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C004Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C004Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C004Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C004Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/C004Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/C004Error413"
+          },
+          "422": {
+            "$ref": "#/components/responses/C004Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/C004Error503"
+          }
+        }
+      }
+    },
+    "/contrataciones/{contratacionId}/confirmacion": {
+      "post": {
+        "tags": [
+          "Contrataciones"
+        ],
+        "operationId": "confirmarContratacion004",
+        "summary": "Confirmar una selección",
+        "description": "Solo el prestador autor, antes de la fecha límite. En una sola operación: CONFIRMADA, cotización SELECCIONADA, las demás NO_SELECCIONADA y solicitud CONTRATADA.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-limite-cuerpo-bytes": 65536,
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/C004ContratacionId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/C004Respuesta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contratación confirmada.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C004CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C004Contratacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C004Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C004Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C004Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C004Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/C004Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/C004Error413"
+          },
+          "503": {
+            "$ref": "#/components/responses/C004Error503"
+          }
+        }
+      }
+    },
+    "/contrataciones/{contratacionId}/rechazo": {
+      "post": {
+        "tags": [
+          "Contrataciones"
+        ],
+        "operationId": "rechazarSeleccion004",
+        "summary": "Rechazar una selección",
+        "description": "Solo el prestador autor. La contratación queda RECHAZADA y la cotización vuelve a estar disponible si sigue vigente y elegible.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-limite-cuerpo-bytes": 65536,
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/C004ContratacionId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/C004Respuesta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Selección rechazada.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C004CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C004Contratacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C004Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C004Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C004Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C004Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/C004Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/C004Error413"
+          },
+          "503": {
+            "$ref": "#/components/responses/C004Error503"
+          }
+        }
+      }
+    },
+    "/contrataciones/{contratacionId}/retiro": {
+      "post": {
+        "tags": [
+          "Contrataciones"
+        ],
+        "operationId": "retirarSeleccion004",
+        "summary": "Retirar una selección pendiente",
+        "description": "Solo el cliente dueño. Queda CANCELADA con causa SELECCION_RETIRADA. No cancela una contratación confirmada (011).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-limite-cuerpo-bytes": 65536,
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/C004ContratacionId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/C004Respuesta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Selección retirada.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C004CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C004Contratacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C004Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C004Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C004Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C004Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/C004Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/C004Error413"
+          },
+          "503": {
+            "$ref": "#/components/responses/C004Error503"
+          }
+        }
+      }
+    },
+    "/contrataciones": {
+      "get": {
+        "tags": [
+          "Contrataciones"
+        ],
+        "operationId": "listarContrataciones004",
+        "summary": "Listar mis contrataciones",
+        "description": "Las contrataciones en las que participa la cuenta. `rol` es opcional y sirve a cuentas con ambos perfiles.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/C004Rol"
+          },
+          {
+            "$ref": "#/components/parameters/C004Estado"
+          },
+          {
+            "$ref": "#/components/parameters/C004Pagina"
+          },
+          {
+            "$ref": "#/components/parameters/C004Tamano"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de contrataciones.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C004CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C004PaginaContrataciones"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C004Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C004Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C004Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C004Error404"
+          },
+          "413": {
+            "$ref": "#/components/responses/C004Error413"
+          },
+          "503": {
+            "$ref": "#/components/responses/C004Error503"
+          }
+        }
+      }
+    },
+    "/contrataciones/{contratacionId}": {
+      "get": {
+        "tags": [
+          "Contrataciones"
+        ],
+        "operationId": "obtenerContratacion004",
+        "summary": "Detalle de una contratación",
+        "description": "Incluye los términos aceptados. Sin datos de contacto.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/C004ContratacionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contratación.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C004CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C004ContratacionDetalle"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C004Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C004Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C004Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C004Error404"
+          },
+          "413": {
+            "$ref": "#/components/responses/C004Error413"
+          },
+          "503": {
+            "$ref": "#/components/responses/C004Error503"
+          }
+        }
+      }
+    },
+    "/contrataciones/{contratacionId}/historial": {
+      "get": {
+        "tags": [
+          "Contrataciones"
+        ],
+        "operationId": "historialContratacion004",
+        "summary": "Historial de transiciones",
+        "description": "Transiciones inmutables en orden cronológico, con el rol de quien actuó y su fecha.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/C004ContratacionId"
+          },
+          {
+            "$ref": "#/components/parameters/C004Pagina"
+          },
+          {
+            "$ref": "#/components/parameters/C004Tamano"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de transiciones.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C004CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C004PaginaTransiciones"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C004Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C004Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C004Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C004Error404"
+          },
+          "413": {
+            "$ref": "#/components/responses/C004Error413"
+          },
+          "503": {
+            "$ref": "#/components/responses/C004Error503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token opaco de acceso; no JWT autónomo. Consulta de sesión vigente en PostgreSQL."
+      }
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Clave de al menos 128 bits aleatorios, 16–128 caracteres. Misma clave y mismos datos devuelve resultado previo; otros datos: 409. Sin caducidad automática de resultado confirmado en 001.",
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      "Origin": {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "description": "Cabecera obligatoria en las 13 mutaciones. Ausente:400 CABECERA_REQUERIDA; URI malformada:400 DATOS_INVALIDOS; origen válido distinto del autorizado:403 ORIGEN_NO_ADMITIDO. En pruebas enviar el origen exacto configurado. No se exige en GET.",
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "C004ContratacionId": {
+        "name": "contratacionId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "C004Rol": {
+        "name": "rol",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/C004Rol"
+        }
+      },
+      "C004Estado": {
+        "name": "estado",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/C004Estado"
+        }
+      },
+      "C004Pagina": {
+        "name": "pagina",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "C004Tamano": {
+        "name": "tamano",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20
+        }
+      }
+    },
+    "headers": {
+      "C004CacheControl": {
+        "description": "Evita servir datos fuera de la autorización o vigencia actual.",
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      }
+    },
+    "schemas": {
+      "C004Estado": {
+        "type": "string",
+        "enum": [
+          "EN_CONFIRMACION",
+          "CONFIRMADA",
+          "RECHAZADA",
+          "VENCIDA",
+          "CANCELADA"
+        ],
+        "description": "La 004 solo produce estos estados. EN_EJECUCION, CIERRE_SOLICITADO y FINALIZADA pertenecen a 005 y 010; la cancelación de una confirmada, a la 011."
+      },
+      "C004Causa": {
+        "type": "string",
+        "enum": [
+          "SELECCION_RETIRADA",
+          "SOLICITUD_EDITADA",
+          "SOLICITUD_CERRADA"
+        ],
+        "description": "Causa de la cancelación de una selección pendiente."
+      },
+      "C004Rol": {
+        "type": "string",
+        "enum": [
+          "CLIENTE",
+          "PRESTADOR"
+        ]
+      },
+      "C004Accion": {
+        "type": "string",
+        "enum": [
+          "CONFIRMAR",
+          "RECHAZAR",
+          "RETIRAR"
+        ],
+        "description": "Acciones que el estado y el papel de quien consulta permiten ahora."
+      },
+      "C004Eleccion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cotizacionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionCotizacion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "cotizacionId",
+          "versionCotizacion"
+        ],
+        "description": "`versionCotizacion` es la versión de control (`version`) de la cotización que el cliente revisó."
+      },
+      "C004Respuesta": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "description": "`version` de la contratación que quien responde conoce."
+      },
+      "C004Terminos": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cotizacionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionCotizacion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "versionTrabajoSolicitud": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "alcance": {
+            "type": "string"
+          },
+          "exclusiones": {
+            "type": "string"
+          },
+          "materiales": {
+            "type": "string"
+          },
+          "manoDeObra": {
+            "type": "string"
+          },
+          "precioCentimos": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "moneda": {
+            "type": "string",
+            "const": "PEN"
+          },
+          "formaCalculo": {
+            "type": "string"
+          },
+          "plazoDias": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "condicionesPago": {
+            "type": "string"
+          },
+          "vigenteHasta": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instante en UTC (ISO 8601)."
+          },
+          "aceptadosEn": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instante en UTC (ISO 8601)."
+          }
+        },
+        "required": [
+          "cotizacionId",
+          "versionCotizacion",
+          "versionTrabajoSolicitud",
+          "alcance",
+          "precioCentimos",
+          "moneda",
+          "plazoDias",
+          "condicionesPago",
+          "vigenteHasta",
+          "aceptadosEn"
+        ],
+        "description": "Instantánea inmutable de lo que el cliente eligió. Es la versión 1 del acuerdo; sin descarga ni versiones posteriores (009)."
+      },
+      "C004Contratacion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contratacionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "solicitudId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cotizacionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/C004Estado"
+          },
+          "causa": {
+            "$ref": "#/components/schemas/C004Causa"
+          },
+          "rol": {
+            "$ref": "#/components/schemas/C004Rol"
+          },
+          "prestadorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "prestadorNombrePublico": {
+            "type": "string"
+          },
+          "precioCentimos": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "fechaLimite": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instante en UTC (ISO 8601)."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "acciones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/C004Accion"
+            },
+            "uniqueItems": true
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instante en UTC (ISO 8601)."
+          },
+          "actualizadaEn": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instante en UTC (ISO 8601)."
+          }
+        },
+        "required": [
+          "contratacionId",
+          "solicitudId",
+          "cotizacionId",
+          "estado",
+          "rol",
+          "prestadorId",
+          "precioCentimos",
+          "fechaLimite",
+          "version",
+          "acciones",
+          "creadaEn",
+          "actualizadaEn"
+        ]
+      },
+      "C004ContratacionDetalle": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contratacionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "solicitudId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cotizacionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/C004Estado"
+          },
+          "causa": {
+            "$ref": "#/components/schemas/C004Causa"
+          },
+          "rol": {
+            "$ref": "#/components/schemas/C004Rol"
+          },
+          "prestadorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "prestadorNombrePublico": {
+            "type": "string"
+          },
+          "precioCentimos": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "fechaLimite": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instante en UTC (ISO 8601)."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "acciones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/C004Accion"
+            },
+            "uniqueItems": true
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instante en UTC (ISO 8601)."
+          },
+          "actualizadaEn": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instante en UTC (ISO 8601)."
+          },
+          "terminos": {
+            "$ref": "#/components/schemas/C004Terminos"
+          }
+        },
+        "required": [
+          "contratacionId",
+          "solicitudId",
+          "cotizacionId",
+          "estado",
+          "rol",
+          "prestadorId",
+          "precioCentimos",
+          "fechaLimite",
+          "version",
+          "acciones",
+          "creadaEn",
+          "actualizadaEn",
+          "terminos"
+        ]
+      },
+      "C004PaginaContrataciones": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pagina": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tamano": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "elementos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/C004Contratacion"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "pagina",
+          "tamano",
+          "elementos"
+        ]
+      },
+      "C004Transicion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "desde": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/C004Estado"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hacia": {
+            "$ref": "#/components/schemas/C004Estado"
+          },
+          "causa": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/C004Causa"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actor": {
+            "type": "string",
+            "enum": [
+              "CLIENTE",
+              "PRESTADOR",
+              "SISTEMA"
+            ]
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instante en UTC (ISO 8601)."
+          }
+        },
+        "required": [
+          "desde",
+          "hacia",
+          "causa",
+          "actor",
+          "creadaEn"
+        ]
+      },
+      "C004PaginaTransiciones": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pagina": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tamano": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "elementos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/C004Transicion"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "pagina",
+          "tamano",
+          "elementos"
+        ]
+      },
+      "C004Error400": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "DATOS_INVALIDOS",
+              "PROPIEDAD_NO_ADMITIDA",
+              "CABECERA_REQUERIDA"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C004Error401": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "NO_AUTENTICADO",
+              "SESION_NO_VALIDA"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C004Error403": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "SIN_PERMISO",
+              "ORIGEN_NO_ADMITIDO"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C004Error404": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "RECURSO_NO_DISPONIBLE"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C004Error409": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "VERSION_DESACTUALIZADA",
+              "CLAVE_IDEMPOTENCIA_REUTILIZADA",
+              "CONTRATACION_ACTIVA_EXISTENTE",
+              "SELECCION_NO_PENDIENTE",
+              "SELECCION_VENCIDA",
+              "CONFLICTO_CONCURRENTE",
+              "SOLICITUD_NO_ABIERTA"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C004Error413": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "CUERPO_DEMASIADO_GRANDE"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C004Error422": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "COTIZACION_NO_ACEPTABLE",
+              "COTIZACION_PROPIA"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C004Error503": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "DEPENDENCIA_NO_DISPONIBLE"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      }
+    },
+    "responses": {
+      "C004Error400": {
+        "description": "Datos, parámetro o cabecera inválidos.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C004CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C004Error400"
+            }
+          }
+        }
+      },
+      "C004Error401": {
+        "description": "Sesión ausente, vencida o inválida.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C004CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C004Error401"
+            }
+          }
+        }
+      },
+      "C004Error403": {
+        "description": "Sin permiso u origen no admitido.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C004CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C004Error403"
+            }
+          }
+        }
+      },
+      "C004Error404": {
+        "description": "Recurso inexistente o ajeno. No revela su existencia.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C004CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C004Error404"
+            }
+          }
+        }
+      },
+      "C004Error409": {
+        "description": "Versión, clave idempotente, estado o concurrencia en conflicto.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C004CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C004Error409"
+            }
+          }
+        }
+      },
+      "C004Error413": {
+        "description": "Cuerpo demasiado grande.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C004CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C004Error413"
+            }
+          }
+        }
+      },
+      "C004Error422": {
+        "description": "Regla de negocio incumplida.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C004CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C004Error422"
+            }
+          }
+        }
+      },
+      "C004Error503": {
+        "description": "Dependencia no disponible.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C004CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C004Error503"
+            }
+          }
+        }
+      }
+    }
+  }
+}

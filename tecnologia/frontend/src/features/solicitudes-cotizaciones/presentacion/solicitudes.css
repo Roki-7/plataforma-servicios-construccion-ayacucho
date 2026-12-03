@@ -45,6 +45,7 @@
 .solicitudes .boton-secundario:hover:not(:disabled) { background: var(--petroleo-suave); color: var(--petroleo-oscuro); box-shadow: none; }
 .solicitudes [data-estado="ABIERTA"] { background: var(--petroleo-suave); color: var(--petroleo-oscuro); }
 .solicitudes [data-estado="CERRADA"] { background: var(--fondo); }
+.solicitudes [data-estado="CONTRATADA"] { background: var(--petroleo); color: #fff; border-color: var(--petroleo-oscuro); }
 .solicitudes [data-estado="BORRADOR"] { background: var(--terracota-suave); color: var(--terracota-texto); }
 .sol-distribucion, .sol-principal, .sol-lateral, .sol-lista, .solicitudes form {
   display: grid;
@@ -174,6 +175,9 @@
 .cot-estado[data-estado-cotizacion="VIGENTE"] { background: var(--petroleo-suave); color: var(--petroleo-oscuro); }
 .cot-estado[data-estado-cotizacion="PENDIENTE_REVISION"] { background: var(--terracota-suave); color: var(--terracota-texto); border-color: var(--terracota); }
 .cot-estado[data-estado-cotizacion="VENCIDA"] { background: var(--fondo); color: var(--terracota-texto); border-color: var(--terracota); border-style: dashed; }
+.cot-estado[data-estado-cotizacion="SELECCION_PENDIENTE"] { background: var(--terracota-suave); color: var(--terracota-texto); border-color: var(--terracota); }
+.cot-estado[data-estado-cotizacion="SELECCIONADA"] { background: var(--petroleo); color: #fff; border-color: var(--petroleo-oscuro); }
+.cot-estado[data-estado-cotizacion="NO_SELECCIONADA"] { background: var(--fondo); color: var(--texto-suave); border-color: var(--separador); border-style: dashed; }
 .cot-estado[data-estado-cotizacion="RETIRADA"] { background: var(--fondo); color: var(--texto-suave); border-color: var(--separador); }
 .cot-precio { margin: 0; color: var(--petroleo-oscuro); font-size: 1.5rem; font-weight: 750; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .cot-campos { display: grid; gap: .9rem; margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); min-width: 0; }

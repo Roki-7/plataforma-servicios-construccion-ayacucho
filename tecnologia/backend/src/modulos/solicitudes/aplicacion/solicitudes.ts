@@ -18,11 +18,12 @@ import {
   advertenciasDeCobertura, descripcionCorta, evaluarTextoLibre, exigirCompleta, exigirFechaNoAnterior, exigirInmutables, exigirPeriodoCoherente, normalizarEntrada,
   type Advertencia, type CopiaDeServicio, type EntradaSolicitud, type Solicitud,
 } from '../dominio/solicitud.js';
-import type { EstadoSolicitud } from '../dominio/tipos.js';
+import { estaResuelta, type EstadoSolicitud } from '../dominio/tipos.js';
 import { compararEstados, efectosDeCierre, efectosDeEdicion, efectosDePublicacion, estadoCanonico } from '../dominio/version.js';
 import { exigirPrestadorHabilitado, type OportunidadesServicio } from './oportunidades.js';
 import type { AlmacenArchivosSolicitud } from './puertos/archivos.js';
 import type { PrestadoresInteresados } from './puertos/cotizaciones.js';
+import type { SeleccionPendiente } from './puertos/seleccion-pendiente.js';
 import type { ArchivoDeVersion, ArchivoGuardado, RepositorioArchivos, RepositorioSolicitudes, TraducirEscrituraSolicitud } from './puertos/repositorios.js';
 
 export interface ActorSolicitudes { readonly token: string; readonly identidad: IdentidadAcceso }
@@ -40,6 +41,8 @@ export interface DependenciasSolicitudes {
   readonly prestadores: PrestadoresApi & LecturasDePrestadores;
   readonly avisos: AvisosNegocioApi;
   readonly interesados: PrestadoresInteresados;
+  /** 004: retira la selección pendiente al editar con cambio relevante o al cerrar. Ausente en las composiciones sin la 004. */
+  readonly seleccion?: SeleccionPendiente;
   readonly oportunidades: OportunidadesServicio;
   readonly traducirEscritura: TraducirEscrituraSolicitud;
   readonly ahora?: () => Date;
@@ -228,7 +231,7 @@ export class SolicitudesServicio {
     return this.escribir({ cuentaId, metodo: 'PATCH', ruta: '/solicitudes/{solicitudId}', clave, ids: { solicitudId }, version, cuerpo: bruta as unknown as ValorJson }, async (tx, despues) => {
       await this.d.revision.bloquear(tx, 'compartido');
       const actual = await this.cargarPropia(tx, solicitudId, cuentaId);
-      if (actual.estado === 'CERRADA') throw solicitudNoAbierta();
+      if (estaResuelta(actual.estado)) throw solicitudNoAbierta();
       if (version !== actual.version) throw versionDesactualizada();
       exigirInmutables(actual, entrada);
       const refs = await this.resolverReferencias(tx, cuentaId, actual, entrada);
@@ -253,6 +256,8 @@ export class SolicitudesServicio {
         await this.d.repositorio.insertarBitacora(tx, { solicitudId, actorCuentaId: cuentaId, tipo, version: efectos.version, versionTrabajo: efectos.versionTrabajo,
           camposCambiados: tipo === 'PRIVACIDAD_CAMBIADA' ? ['compartirFotografias'] : tipo === 'EDITADA' ? plan.relevantes : plan.camposCambiados });
       }
+      // 004 (FR-412): un cambio relevante retira la selección pendiente en la misma transacción. Un cambio solo de privacidad no la toca.
+      if (efectos.creaVersionDeTrabajo) await this.d.seleccion?.retirarDeSolicitud(solicitudId, 'SOLICITUD_EDITADA', cuentaId, tx);
       if (efectos.avisaAInteresados) await this.avisar(guardada, tx, 'SOLICITUD_CAMBIADA', efectos.versionTrabajo);
       return { http: 200, cuerpo: vistaPrivada(guardada, await this.d.archivos.listarVisibles(solicitudId, tx), advertencias) };
     });
@@ -265,7 +270,7 @@ export class SolicitudesServicio {
     return this.escribir({ cuentaId, metodo: 'POST', ruta: '/solicitudes/{solicitudId}/publicacion', clave, ids: { solicitudId }, version: bruta.version, cuerpo: bruta as unknown as ValorJson }, async (tx, despues) => {
       await this.d.revision.bloquear(tx, 'compartido');
       const actual = await this.cargarPropia(tx, solicitudId, cuentaId);
-      if (actual.estado === 'CERRADA') throw solicitudNoAbierta();
+      if (estaResuelta(actual.estado)) throw solicitudNoAbierta();
       if (bruta.version !== actual.version) throw versionDesactualizada();
       if (actual.estado === 'ABIERTA') throw versionDesactualizada();
       const confirmados = await this.confirmarArchivos(tx, solicitudId, bruta.archivosIds, despues);
@@ -306,7 +311,7 @@ export class SolicitudesServicio {
     const cuentaId = await this.revalidar(actor);
     return this.escribir({ cuentaId, metodo: 'POST', ruta: '/solicitudes/{solicitudId}/cierre', clave, ids: { solicitudId }, version: bruta.version, cuerpo: bruta as unknown as ValorJson }, async (tx, despues) => {
       const actual = await this.cargarPropia(tx, solicitudId, cuentaId);
-      if (actual.estado === 'CERRADA') throw solicitudNoAbierta();
+      if (estaResuelta(actual.estado)) throw solicitudNoAbierta();
       if (bruta.version !== actual.version) throw versionDesactualizada();
       const efectos = efectosDeCierre(actual.estado, actual.version, actual.versionTrabajo);
       const ahora = this.ahora();
@@ -316,6 +321,8 @@ export class SolicitudesServicio {
       if (claves.length) despues.push(() => this.purgar(claves));
       await this.d.repositorio.guardar(tx, cerrada);
       await this.d.repositorio.insertarBitacora(tx, { solicitudId, actorCuentaId: cuentaId, tipo: 'CERRADA', version: efectos.version, versionTrabajo: efectos.versionTrabajo, camposCambiados: [] });
+      // 004 (FR-413): cerrar la solicitud retira la selección pendiente en la misma transacción.
+      if (actual.estado === 'ABIERTA') await this.d.seleccion?.retirarDeSolicitud(solicitudId, 'SOLICITUD_CERRADA', cuentaId, tx);
       if (efectos.avisaAInteresados) await this.avisar(cerrada, tx, 'SOLICITUD_CERRADA', null);
       return { http: 200, cuerpo: vistaPrivada(cerrada, await this.d.archivos.listarVisibles(solicitudId, tx), await this.advertencias(cerrada, false, tx)) };
     });

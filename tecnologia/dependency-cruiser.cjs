@@ -17,6 +17,11 @@ module.exports = {
     { name: 'modulos-003-consumen-apis-publicas', severity: 'error', from: { path: '(^|/)modulos/(solicitudes|cotizaciones)/' }, to: { path: '(^|/)modulos/[^/]+/', pathNot: '(^|/)modulos/(?:$2/|[^/]+/api-publica\\.)' } },
     { name: 'modulos-003-exponen-solo-apis-publicas', severity: 'error', from: { path: '(^|/)modulos/([^/]+)/' }, to: { path: '(^|/)modulos/(?:solicitudes|cotizaciones)/(?!api-publica\\.)', pathNot: '(^|/)modulos/$2/' } },
     { name: 'solicitudes-sin-cotizaciones', severity: 'error', from: { path: '(^|/)modulos/solicitudes/' }, to: { path: '(^|/)modulos/cotizaciones/' } },
+    // 004: Contrataciones consume a otros módulos solo mediante su api-publica, se expone solo mediante la suya, y ni Solicitudes ni Cotizaciones la conocen: el retiro de
+    // la selección al editar o cerrar una solicitud llega por un puerto de salida de Solicitudes cuyo adaptador vive en composicion.
+    { name: 'modulos-004-consumen-apis-publicas', severity: 'error', from: { path: '(^|/)modulos/contrataciones/' }, to: { path: '(^|/)modulos/[^/]+/', pathNot: '(^|/)modulos/(?:contrataciones/|[^/]+/api-publica\.)' } },
+    { name: 'modulos-004-exponen-solo-api-publica', severity: 'error', from: { path: '(^|/)modulos/([^/]+)/' }, to: { path: '(^|/)modulos/contrataciones/(?!api-publica\.)', pathNot: '(^|/)modulos/$2/' } },
+    { name: 'modulos-003-sin-contrataciones', severity: 'error', from: { path: '(^|/)modulos/(solicitudes|cotizaciones)/' }, to: { path: '(^|/)modulos/contrataciones/' } },
     { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
   ],
   options: { doNotFollow: { path: 'node_modules' }, tsPreCompilationDeps: true, tsConfig: { fileName: 'tsconfig.json' }, enhancedResolveOptions: { conditionNames: ['import', 'node', 'default'], exportsFields: ['exports'] } },

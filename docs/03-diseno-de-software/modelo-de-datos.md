@@ -26,12 +26,12 @@ El diagrama usa la notación pata de gallo: una línea doble indica «uno», el 
 | administracion_permisos, administracion_constancias, administracion_aprobaciones, administracion_auditoria | Administración e incidencias | Permiso persistente de gestión de categorías, constancias y aprobaciones del alta inicial y auditoría inmutable de RF39 (002). |
 | solicitudes, solicitudes_versiones, solicitudes_bitacora, solicitudes_archivos, solicitudes_objetos_pendientes | Solicitudes y visitas (003) | Necesidad del cliente (dirigida o publicada; borrador, abierta o cerrada), sus versiones de trabajo inmutables, la bitácora del dueño, las fotografías y las preparaciones y purgas de objetos. |
 | cotizaciones, cotizaciones_versiones, cotizaciones_aclaraciones | Cotizaciones (003) | Oferta del prestador sobre una solicitud, sus versiones inmutables (importe, plazo y vigencia) y el hilo de aclaraciones. |
-| contrataciones | Contrataciones y acuerdos | Estado de la contratación, versión y fecha límite de confirmación. |
+| contrataciones, contrataciones_terminos, contrataciones_transiciones | Contrataciones (004) | La selección y contratación de una cotización: estado (`EN_CONFIRMACION`, `CONFIRMADA`, `RECHAZADA`, `VENCIDA`, `CANCELADA`), causa de cancelación, versión y fecha límite (el menor entre 24 h y la vigencia); la instantánea inmutable de los términos aceptados; y el historial inmutable de transiciones con actor (rol, nunca cuenta). Sin claves foráneas entre módulos. |
 | versiones_acuerdo | Contrataciones y acuerdos | Condiciones aceptadas por ambas partes; nunca se sobrescriben. |
 | avances y pagos_registrados | Seguimiento y pagos registrados | Avances del trabajo y pagos directos declarados y confirmados. |
 | calificaciones | Calificaciones | Una calificación por contratación finalizada. |
 | avisos_pendientes | Notificaciones | Avisos guardados en la misma transacción y enviados después (Outbox). |
-| avisos_negocio | Notificaciones (003) | Aviso REGISTRADO de la primera publicación de una dirigida, de un cambio relevante y del cierre, con solo identificadores. La 003 los registra y no los entrega ni los lee (006); es independiente de `avisos_pendientes`. |
+| avisos_negocio | Notificaciones (003) | Aviso REGISTRADO de la primera publicación de una dirigida, de un cambio relevante y del cierre (003) y, desde la 004, de seis resultados de contratación (selección recibida, confirmada, rechazada, vencida, retirada y cotización no seleccionada), con solo identificadores (`contratacion_id` es nulo en los de la 003). Solo se registran: no se entregan ni se leen (006); es independiente de `avisos_pendientes`. |
 | claves_idempotencia | Infraestructura compartida | Resultado de cada petición crítica para responder igual a un reintento. |
 
 Cada módulo modifica solo sus tablas. Cuando necesita datos de otro módulo, usa su operación pública. En el diseño general las claves foráneas entre módulos aseguran la integridad sin autorizar escrituras cruzadas; **en la 002 materializada las referencias entre módulos no usan claves foráneas** (`cuenta_id`, `prestador_id` de la proyección y de los servicios, `categoria_id` de las especialidades) sino la validación por las APIs públicas dentro de la misma transacción. Las claves foráneas existen solo dentro de cada módulo.
@@ -53,6 +53,12 @@ CREATE UNIQUE INDEX ux_contratacion_activa
 ```
 
 Si dos clientes o dos pestañas intentan aceptar a la vez, la base de datos rechaza la segunda inserción aunque ambas hayan pasado la validación previa. El caso de uso traduce ese rechazo a una respuesta 409.
+
+### Persistencia de Contrataciones (004)
+
+Cuatro migraciones aditivas posteriores a la 003 (en total 24 en el entorno integrado): `1796000000004` (tablas `contrataciones`, `contrataciones_terminos` y `contrataciones_transiciones`, con el índice único parcial anterior, restricciones de causa y de actor, y disparadores que prohíben `DELETE`, fijan la identidad, hacen terminales `RECHAZADA`, `VENCIDA` y `CANCELADA`, y solo admiten `EN_CONFIRMACION → CONFIRMADA | RECHAZADA | VENCIDA | CANCELADA`); `1796000000005` (Solicitudes: estado `CONTRATADA`, tipo de bitácora y protección de la fila); `1796000000006` (Cotizaciones: estados `SELECCIONADA` y `NO_SELECCIONADA` y columna `seleccion_pendiente`); y `1796000000007` (Notificaciones: seis tipos de aviso, `contratacion_id` y su clave lógica). La instantánea `contrataciones_terminos` y el historial son inmutables (`UPDATE` y `DELETE` prohibidos). Orden global de bloqueos para evitar interbloqueos: idempotencia → solicitud → cotización → contratación → hijas y avisos.
+
+**Respaldo (R-004-03).** El respaldo coherente y la restauración selectiva de la 003 siguen cubriendo Solicitudes y su almacenamiento de archivos; **no se amplían a las tablas de la 004**, que viven en la misma base y quedan cubiertas solo por el respaldo completo de la base de datos. Se verificó que las migraciones nuevas no rompen la restauración de la 003 (ver `specs/004-contratacion/implementation-status.md`).
 
 Las fotos y los documentos no se guardan en las tablas: el almacenamiento de objetos conserva el archivo y la base de datos solo su referencia y permisos (ADR-011).
 

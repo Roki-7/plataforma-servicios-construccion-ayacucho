@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { MouseEventHandler } from 'react';
+import type { MouseEventHandler, ReactNode } from 'react';
 import { etiquetasTipo, explicacionParaCliente, falloDeCotizacion, fechaHoraLima, textoDeMotivo } from '../aplicacion/cotizacion.js';
 import type { ApiCotizaciones, CotizacionDetalle } from '../modelos/cotizaciones.js';
 import { CamposDeVersion, EtiquetaDeEstado } from './DatosDeCotizacion.js';
@@ -7,9 +7,9 @@ import { HiloAclaraciones } from './HiloAclaraciones.js';
 
 /**
  * Una cotización recibida, vista por el cliente dueño: autor (nombre público que el servidor entrega solo a él), estado, todos los campos de la versión vigente,
- * versiones anteriores y el hilo de aclaraciones con el prestador. No ofrece seleccionar, aceptar ni contratar: eso corresponde a otra historia.
+ * versiones anteriores y el hilo de aclaraciones con el prestador. La acción de elegir (HU12) la aporta la composición mediante `accionElegir`, de modo que esta pantalla no depende de la contratación.
  */
-export function DetalleCotizacionRecibida({ api, solicitudId, cotizacionId, alNavegar }: { api: ApiCotizaciones; solicitudId: string; cotizacionId: string; alNavegar: MouseEventHandler<HTMLAnchorElement> }) {
+export function DetalleCotizacionRecibida({ api, solicitudId, cotizacionId, alNavegar, accionElegir }: { api: ApiCotizaciones; solicitudId: string; cotizacionId: string; alNavegar: MouseEventHandler<HTMLAnchorElement>; accionElegir?: (c: CotizacionDetalle, recargar: () => void) => ReactNode }) {
   const [c, setC] = useState<CotizacionDetalle>();
   const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
@@ -31,13 +31,14 @@ export function DetalleCotizacionRecibida({ api, solicitudId, cotizacionId, alNa
     {volver}
     <header className="sol-cabecera">
       <div><h1>Cotización de {nombre}</h1><p>{etiquetasTipo[c.versionVigente.tipo]} · recibida el {fechaHoraLima(c.creadaEn)}</p></div>
-      <EtiquetaDeEstado estado={c.estado} />
+      <EtiquetaDeEstado estado={c.estado} seleccionPendiente={c.seleccionPendiente} />
     </header>
     <div className="sol-distribucion">
       <div className="sol-principal">
         <section className="sol-panel" aria-labelledby="cot-estado-titulo">
           <h2 id="cot-estado-titulo">Estado</h2>
           <p>{explicacionParaCliente(c)}</p>
+          {accionElegir?.(c, () => { setC(undefined); setIntento(n => n + 1); })}
           {c.motivosNoAceptable.length > 0 && <ul className="cot-motivos" aria-label="Qué afecta a esta cotización">{c.motivosNoAceptable.map(m => <li key={m}>{textoDeMotivo[m]}</li>)}</ul>}
         </section>
         <section className="sol-panel" aria-labelledby="cot-vigente-titulo">

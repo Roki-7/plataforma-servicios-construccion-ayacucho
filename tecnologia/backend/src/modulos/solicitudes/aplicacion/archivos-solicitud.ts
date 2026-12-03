@@ -6,7 +6,7 @@ import { ErrorAplicacion } from '../../../compartido/dominio/errores.js';
 import { uuidEnMinusculas } from '../../../compartido/dominio/identificadores.js';
 import { caducidadDeCarga } from '../dominio/archivos.js';
 import { archivoExpirado, dependenciaNoDisponible, limiteArchivos, recursoNoDisponible, solicitudNoAbierta } from '../dominio/errores.js';
-import { limitesDeArchivos } from '../dominio/tipos.js';
+import { estaResuelta, limitesDeArchivos } from '../dominio/tipos.js';
 import { exigirCliente, vistaDeArchivo, type ActorSolicitudes, type PerfilesDeUsuarios } from './solicitudes.js';
 import type { AlmacenArchivosSolicitud, SaneadorImagenSolicitud } from './puertos/archivos.js';
 import type { OportunidadesServicio } from './oportunidades.js';
@@ -51,7 +51,7 @@ export class ArchivosSolicitudServicio {
   private async propia(solicitudId: string, cuentaId: string) {
     const s = await this.d.repositorio.obtener(solicitudId);
     if (!s || s.clienteCuentaId !== cuentaId) throw recursoNoDisponible();
-    if (s.estado === 'CERRADA') throw solicitudNoAbierta();
+    if (estaResuelta(s.estado)) throw solicitudNoAbierta();
     return s;
   }
 
@@ -75,7 +75,7 @@ export class ArchivosSolicitudServicio {
       }, tx => this.d.traducirEscritura(async () => {
         const solicitud = await this.d.repositorio.obtener(solicitudId, tx, 'actualizacion');
         if (!solicitud || solicitud.clienteCuentaId !== cuentaId) throw recursoNoDisponible();
-        if (solicitud.estado === 'CERRADA') throw solicitudNoAbierta();
+        if (estaResuelta(solicitud.estado)) throw solicitudNoAbierta();
         const fila = await this.d.archivos.porId(reserva.id, tx);
         if (!fila || fila.estado !== 'PREPARANDO') throw recursoNoDisponible();
         if (fila.caducaEn && fila.caducaEn.getTime() <= this.ahora().getTime()) throw archivoExpirado();
@@ -94,7 +94,7 @@ export class ArchivosSolicitudServicio {
     return conReintentoDeConcurrencia(() => this.d.unidad.ejecutar((tx) => this.d.traducirEscritura(async () => {
       const s = await this.d.repositorio.obtener(solicitudId, tx, 'actualizacion');
       if (!s || s.clienteCuentaId !== cuentaId) throw recursoNoDisponible();
-      if (s.estado === 'CERRADA') throw solicitudNoAbierta();
+      if (estaResuelta(s.estado)) throw solicitudNoAbierta();
       await this.d.archivos.caducar(tx, solicitudId);
       const existentes = new Map((await this.d.archivos.porIds(candidatos, tx)).map(a => [a.id, a]));
       for (const id of candidatos) {

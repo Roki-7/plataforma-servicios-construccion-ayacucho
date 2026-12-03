@@ -8,10 +8,12 @@ import { anchos003, navegadores003, origen003 } from './scripts/independencia-00
 process.env['PLAYWRIGHT_NO_COPY_PROMPT'] = '1';
 
 const local = resolve(dirname(fileURLToPath(import.meta.url)), '../.local');
+// La evidencia de la 003 y la de la 004 (que comparten este ejecutor y el entorno integrado) tienen cada una su carpeta; nunca se admite otro destino.
 const raizEvidencia = resolve(local, 'evidencia/003');
+const raicesPermitidas = [raizEvidencia, resolve(local, 'evidencia/004')];
 const evidencia = resolve(process.env['E2E_EVIDENCIA'] ?? raizEvidencia);
-const desplazamiento = relative(raizEvidencia, evidencia);
-if (isAbsolute(desplazamiento) || desplazamiento === '..' || desplazamiento.startsWith(`..${sep}`)) {
+const dentroDe = (raiz: string) => { const d = relative(raiz, evidencia); return !(isAbsolute(d) || d === '..' || d.startsWith(`..${sep}`)); };
+if (!raicesPermitidas.some(dentroDe)) {
   throw new Error('Playwright 003 requiere un destino de evidencia dedicado.');
 }
 for (let ruta = evidencia; relative(local, ruta) !== ''; ruta = dirname(ruta)) {
@@ -27,7 +29,7 @@ const dispositivo = { chromium: 'Desktop Chrome', firefox: 'Desktop Firefox', we
 
 export default defineConfig({
   testDir: './test/e2e',
-  testMatch: '**/solicitudes-cotizaciones/**/*.spec.ts',
+  testMatch: ['**/solicitudes-cotizaciones/**/*.spec.ts', '**/contratacion/**/*.spec.ts'],
   // La infraestructura 003 es compartida entre las series y dependen del estado: una sola trabajadora y sin reintentos.
   fullyParallel: false, workers: 1, retries: 0, timeout: 60000,
   expect: { timeout: 20_000 },

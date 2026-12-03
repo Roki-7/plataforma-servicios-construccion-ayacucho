@@ -12,7 +12,10 @@ export interface CotizacionGuardada {
   readonly solicitudId: string;
   readonly prestadorId: string;
   readonly prestadorCuentaId: string;
-  readonly estado: 'ACTIVA' | 'RETIRADA';
+  /** `SELECCIONADA` y `NO_SELECCIONADA` son estados de la 004; los tres distintos de `ACTIVA` son terminales. */
+  readonly estado: 'ACTIVA' | 'RETIRADA' | 'SELECCIONADA' | 'NO_SELECCIONADA';
+  /** `true` mientras exista una contratación `EN_CONFIRMACION` sobre la cotización (004). Solo la modifica la API de selección. */
+  readonly seleccionPendiente: boolean;
   /** Versión de control: cambia con cada actualización y con el retiro. */
   readonly version: number;
   readonly creadaEn: Date;
@@ -39,6 +42,14 @@ export interface RepositorioCotizaciones {
   agregarVersion(tx: ContextoTransaccion, id: string, version: NuevaVersionDeCotizacion): Promise<void>;
   /** Marca la cotización como RETIRADA (terminal) y sube la versión de control. */
   retirar(tx: ContextoTransaccion, id: string): Promise<void>;
+  /** 004: fija o libera la bandera de selección pendiente de una cotización ya bloqueada. No cambia la versión de control. */
+  marcarSeleccionPendiente(tx: ContextoTransaccion, id: string, pendiente: boolean): Promise<void>;
+  /** 004: la cotización elegida pasa a `SELECCIONADA` (terminal) y deja de estar pendiente. */
+  marcarSeleccionada(tx: ContextoTransaccion, id: string): Promise<void>;
+  /** 004: bloquea `FOR UPDATE`, en orden de `id`, las cotizaciones `ACTIVA` de la solicitud distintas de `exceptoId` y devuelve su identidad. */
+  bloquearActivasDeSolicitud(tx: ContextoTransaccion, solicitudId: string, exceptoId: string): Promise<readonly { readonly id: string; readonly prestadorCuentaId: string }[]>;
+  /** 004: pasa a `NO_SELECCIONADA` (terminal) las cotizaciones indicadas, ya bloqueadas. */
+  marcarNoSeleccionadas(tx: ContextoTransaccion, ids: readonly string[]): Promise<void>;
   /** Cotizaciones de una solicitud, en orden de llegada (sin clasificación), con el total de la misma lectura. Solo para el cliente dueño. */
   listarDeSolicitud(solicitudId: string, pagina: number, tamano: number): Promise<PaginaDeCotizaciones>;
   /** Las cotizaciones indicadas que pertenecen a la solicitud, en UNA sentencia. Las que no existen o son de otra solicitud no aparecen. */

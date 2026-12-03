@@ -37,7 +37,7 @@ export function vistaDeComparacion(cotizaciones: readonly Cotizacion[]): VistaDe
     const motivos = c.motivosNoAceptable;
     return {
       id: c.cotizacionId, prestador: texto(c.prestadorNombrePublico), tipo: c.versionVigente.tipo, rotuloDeTipo: etiquetasTipo[c.versionVigente.tipo],
-      esEstimada: c.versionVigente.tipo === 'ESTIMADA', estado: c.estado, etiquetaDeEstado: etiquetasEstado[c.estado], senales: motivos.map(motivo => ({ motivo, texto: textoDeMotivo[motivo] })),
+      esEstimada: c.versionVigente.tipo === 'ESTIMADA', estado: c.estado, etiquetaDeEstado: c.seleccionPendiente && c.estado === 'VIGENTE' ? 'Selección pendiente' : etiquetasEstado[c.estado], senales: motivos.map(motivo => ({ motivo, texto: textoDeMotivo[motivo] })),
     };
   });
   const por = (clave: FilaDeComparacion['clave'], etiqueta: string, largo: boolean, valor: (c: Cotizacion) => string): FilaDeComparacion => ({ clave, etiqueta, largo, celdas: cotizaciones.map(valor) });

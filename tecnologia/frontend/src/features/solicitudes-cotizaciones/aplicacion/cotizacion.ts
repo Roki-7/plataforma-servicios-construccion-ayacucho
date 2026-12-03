@@ -103,7 +103,7 @@ export function datosDeFormulario(f: FormularioCotizacion): DatosCotizacion {
 // ─── Estados y mensajes ───────────────────────────────────────────────────────────────────────────────────────────
 
 export const etiquetasEstado: Record<EstadoCotizacion, string> = {
-  VIGENTE: 'Vigente', VENCIDA: 'Vencida', PENDIENTE_REVISION: 'Requiere revisión', RETIRADA: 'Retirada',
+  VIGENTE: 'Vigente', VENCIDA: 'Vencida', PENDIENTE_REVISION: 'Requiere revisión', RETIRADA: 'Retirada', SELECCIONADA: 'Seleccionada', NO_SELECCIONADA: 'No seleccionada',
 };
 export const etiquetasTipo: Record<TipoCotizacion, string> = { ESTIMADA: 'Estimada', DEFINITIVA: 'Definitiva' };
 
@@ -111,8 +111,11 @@ export const etiquetasTipo: Record<TipoCotizacion, string> = { ESTIMADA: 'Estima
  * Qué significa el estado para el prestador y qué puede hacer. Nunca afirma que se haya enviado, entregado ni leído ningún aviso: la 003 solo registra avisos,
  * y el estado se calcula al consultar.
  */
-export function explicacionDeEstado(c: Pick<Cotizacion, 'estado' | 'solicitudCerrada' | 'versionVigente'>): string {
+export function explicacionDeEstado(c: Pick<Cotizacion, 'estado' | 'solicitudCerrada' | 'versionVigente' | 'seleccionPendiente'>): string {
   if (c.estado === 'RETIRADA') return 'Retiraste esta cotización. Se conserva en lectura y ya no ocupa tu lugar en la solicitud.';
+  if (c.estado === 'NO_SELECCIONADA') return 'El cliente contrató esta solicitud con otra cotización. La tuya se conserva en lectura.';
+  if (c.estado === 'SELECCIONADA') return 'El cliente eligió tu cotización y confirmaste la contratación. Se conserva en lectura con los términos aceptados.';
+  if (c.seleccionPendiente) return 'El cliente eligió esta cotización y espera tu respuesta. Mientras tanto no puedes modificarla ni retirarla: confirma o rechaza la selección en Mis contrataciones.';
   if (c.solicitudCerrada) return 'La solicitud está cerrada. Tu cotización se conserva en lectura y ya no puede actualizarse ni retirarse.';
   if (c.estado === 'VENCIDA') return `Tu cotización venció (${fechaHoraLima(c.versionVigente.vigenteHasta)}). Actualízala con una nueva vigencia para que vuelva a estar vigente.`;
   if (c.estado === 'PENDIENTE_REVISION') return 'La solicitud cambió después de tu última versión. Revisa el trabajo y actualiza tu cotización para que vuelva a estar vigente.';
@@ -120,8 +123,11 @@ export function explicacionDeEstado(c: Pick<Cotizacion, 'estado' | 'solicitudCer
 }
 
 /** Lo mismo que `explicacionDeEstado`, dicho al cliente que recibe la cotización. Tampoco afirma que se haya avisado a nadie. */
-export function explicacionParaCliente(c: Pick<Cotizacion, 'estado' | 'solicitudCerrada' | 'versionVigente'>): string {
+export function explicacionParaCliente(c: Pick<Cotizacion, 'estado' | 'solicitudCerrada' | 'versionVigente' | 'seleccionPendiente'>): string {
   if (c.estado === 'RETIRADA') return 'El prestador retiró esta cotización. Se conserva en lectura.';
+  if (c.estado === 'NO_SELECCIONADA') return 'Contrataste esta solicitud con otra cotización. Esta se conserva en lectura.';
+  if (c.estado === 'SELECCIONADA') return 'Es la cotización contratada: el prestador confirmó tu elección.';
+  if (c.seleccionPendiente) return 'Elegiste esta cotización y esperas la confirmación del prestador. Puedes seguir su estado en Mis contrataciones.';
   if (c.solicitudCerrada) return 'Tu solicitud está cerrada. La cotización y su hilo de aclaraciones se conservan en lectura.';
   if (c.estado === 'VENCIDA') return `Esta cotización venció (${fechaHoraLima(c.versionVigente.vigenteHasta)}). El prestador puede actualizarla con una nueva vigencia.`;
   if (c.estado === 'PENDIENTE_REVISION') return 'Cambiaste la solicitud después de esta versión. El prestador debe revisarla y actualizarla.';
@@ -130,10 +136,11 @@ export function explicacionParaCliente(c: Pick<Cotizacion, 'estado' | 'solicitud
 
 export const textoDeMotivo: Record<MotivoNoAceptable, string> = {
   RETIRADA: 'Está retirada.', VENCIDA: 'Su vigencia terminó.', PENDIENTE_REVISION: 'Hay cambios en la solicitud que aún no revisaste.', SOLICITUD_CERRADA: 'La solicitud está cerrada.',
+  SELECCIONADA: 'Ya fue elegida y confirmada.', NO_SELECCIONADA: 'La solicitud se contrató con otra cotización.', SELECCION_PENDIENTE: 'Hay una selección esperando la confirmación del prestador.',
 };
 
 /** La cotización admite actualizar o retirar mientras no esté retirada y la solicitud siga abierta. */
-export const admiteCambios = (c: Pick<Cotizacion, 'estado' | 'solicitudCerrada'>) => c.estado !== 'RETIRADA' && !c.solicitudCerrada;
+export const admiteCambios = (c: Pick<Cotizacion, 'estado' | 'solicitudCerrada' | 'seleccionPendiente'>) => !['RETIRADA', 'SELECCIONADA', 'NO_SELECCIONADA'].includes(c.estado) && !c.solicitudCerrada && !c.seleccionPendiente;
 
 export interface FalloDeCotizacion { mensaje: string; campos: Partial<Record<string, string>>; solicitudCambio: boolean; versionVieja: boolean }
 
@@ -155,6 +162,7 @@ export function falloDeCotizacion(e: unknown): FalloDeCotizacion {
     SIN_PERMISO: 'Para cotizar, habilita el perfil de prestador en Mis perfiles.',
     LIMITE_ACLARACIONES: 'El hilo alcanzó el máximo de 20 mensajes. Ya no admite más.',
     LIMITE_COMPARACION: 'Puedes comparar hasta 10 cotizaciones a la vez.',
+    COTIZACION_BLOQUEADA: 'El cliente eligió esta cotización y espera tu respuesta: no se puede modificar ni retirar hasta que la confirmes o la rechaces.',
   };
   return {
     mensaje: porCodigo[e.codigo] ?? e.message, campos, solicitudCambio: e.codigo === 'SOLICITUD_MODIFICADA',

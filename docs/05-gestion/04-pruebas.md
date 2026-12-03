@@ -24,13 +24,13 @@
 | PR06 | Cuatro de cinco participantes completan una solicitud en 5 minutos o menos | EQ-06 | 003 | Planificada · **003: PENDIENTE** (T107): protocolo redactado, sin sesión con participantes; SC-302 sin cumplir |
 | PR07 | Recorridos principales en celular, tableta y computadora sin errores visuales | EQ-07 | 001–006 | 002: **EJECUTADA parcial**; SC-04 no demostrado. Automatizada aprobada en local con Playwright (54 de 54 en 9 proyectos **antes de los últimos ajustes visuales**; 30 de 30 pruebas de accesibilidad seleccionadas sobre el diseño final de WasiMaki; no se repitió la matriz completa; **la CI no ejecuta Playwright**); manual en celular físico sin ejecutar. T080 cerrada por excepción y T093 completada por excepción, con riesgo residual aceptado por el Product Owner el 2026-11-25 · **003: PARCIAL**: automatizada APROBADA en local (T102: 126 pruebas en Chromium, Firefox y WebKit a 360, 768 y 1366 px, con accesibilidad); **manual en celular real PENDIENTE** (T103), SC-304 sin cumplir; la CI no ejecuta Playwright de 003 |
 | PR08 | Si la IA o los mapas no responden, se ofrece la alternativa en 8 s o menos | EQ-08 | 007 | Planificada |
-| PR09 | 100 repeticiones con 10 aceptaciones simultáneas: exactamente una contratación activa | EQ-09 | 004 | Planificada |
-| PR10 | Repetir una aceptación con la misma clave no crea otra contratación | EQ-09 | 004 | Planificada |
-| PR11 | Transiciones de estado válidas e inválidas de la contratación | EQ-09 | 004, 005 | Planificada |
+| PR09 | 100 repeticiones con 10 aceptaciones simultáneas: exactamente una contratación activa | EQ-09 | 004 | **004: APROBADA en local** (`concurrencia.spec.ts`: 100 × 10; `carreras.spec.ts`: 28 parejas de operaciones × 3 rondas) |
+| PR10 | Repetir una aceptación con la misma clave no crea otra contratación | EQ-09 | 004 | **004: APROBADA en local** (`idempotencia-atomicidad.spec.ts`: elegir, confirmar, rechazar y retirar) |
+| PR11 | Transiciones de estado válidas e inválidas de la contratación | EQ-09 | 004, 005 | **004: APROBADA en local** para las transiciones de la 004 (`dominio.spec.ts` y disparadores en `migraciones.spec.ts`); las de la 005 siguen planificadas |
 | PR12 | Regla de dependencia: el dominio no importa frameworks ni otros módulos | EQ-05 | 001 | Precedente de arquitectura aplicado también en 002 (ver nota) · **003: APROBADA** (T092): `solicitudes-cotizaciones.spec.ts` sobre el grafo real de los dos módulos, con prueba de sensibilidad |
 | PR13 | Bloqueo de 15 minutos tras 5 intentos fallidos | EQ-04 | 001 | Planificada |
 | PR14 | Enlace de recuperación de un solo uso que vence en 30 minutos | EQ-04 | 001 | Planificada |
-| PR15 | Una falla del proveedor de avisos no deshace la operación y se reintenta | EQ-08 | 004, 006 | Planificada |
+| PR15 | Una falla del proveedor de avisos no deshace la operación y se reintenta | EQ-08 | 004, 006 | Planificada · **004: PENDIENTE** (la 004 solo registra avisos; se verifica con la 006) |
 | PR16 | Un cambio de condiciones solo se incorpora con la aceptación de ambas partes | EQ-09 | 009 | Planificada |
 
 El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en la integración continua.
@@ -52,7 +52,20 @@ El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en l
 | PR12 | **APROBADA** | `tecnologia/backend/test/architecture/solicitudes-cotizaciones.spec.ts` (11 pruebas, con sensibilidad) en la CI de 003. |
 | OP-301 a OP-304 | **APROBADAS en local** | Respaldo, restauración y conciliación con datos ficticios (T096 a T100). OP-307 (uso con datos reales): pendiente de aceptación del Product Owner. |
 
-- **Pendientes, separados de lo ejecutado.** Integración continua de las pruebas de 002; PR07 en celular físico; PR09 a PR11 y PR15 (004 a 006); PR05 y PR08 (007); PR06 (003).
+- **Pendientes, separados de lo ejecutado.** Integración continua de las pruebas de 002; PR07 en celular físico; PR15 (004 a 006); PR11 para las transiciones de la 005; PR05 y PR08 (007); PR06 (003).
+
+### Notas de la 004 (estado al 2 de diciembre de 2026)
+
+| Prueba | Estado | Evidencia |
+|---|---|---|
+| PR04 | **APROBADA en local** | `permisos-avisos.spec.ts`; matriz en `specs/004-contratacion/evidencia/matriz-de-seguridad.md`. |
+| PR07 | **PARCIAL** | Automatizada: 72 de 72 en los nueve proyectos (Chromium, Firefox y WebKit a 360, 768 y 1366 px) con accesibilidad y teclado. Manual en celular real: PENDIENTE. **La CI no ejecuta Playwright.** |
+| PR09 a PR11 | **APROBADAS en local** | Ver arriba. |
+| PR12 | **APROBADA** | `test/architecture/contratacion.spec.ts` y las reglas de `dependency-cruiser`. |
+| PR15 | **PENDIENTE** | 006. |
+| SC-407 | **CUMPLIDO en local** | p95 máximo 83 ms con 120 contrataciones, medido por HTTP real. |
+
+**Lo no verificado:** la CI de GitHub Actions de la 004 (flujo escrito, no ejecutado); el grupo opt-in `test:integration:002:infra` en local (lo ejecuta la CI de la 003); el recorrido manual de `quickstart.md`. Detalle en `specs/004-contratacion/implementation-status.md`.
 
 ## 3. Datos y entornos
 

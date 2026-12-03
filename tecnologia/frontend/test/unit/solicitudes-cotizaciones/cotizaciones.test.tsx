@@ -25,7 +25,7 @@ const version = (extra: Partial<VersionDeCotizacion> = {}): VersionDeCotizacion 
   creadaEn: '2026-11-26T18:00:00Z', reemplazada: false, ...extra,
 });
 const cotizacion = (extra: Partial<Cotizacion> = {}): Cotizacion => ({
-  cotizacionId, solicitudId, prestadorId: 'p1', estado: 'VIGENTE', vencida: false, requiereRevision: false, solicitudCerrada: false, motivosNoAceptable: [], version: 1,
+  cotizacionId, solicitudId, prestadorId: 'p1', estado: 'VIGENTE', vencida: false, requiereRevision: false, solicitudCerrada: false, seleccionPendiente: false, motivosNoAceptable: [], version: 1,
   versionVigente: version(), creadaEn: '2026-11-26T18:00:00Z', ...extra,
 });
 const detalle = (extra: Partial<CotizacionDetalle> = {}): CotizacionDetalle => ({ ...cotizacion(), versiones: [version()], ...extra });

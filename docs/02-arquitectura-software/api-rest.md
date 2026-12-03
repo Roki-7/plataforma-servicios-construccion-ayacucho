@@ -113,17 +113,36 @@ Dieciocho operaciones bajo `/api/v1`, todas protegidas por el Bearer de la 001 y
 
 **Límites.** La 003 no ofrece selección, aceptación ni contratación (004) ni entrega o lectura de avisos (006): el aviso solo se registra y nunca se afirma como enviado. `motivosNoAceptable` vacío no significa que una cotización pueda aceptarse.
 
-### Cotizaciones y contratación (004, posterior)
+### Contratación (004)
 
-Las operaciones de aceptación y contratación (`POST /contrataciones/aceptaciones` y siguientes) siguen en la sección de Contrataciones y acuerdos.
+Siete operaciones bajo `/api/v1/contrataciones`, todas protegidas por el Bearer de la 001 y ninguna pública. Las mutaciones exigen `Origin` con el origen HTTPS configurado e `Idempotency-Key` (un UUID por intención; repetir la misma clave con el mismo contenido devuelve la misma respuesta sin repetir efectos, y con otro contenido responde 409 `CLAVE_IDEMPOTENCIA_REUTILIZADA`). Contrato normativo: [`specs/004-contratacion/contracts/openapi.json`](../../specs/004-contratacion/contracts/openapi.json), con espejo idéntico en `tecnologia/backend/contracts/contratacion.openapi.json`.
+
+| Método y ruta | Descripción | Quién | RF |
+|---|---|---|---|
+| `POST /contrataciones/aceptaciones` | Elegir una cotización definitiva: crea una selección `EN_CONFIRMACION` con plazo (el menor entre 24 h y la vigencia de la cotización) y deja la cotización con `seleccionPendiente`. 201 | Cliente dueño de la solicitud | RF20 |
+| `POST /contrataciones/{contratacionId}/confirmacion` | Confirmar: la contratación pasa a `CONFIRMADA`, la cotización a `SELECCIONADA`, las demás a `NO_SELECCIONADA` y la solicitud a `CONTRATADA`, todo en una transacción | Prestador autor de la cotización | RF21 |
+| `POST /contrataciones/{contratacionId}/rechazo` | Rechazar: la contratación pasa a `RECHAZADA`; la cotización vuelve a ser elegible mientras esté vigente | Prestador autor | RF21 |
+| `POST /contrataciones/{contratacionId}/retiro` | Retirar la selección pendiente: `CANCELADA` con causa `SELECCION_RETIRADA` | Cliente dueño | RF21 |
+| `GET /contrataciones` | Mis contrataciones (filtros `rol`, `estado`; paginación con orden estable) | Cliente o prestador, solo las propias | RF26 |
+| `GET /contrataciones/{contratacionId}` | Detalle con términos aceptados, plazo y `acciones` permitidas ahora | Participante | RF26 |
+| `GET /contrataciones/{contratacionId}/historial` | Historial de transiciones con actor, causa y fecha | Participante | RF26 |
+
+**Retiro frente a cancelación.** *Retirar* (`/retiro`) es la acción del cliente sobre una selección **pendiente**. La *cancelación* de una contratación ya confirmada es otra operación y no existe en la 004 (D-05, de la 011). Además, una selección pendiente se cancela sola, con causa `SOLICITUD_EDITADA` o `SOLICITUD_CERRADA`, cuando el cliente edita con un cambio relevante o cierra la solicitud (el actor registrado es el cliente).
+
+**Reglas de acceso.** Una contratación solo la ven y operan sus dos participantes: la persona que no participa recibe el mismo 404 `RECURSO_NO_DISPONIBLE` que ante un identificador inexistente. Ninguna respuesta incluye correos, teléfonos ni identificadores de cuenta; el cliente recibe el nombre público del prestador y el prestador no recibe datos del cliente.
+
+**Códigos de error de la 004** (cuerpo `{ codigo, mensaje, detalles }`): 400 `DATOS_INVALIDOS`, `PROPIEDAD_NO_ADMITIDA`, `CABECERA_REQUERIDA`; 401 `NO_AUTENTICADO`, `SESION_NO_VALIDA`; 403 `SIN_PERMISO`, `ORIGEN_NO_ADMITIDO`; 404 `RECURSO_NO_DISPONIBLE`; 409 `VERSION_DESACTUALIZADA`, `CLAVE_IDEMPOTENCIA_REUTILIZADA`, `CONTRATACION_ACTIVA_EXISTENTE`, `SELECCION_NO_PENDIENTE`, `SELECCION_VENCIDA`, `SOLICITUD_NO_ABIERTA`, `CONFLICTO_CONCURRENTE`; 413 `CUERPO_DEMASIADO_GRANDE`; 422 `COTIZACION_NO_ACEPTABLE` (con los motivos en `detalles`), `COTIZACION_PROPIA`; 503 `DEPENDENCIA_NO_DISPONIBLE`.
+
+**Cambios aditivos en la 003.** Las lecturas de cotizaciones añaden `seleccionPendiente` y los estados `SELECCIONADA` y `NO_SELECCIONADA`; las solicitudes añaden el estado `CONTRATADA`; actualizar o retirar una cotización con selección pendiente o seleccionada responde 409 `COTIZACION_BLOQUEADA`. Ninguna operación de la 003 cambia de ruta ni de método.
+
+**Límites.** Los avisos de la 004 solo se **registran** (un aviso por destinatario, solo identificadores): su entrega, visualización y lectura son de la 006 y nunca se afirma que se enviaron (D-02). No hay aceptación directa (D-01), seguimiento más allá del estado (D-03), resumen ni documento (D-04) ni cancelación de una contratación confirmada (D-05). Detalle en [`excepciones.md`](../../specs/004-contratacion/excepciones.md).
 
 ### Contrataciones y acuerdos
 
+Las operaciones de aceptación, confirmación, rechazo, retiro y consulta están **implementadas en la 004** (sección anterior). Siguen planificadas las demás:
+
 | Método y ruta | Descripción | RF |
 |---|---|---|
-| `POST /contrataciones/aceptaciones` | Aceptar una cotización (exige `Idempotency-Key`) | RF20 |
-| `POST /contrataciones/{id}/confirmacion` · `POST /contrataciones/{id}/rechazo` | Respuesta del prestador | RF21 |
-| `GET /contrataciones/{id}` · `GET /contrataciones/{id}/historial` | Estado e historial | RF26 |
 | `GET /contrataciones/{id}/acuerdo` | Versión vigente del acuerdo | RF23 |
 | `POST /contrataciones/{id}/cambios` · `POST /cambios/{id}/aceptacion` | Proponer y aceptar cambios | RF25 |
 | `POST /contrataciones/{id}/cancelaciones` | Proponer una cancelación | RF33 |
@@ -169,9 +188,9 @@ El arranque completo publica **40 operaciones en un solo monolito NestJS**: las 
 
 **Errores de la 002.** Cuerpo `{ codigo, mensaje, detalles }` con códigos estables: 400 `DATOS_INVALIDOS` y `PROPIEDAD_NO_ADMITIDA`; 401 `NO_AUTENTICADO` o `SESION_NO_VALIDA`; 403 `SIN_PERMISO` u `ORIGEN_NO_ADMITIDO`; 404 `RECURSO_NO_DISPONIBLE` (también para recursos ajenos o no visibles); 409 `VERSION_DESACTUALIZADA`, `CLAVE_IDEMPOTENCIA_REUTILIZADA`, `CONFIRMACION_NO_VALIDA`, `IMPACTO_DESACTUALIZADO` y `NOMBRE_CLASIFICACION_EN_USO`; 413 `CUERPO_DEMASIADO_GRANDE` o `ARCHIVO_DEMASIADO_GRANDE`; 422 reglas de negocio (jerarquía, estado, cuota, formato); 503 `DEPENDENCIA_NO_DISPONIBLE`. Redis caído no produce error: se consulta PostgreSQL.
 
-### Composición de la 001, la 002 y la 003 en `/api/v1`
+### Composición de la 001, la 002, la 003 y la 004 en `/api/v1`
 
-La composición completa de la 003 publica **58 operaciones en el mismo monolito NestJS**: 17 de la 001, 23 de la 002 y 18 de la 003. La 003 es **aditiva**: no cambia ninguna operación anterior, rechaza colisiones de `operationId` y de ruta, y la aplicación comprueba al arrancar que el router coincide exactamente con la unión de los tres contratos y que cada ruta literal precede a la parametrizada que podría ocultarla (por ejemplo `/solicitudes/oportunidades` antes de `/solicitudes/{solicitudId}`). Evidencia: `arranque-completo-003.spec.ts` y `operaciones-003.spec.ts`.
+La composición completa de la 004 publica **65 operaciones en el mismo monolito NestJS**: 17 de la 001, 23 de la 002, 18 de la 003 y 7 de la 004. Es **aditiva** respecto de la 003, que publicaba 58: no cambia ninguna operación anterior ni su ruta, y el proceso de vencimiento de selecciones corre en el mismo proceso (sin contenedor ni servicio nuevo). Evidencia: `arranque-completo-004.spec.ts` y `composicion-contratos.spec.ts`. Lo que sigue describe la regla de la 003, que la 004 conserva. La 003 es **aditiva**: no cambia ninguna operación anterior, rechaza colisiones de `operationId` y de ruta, y la aplicación comprueba al arrancar que el router coincide exactamente con la unión de los tres contratos y que cada ruta literal precede a la parametrizada que podría ocultarla (por ejemplo `/solicitudes/oportunidades` antes de `/solicitudes/{solicitudId}`). Evidencia: `arranque-completo-003.spec.ts` y `operaciones-003.spec.ts`.
 
 ### Operaciones de Usuarios y acceso disponibles en `/api/v1`
 

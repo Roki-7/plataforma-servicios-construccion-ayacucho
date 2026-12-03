@@ -1,9 +1,9 @@
 import type { Pagina } from './contratos.js';
 
 export type TipoCotizacion = 'ESTIMADA' | 'DEFINITIVA';
-/** Estado efectivo con la prioridad RETIRADA > VENCIDA > PENDIENTE_REVISION > VIGENTE. */
-export type EstadoCotizacion = 'RETIRADA' | 'VENCIDA' | 'PENDIENTE_REVISION' | 'VIGENTE';
-export type MotivoNoAceptable = 'RETIRADA' | 'VENCIDA' | 'PENDIENTE_REVISION' | 'SOLICITUD_CERRADA';
+/** Estado efectivo con la prioridad RETIRADA > NO_SELECCIONADA > SELECCIONADA > VENCIDA > PENDIENTE_REVISION > VIGENTE. SELECCIONADA y NO_SELECCIONADA los produce la 004. */
+export type EstadoCotizacion = 'RETIRADA' | 'NO_SELECCIONADA' | 'SELECCIONADA' | 'VENCIDA' | 'PENDIENTE_REVISION' | 'VIGENTE';
+export type MotivoNoAceptable = 'RETIRADA' | 'VENCIDA' | 'PENDIENTE_REVISION' | 'SOLICITUD_CERRADA' | 'SELECCIONADA' | 'NO_SELECCIONADA' | 'SELECCION_PENDIENTE';
 
 /** Cuerpo de una versión de cotización. Los campos no informados se omiten. */
 export interface DatosCotizacion {
@@ -38,6 +38,8 @@ export interface Cotizacion {
   vencida: boolean;
   requiereRevision: boolean;
   solicitudCerrada: boolean;
+  /** Hay una selección esperando la confirmación del prestador: la cotización no se puede modificar ni retirar hasta que se resuelva (004). */
+  seleccionPendiente: boolean;
   motivosNoAceptable: MotivoNoAceptable[];
   /** Versión de control: se envía al actualizar o retirar. */
   version: number;

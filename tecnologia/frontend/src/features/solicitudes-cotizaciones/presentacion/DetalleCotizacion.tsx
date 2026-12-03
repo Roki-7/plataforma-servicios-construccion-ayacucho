@@ -54,7 +54,7 @@ export function DetalleCotizacion({ api, id, alNavegar, ir }: { api: ApiCotizaci
     {volver}
     <header className="sol-cabecera">
       <div><h1>Cotización</h1><p>{etiquetasTipo[c.versionVigente.tipo]} · enviada el {fechaHoraLima(c.creadaEn)}</p></div>
-      <EtiquetaDeEstado estado={c.estado} />
+      <EtiquetaDeEstado estado={c.estado} seleccionPendiente={c.seleccionPendiente} />
     </header>
     {error && <div className="aviso" role="alert" ref={alerta} tabIndex={-1}>
       <p><strong>{error.mensaje}</strong></p>

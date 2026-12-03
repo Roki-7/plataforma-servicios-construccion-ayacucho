@@ -1,0 +1,70 @@
+/* Contrataciones (004). Hereda la paleta y las clases de Solicitudes (`sol-*`, `cot-*`); aquí solo lo propio. Probado a 360, 768 y 1366 px. */
+
+/* Estados: el color acompaña al texto, nunca lo sustituye. */
+.ctr-estado { display: inline-flex; align-items: center; min-height: 1.75rem; padding: .15rem .7rem; border: 1px solid var(--separador); border-radius: 999px; font-size: .875rem; font-weight: 700; white-space: nowrap; }
+.ctr-estado[data-estado-contratacion="EN_CONFIRMACION"] { background: var(--terracota-suave); color: var(--terracota-texto); border-color: var(--terracota); }
+.ctr-estado[data-estado-contratacion="CONFIRMADA"] { background: var(--petroleo); color: #fff; border-color: var(--petroleo-oscuro); }
+.ctr-estado[data-estado-contratacion="RECHAZADA"] { background: var(--superficie); color: var(--petroleo-oscuro); border-color: var(--petroleo); }
+.ctr-estado[data-estado-contratacion="VENCIDA"] { background: var(--fondo); color: var(--terracota-texto); border-color: var(--terracota); border-style: dashed; }
+.ctr-estado[data-estado-contratacion="CANCELADA"] { background: var(--fondo); color: var(--texto-suave); border-color: var(--separador); }
+
+/* Pantalla y lista */
+.ctr-pantalla .ctr-filtros { display: grid; gap: .9rem; grid-template-columns: 1fr; }
+.ctr-pantalla .ctr-filtros label { display: grid; gap: .3rem; font-weight: 600; min-width: 0; }
+.ctr-pantalla .ctr-filtros select { width: 100%; min-height: 44px; }
+.ctr-tarjeta { display: grid; gap: .6rem; min-width: 0; }
+.ctr-titulo { margin: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
+.ctr-pie { justify-content: space-between; align-items: center; gap: .75rem 1rem; }
+.ctr-acciones { margin-top: .25rem; }
+.ctr-plazo { margin: 0; padding: .55rem .8rem; border-left: 4px solid var(--terracota); border-radius: .5rem; background: var(--terracota-suave); color: #4a2414; overflow-wrap: anywhere; }
+.ctr-plazo-vencido { border-left-style: dashed; background: var(--fondo); color: var(--terracota-texto); }
+.ctr-historial { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: .65rem; }
+.ctr-historial li { overflow-wrap: anywhere; }
+.ctr-no-elegible { display: grid; gap: .35rem; padding: .65rem .85rem; border: 1px dashed var(--separador); border-radius: .65rem; background: var(--fondo); }
+.ctr-no-elegible p { margin: 0; }
+
+/* Elegir y acciones: botones táctiles de 44 px como mínimo */
+.ctr-elegir { min-height: 44px; padding: .55rem .9rem; border: 1px solid var(--petroleo); border-radius: .65rem; font-weight: 700; }
+.ctr-acciones .boton, .ctr-botones .boton { min-height: 44px; }
+.boton-peligro { background: var(--superficie); color: var(--terracota-texto); border: 1px solid var(--terracota); }
+.boton-peligro:hover:not(:disabled) { background: var(--terracota-suave); color: #4a2414; box-shadow: none; }
+.ctr-error { display: grid; gap: .5rem; padding: .65rem .85rem; border: 1px solid var(--error); border-radius: .65rem; background: #fff7f7; }
+.ctr-error p { margin: 0; }
+.ctr-resumen { padding: .75rem; border: 1px solid var(--separador); border-radius: .65rem; background: var(--fondo); }
+
+/* Diálogo modal (se dibuja en el cuerpo del documento, fuera de `.solicitudes`) */
+.dlg-fondo { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: .75rem; background: rgb(12 58 73 / 55%); overflow-y: auto; }
+.dlg-caja { display: grid; gap: .9rem; width: min(100%, 36rem); max-height: calc(100dvh - 1.5rem); overflow-y: auto; padding: 1.1rem; border-radius: var(--radio); background: var(--superficie); box-shadow: var(--sombra); color: #17262d; }
+.dlg-caja p { margin: 0; }
+.dlg-titulo { margin: 0; font-size: 1.25rem; line-height: 1.3; color: var(--petroleo-oscuro); overflow-wrap: anywhere; }
+.dlg-titulo:focus { outline: none; }
+.dlg-caja .sol-acciones { display: flex; flex-wrap: wrap; gap: .65rem; }
+.dlg-caja .boton { min-height: 44px; padding: .55rem .9rem; border: 1px solid var(--petroleo); border-radius: .65rem; font-weight: 700; text-align: center; }
+.dlg-caja .boton-secundario { background: var(--superficie); color: var(--petroleo); }
+.dlg-caja .boton-secundario:hover:not(:disabled) { background: var(--petroleo-suave); color: var(--petroleo-oscuro); box-shadow: none; }
+.dlg-caja .ctr-botones { justify-content: flex-end; }
+.dlg-caja .cot-campos { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); margin: 0; }
+.dlg-caja .cot-campos > div { display: grid; gap: .15rem; min-width: 0; }
+.dlg-caja .cot-campos dt { color: var(--texto-suave); font-size: .875rem; }
+.dlg-caja .cot-campos dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.dlg-caja .cot-campo-largo { grid-column: 1 / -1; }
+.dlg-caja .sol-texto { white-space: pre-wrap; }
+.dlg-caja .cot-motivos { margin: 0; padding-inline-start: 1.2rem; color: var(--texto-suave); }
+.dlg-caja :where(button, a):focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; }
+
+/* 360 px: los botones del diálogo y de las tarjetas ocupan todo el ancho para no quedar en columnas angostas */
+@media (max-width: 47.99rem) {
+  .dlg-fondo { align-items: end; padding: 0; }
+  .dlg-caja { width: 100%; max-height: 92dvh; border-end-start-radius: 0; border-end-end-radius: 0; }
+  .dlg-caja .ctr-botones { flex-direction: column-reverse; align-items: stretch; }
+  .ctr-pie { align-items: stretch; flex-direction: column; }
+  .ctr-pie .ctr-acciones { flex-direction: column; align-items: stretch; justify-content: stretch; width: 100%; }
+  .ctr-pie .ctr-acciones .boton { width: 100%; }
+  .ctr-pie > a { align-self: flex-end; }
+  .ctr-elegir { width: 100%; }
+}
+/* 768 px y más: filtros en dos columnas */
+@media (min-width: 48rem) {
+  .ctr-pantalla .ctr-filtros { grid-template-columns: repeat(2, minmax(0, 14rem)); align-items: end; }
+}
+@media (prefers-reduced-motion: reduce) { .dlg-fondo, .dlg-caja { animation: none; transition: none; } }

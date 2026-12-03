@@ -21,6 +21,8 @@ import { RepositorioArchivosPostgres } from '../modulos/solicitudes/infraestruct
 import { RepositorioOportunidadesPostgres } from '../modulos/solicitudes/infraestructura/persistencia/oportunidades.js';
 import { RepositorioSolicitudesPostgres } from '../modulos/solicitudes/infraestructura/persistencia/solicitudes.js';
 import { ARCHIVOS_SOLICITUD_003, OPORTUNIDADES_003, SOLICITUDES_003, SolicitudesController } from '../modulos/solicitudes/presentacion/solicitudes.controller.js';
+import { SELECCION_PENDIENTE_004 } from './seleccion-004.js';
+import type { SeleccionPendiente } from '../modulos/solicitudes/aplicacion/puertos/seleccion-pendiente.js';
 import { CLASIFICACIONES_EFECTIVAS_002, IDEMPOTENCIA_002, REVISION_OFERTA_002, UNIDAD_DE_TRABAJO_002, USUARIOS_ACCESO_002 } from './app.module.js';
 import { ELEGIBILIDAD_SERVICIO_002, PRESTADORES_API_002 } from './servicios-002.js';
 
@@ -63,11 +65,13 @@ export function registroSolicitudes003(opciones: OpcionesSolicitudes003): {
           solicitudesConNoRetirada: (c, tx) => cotizaciones.solicitudesConCotizacionNoRetirada(c, tx),
         }) },
     { provide: SOLICITUDES_003,
-      inject: [REPOSITORIO_SOLICITUDES_003, REPOSITORIO_ARCHIVOS_003, IDEMPOTENCIA_002, USUARIOS_ACCESO_002, REVISION_OFERTA_002, CLASIFICACIONES_EFECTIVAS_002, ELEGIBILIDAD_SERVICIO_002, PRESTADORES_API_002, AVISOS_NEGOCIO_003, COTIZACIONES_003, OPORTUNIDADES_003],
+      inject: [REPOSITORIO_SOLICITUDES_003, REPOSITORIO_ARCHIVOS_003, IDEMPOTENCIA_002, USUARIOS_ACCESO_002, REVISION_OFERTA_002, CLASIFICACIONES_EFECTIVAS_002, ELEGIBILIDAD_SERVICIO_002, PRESTADORES_API_002, AVISOS_NEGOCIO_003, COTIZACIONES_003, OPORTUNIDADES_003,
+        // 004: puerto opcional. Sin la 004 no hay proveedor y Solicitudes se comporta exactamente como en la 003.
+        { token: SELECCION_PENDIENTE_004, optional: true }],
       useFactory: (repositorio: RepositorioSolicitudesPostgres, archivos: RepositorioArchivosPostgres, idempotencia: Idempotencia002, usuarios: UsuariosAcceso, revision: RevisionDeOferta,
-        clasificaciones: ClasificacionesEfectivas, elegibilidad: ElegibilidadServicio, prestadores: PrestadoresApi & LecturasDePrestadores, avisos: AvisosNegocioPostgres, cotizaciones: ApiCotizaciones, oportunidades: OportunidadesServicio) =>
+        clasificaciones: ClasificacionesEfectivas, elegibilidad: ElegibilidadServicio, prestadores: PrestadoresApi & LecturasDePrestadores, avisos: AvisosNegocioPostgres, cotizaciones: ApiCotizaciones, oportunidades: OportunidadesServicio, seleccion?: SeleccionPendiente) =>
         new SolicitudesServicio({ repositorio, archivos, almacen: opciones.almacen, idempotencia, usuarios, revision, clasificaciones, elegibilidad, prestadores, avisos, traducirEscritura, oportunidades,
-          interesados: { de: (solicitudId, tx) => cotizaciones.autoresNoRetirados(solicitudId, tx) },
+          interesados: { de: (solicitudId, tx) => cotizaciones.autoresNoRetirados(solicitudId, tx) }, ...(seleccion ? { seleccion } : {}),
           ...(opciones.ahora ? { ahora: opciones.ahora } : {}) }) },
     { provide: ARCHIVOS_SOLICITUD_003,
       inject: [REPOSITORIO_SOLICITUDES_003, REPOSITORIO_ARCHIVOS_003, IDEMPOTENCIA_002, USUARIOS_ACCESO_002, UNIDAD_DE_TRABAJO_002, OPORTUNIDADES_003],

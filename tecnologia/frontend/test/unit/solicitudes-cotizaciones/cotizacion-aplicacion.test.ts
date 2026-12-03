@@ -12,7 +12,7 @@ const version = (extra: Partial<VersionDeCotizacion> = {}): VersionDeCotizacion 
   numero: 1, versionTrabajoSolicitud: 1, tipo: 'ESTIMADA', alcance: 'Levantar el muro', vigenteHasta: '2026-12-31T00:00:00.000Z', creadaEn: '2026-11-26T18:00:00Z', reemplazada: false, ...extra,
 });
 const cotizacion = (extra: Partial<Cotizacion> = {}): Cotizacion => ({
-  cotizacionId: 'c1', solicitudId: 's1', prestadorId: 'p1', estado: 'VIGENTE', vencida: false, requiereRevision: false, solicitudCerrada: false, motivosNoAceptable: [], version: 1,
+  cotizacionId: 'c1', solicitudId: 's1', prestadorId: 'p1', estado: 'VIGENTE', vencida: false, requiereRevision: false, solicitudCerrada: false, seleccionPendiente: false, motivosNoAceptable: [], version: 1,
   versionVigente: version(), creadaEn: '2026-11-26T18:00:00Z', ...extra,
 });
 

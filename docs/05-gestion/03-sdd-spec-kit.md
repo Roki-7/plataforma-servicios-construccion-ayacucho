@@ -95,18 +95,20 @@ La constitución convierte las decisiones de arquitectura en reglas que toda fun
 
 ### US-001 Aceptar una cotización (HU12 · RF20, RF21 · EQ-09)
 
-**Como** cliente **quiero** aceptar una cotización definitiva y vigente **para** dejar registrada la contratación.
+**Como** cliente **quiero** elegir una cotización definitiva y vigente **para** dejar registrada la contratación, que el prestador debe confirmar.
 
 | Criterio | Dado / Cuando / Entonces |
 |---|---|
-| CA1 | Dada una cotización definitiva con disponibilidad confirmada, cuando el cliente la acepta, entonces se crea la contratación en estado CONFIRMADA. |
-| CA2 | Dada una cotización sin disponibilidad confirmada, cuando el cliente la acepta, entonces queda EN_CONFIRMACION con un plazo de 24 horas para el prestador. |
-| CA3 | Dada una solicitud con una contratación activa, cuando se intenta aceptar otra cotización, entonces se responde 409 `CONTRATACION_ACTIVA_EXISTENTE`. |
+| CA1 | Dada una cotización definitiva y vigente de una solicitud abierta, cuando el cliente la elige, entonces la contratación queda EN_CONFIRMACION con una fecha límite que es el menor entre 24 horas y la vigencia de la cotización, la cotización sigue ACTIVA y la solicitud sigue ABIERTA. |
+| CA2 | Dada una selección pendiente, cuando el prestador la confirma antes de la fecha límite, entonces la contratación queda CONFIRMADA, su cotización SELECCIONADA, las demás NO_SELECCIONADA y la solicitud CONTRATADA. |
+| CA3 | Dada una solicitud con una contratación activa, cuando se intenta elegir otra cotización, entonces se responde 409 `CONTRATACION_ACTIVA_EXISTENTE`. |
 | CA4 | Dados 10 intentos simultáneos sobre la misma solicitud, entonces solo una contratación queda activa. |
 | CA5 | Dada una petición repetida con la misma clave de idempotencia, entonces se devuelve el mismo resultado sin crear otro registro. |
-| CA6 | Dado un usuario que no es el cliente de la solicitud, entonces la aceptación se rechaza con 403. |
+| CA6 | Dado un usuario que no es el cliente de la solicitud, entonces la elección se rechaza como recurso inexistente (404), igual que cualquier recurso ajeno. |
 
-Fuera de alcance: el pago del trabajo, que el cliente realiza directamente al prestador. Verificación: PR09, PR10 y PR11. Estado: **planificado** (funcionalidad 004).
+Fuera de alcance: el pago del trabajo, que el cliente realiza directamente al prestador, y la **aceptación directa** (CONFIRMADA sin confirmación del prestador), diferida (D-01 de la 004) y **no satisfecha**. Verificación: PR09, PR10 y PR11. Estado: **especificada** en [specs/004-contratacion](../../specs/004-contratacion/spec.md); implementación pendiente.
+
+> **Trazabilidad.** La versión original de este ejemplo (2026-11) tenía CA1 (aceptación directa con estado CONFIRMADA), CA2 (EN_CONFIRMACION con plazo de 24 horas) y CA6 (403). El Product Owner aprobó el 2026-12-02 que toda contratación requiera confirmación (CA1 y CA2 originales se reemplazan por CA1 y CA2 actuales) y que lo ajeno responda 404 (CA6).
 
 ---
 

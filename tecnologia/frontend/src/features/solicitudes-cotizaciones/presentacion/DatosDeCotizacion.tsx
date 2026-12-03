@@ -4,7 +4,9 @@ import type { Cotizacion, EstadoCotizacion, VersionDeCotizacion } from '../model
 const NO_INDICADO = 'No indicado';
 
 /** Etiqueta del estado efectivo. El color nunca es el único portador del significado: siempre lleva texto. */
-export function EtiquetaDeEstado({ estado }: { estado: EstadoCotizacion }) {
+export function EtiquetaDeEstado({ estado, seleccionPendiente = false }: { estado: EstadoCotizacion; seleccionPendiente?: boolean }) {
+  // Una selección pendiente (004) no cambia el estado de la cotización, pero es lo más importante que le pasa: se muestra en lugar de «Vigente».
+  if (seleccionPendiente && estado === 'VIGENTE') return <span className="cot-estado" data-estado-cotizacion="SELECCION_PENDIENTE">Selección pendiente</span>;
   return <span className="cot-estado" data-estado-cotizacion={estado}>{etiquetasEstado[estado]}</span>;
 }
 
@@ -32,7 +34,7 @@ export function ResumenDeCotizacion({ c, conAlcance = false }: { c: Cotizacion; 
   const conPrecio = v.precioCentimos !== undefined;
   return <>
     <div className="sol-acciones">
-      <EtiquetaDeEstado estado={c.estado} />
+      <EtiquetaDeEstado estado={c.estado} seleccionPendiente={c.seleccionPendiente} />
       <span className="sol-suave">{etiquetasTipo[v.tipo]}</span>
       {c.solicitudCerrada && <span className="sol-etiqueta" data-titulo="AUTOR_DE_COTIZACION">Solicitud cerrada</span>}
     </div>

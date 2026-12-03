@@ -6,7 +6,7 @@ import { mensajeSolicitud } from '../aplicacion/edicion.js';
 import type { ApiSolicitudes, EstadoSolicitud, Pagina, ResumenSolicitud } from '../modelos/contratos.js';
 import { Paginacion } from './SeleccionPrestador.js';
 
-export const estadosSolicitud = { BORRADOR: 'Borrador', ABIERTA: 'Abierta', CERRADA: 'Cerrada' };
+export const estadosSolicitud = { BORRADOR: 'Borrador', ABIERTA: 'Abierta', CERRADA: 'Cerrada', CONTRATADA: 'Contratada' };
 export const nombreDistrito = (codigo?: string) => distritos.find(d => d.codigo === codigo)?.etiqueta;
 export const fechaCorta = (dato: string) => new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeZone: 'America/Lima' }).format(new Date(dato));
 
