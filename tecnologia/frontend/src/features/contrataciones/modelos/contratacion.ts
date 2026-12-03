@@ -2,7 +2,7 @@ import type { Pagina } from '../../solicitudes-cotizaciones/modelos/contratos.js
 
 // Tipos de `specs/004-contratacion/contracts/openapi.json`. Reflejan el contrato sin añadir campos: nunca hay cuentas, correos ni teléfonos.
 
-export type EstadoContratacion = 'EN_CONFIRMACION' | 'CONFIRMADA' | 'RECHAZADA' | 'VENCIDA' | 'CANCELADA';
+export type EstadoContratacion = 'EN_CONFIRMACION' | 'CONFIRMADA' | 'RECHAZADA' | 'VENCIDA' | 'CANCELADA' | 'CIERRE_SOLICITADO' | 'FINALIZADA';
 export type CausaDeCancelacion = 'SELECCION_RETIRADA' | 'SOLICITUD_EDITADA' | 'SOLICITUD_CERRADA';
 export type RolEnContratacion = 'CLIENTE' | 'PRESTADOR';
 export type AccionDeContratacion = 'CONFIRMAR' | 'RECHAZAR' | 'RETIRAR';

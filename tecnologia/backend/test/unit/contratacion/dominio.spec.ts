@@ -59,9 +59,9 @@ describe('acciones permitidas por papel, estado y hora', () => {
 });
 
 describe('PR11 · matriz estado × estado destino', () => {
-  test('solo EN_CONFIRMACION puede transicionar, y solo a CONFIRMADA, RECHAZADA, VENCIDA o CANCELADA', () => {
+  test('la matriz de transiciones es exactamente la aprobada (004 + 005): EN_CONFIRMACION → CONFIRMADA|RECHAZADA|VENCIDA|CANCELADA, CONFIRMADA → CIERRE_SOLICITADO → FINALIZADA', () => {
     for (const desde of estadosDeContratacion) for (const hacia of estadosDeContratacion) {
-      const esperado = desde === 'EN_CONFIRMACION' && hacia !== 'EN_CONFIRMACION';
+      const esperado = (desde === 'EN_CONFIRMACION' && ['CONFIRMADA', 'RECHAZADA', 'VENCIDA', 'CANCELADA'].includes(hacia)) || (desde === 'CONFIRMADA' && hacia === 'CIERRE_SOLICITADO') || (desde === 'CIERRE_SOLICITADO' && hacia === 'FINALIZADA');
       expect([desde, hacia, puedeTransicionar(desde, hacia)]).toEqual([desde, hacia, esperado]);
     }
     for (const terminal of estadosTerminales) expect(transicionesPermitidas[terminal]).toEqual([]);

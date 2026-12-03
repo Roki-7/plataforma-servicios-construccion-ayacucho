@@ -1,6 +1,6 @@
 import type { ContextoTransaccion } from '../../../compartido/aplicacion/transaccion.js';
 import type { ResumenDeSolicitud, SolicitudesApi, SolicitudesParaContratar, ValidacionDeClienteYDisponibilidad } from '../api-publica.js';
-import { recursoNoDisponible, solicitudNoAbierta } from '../dominio/errores.js';
+import { estadoIncompatible, recursoNoDisponible, solicitudNoAbierta } from '../dominio/errores.js';
 import type { RepositorioSolicitudes } from './puertos/repositorios.js';
 
 /** Implementación de las lecturas para otros módulos. No registra rutas ni expone el repositorio. */
@@ -27,6 +27,15 @@ export class ApiSolicitudes implements SolicitudesApi, SolicitudesParaContratar 
     const version = s.version + 1;
     await this.repositorio.guardar(tx, { ...s, estado: 'CONTRATADA', version, actualizadaEn: this.ahora() });
     await this.repositorio.insertarBitacora(tx, { solicitudId, actorCuentaId, tipo: 'CONTRATADA', version, versionTrabajo: s.versionTrabajo, camposCambiados: [] });
+  }
+  async registrarCompletada(solicitudId: string, actorCuentaId: string, tx: ContextoTransaccion): Promise<void> {
+    if (!this.repositorio.guardar || !this.repositorio.insertarBitacora) throw new Error('El repositorio de Solicitudes no admite escrituras.');
+    const s = await this.repositorio.obtener(solicitudId, tx, 'actualizacion');
+    if (!s) throw recursoNoDisponible();
+    if (s.estado !== 'CONTRATADA') throw estadoIncompatible();
+    const version = s.version + 1;
+    await this.repositorio.guardar(tx, { ...s, estado: 'COMPLETADA', version, actualizadaEn: this.ahora() });
+    await this.repositorio.insertarBitacora(tx, { solicitudId, actorCuentaId, tipo: 'COMPLETADA', version, versionTrabajo: s.versionTrabajo, camposCambiados: [] });
   }
   async esClienteDe(solicitudId: string, cuentaId: string, tx?: ContextoTransaccion): Promise<boolean> {
     return (await this.repositorio.clienteDe(solicitudId, tx)) === cuentaId;

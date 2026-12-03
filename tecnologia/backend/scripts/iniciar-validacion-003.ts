@@ -25,8 +25,8 @@ async function ejecutar(): Promise<void> {
     return;
   }
   if (accion === 'iniciar') {
-    const iniciar: unknown = Reflect.get(await import('../src/composicion/main.js'), 'iniciarValidacion004');
-    if (typeof iniciar !== 'function') throw new Error('Arranque de la 004 no disponible.');
+    const iniciar: unknown = Reflect.get(await import('../src/composicion/main.js'), 'iniciarValidacion005');
+    if (typeof iniciar !== 'function') throw new Error('Arranque de la 005 no disponible.');
     await iniciar(env);
     return;
   }

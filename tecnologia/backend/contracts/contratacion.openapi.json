@@ -591,9 +591,11 @@
           "CONFIRMADA",
           "RECHAZADA",
           "VENCIDA",
-          "CANCELADA"
+          "CANCELADA",
+          "CIERRE_SOLICITADO",
+          "FINALIZADA"
         ],
-        "description": "La 004 solo produce estos estados. EN_EJECUCION, CIERRE_SOLICITADO y FINALIZADA pertenecen a 005 y 010; la cancelación de una confirmada, a la 011."
+        "description": "La 004 produce EN_CONFIRMACION, CONFIRMADA, RECHAZADA, VENCIDA y CANCELADA (esta última, desde la 011). CIERRE_SOLICITADO y FINALIZADA los produce la 005 (Finalización y conformidad); EN_EJECUCION pertenece a la 010."
       },
       "C004Causa": {
         "type": "string",

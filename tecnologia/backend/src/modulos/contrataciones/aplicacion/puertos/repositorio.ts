@@ -51,7 +51,7 @@ export interface RepositorioContrataciones {
   referencia(id: string, tx?: ContextoTransaccion): Promise<Contratacion | null>;
   /** `FOR UPDATE` de la contratación. */
   bloquear(id: string, tx: ContextoTransaccion): Promise<Contratacion | null>;
-  /** Contratación activa (en confirmación o confirmada) de la solicitud, sin bloqueo. */
+  /** Contratación activa (en confirmación, confirmada o con cierre solicitado) de la solicitud, sin bloqueo. */
   activaDeSolicitud(solicitudId: string, tx: ContextoTransaccion): Promise<Contratacion | null>;
   /** Contratación `EN_CONFIRMACION` de la solicitud, sin bloqueo. */
   pendienteDeSolicitud(solicitudId: string, tx: ContextoTransaccion): Promise<Contratacion | null>;
@@ -63,6 +63,10 @@ export interface RepositorioContrataciones {
   /** Una sola sentencia: la página y el total salen de la misma lectura. */
   listar(consulta: ConsultaDeContrataciones): Promise<PaginaDeContrataciones>;
   transiciones(contratacionId: string, pagina: number, tamano: number): Promise<PaginaDeTransiciones>;
+  /** Fecha de la transición hacia el estado indicado (005), tomada del historial inmutable. `null` si nunca ocurrió. */
+  fechaDeTransicion(contratacionId: string, hacia: 'CIERRE_SOLICITADO' | 'FINALIZADA', tx?: ContextoTransaccion): Promise<Date | null>;
+  /** Contrataciones en `CIERRE_SOLICITADO` con la fecha de su solicitud de cierre, de la más antigua a la más reciente (FR-511). Una sola consulta indexada. */
+  cierresSolicitados(limite: number, tx?: ContextoTransaccion): Promise<readonly { readonly contratacionId: string; readonly solicitudId: string; readonly cierreSolicitadoEn: Date }[]>;
   /** Identificadores de las selecciones vencidas a `ahora`, de la más antigua a la más reciente, hasta `limite`. Sin bloqueo. */
   vencidas(ahora: Date, limite: number): Promise<readonly string[]>;
 }

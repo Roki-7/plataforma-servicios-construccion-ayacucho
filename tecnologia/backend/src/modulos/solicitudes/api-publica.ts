@@ -54,6 +54,12 @@ export interface SolicitudesParaContratar {
    * el bloqueo exclusivo en la misma transacción. Rechaza con 409 `SOLICITUD_NO_ABIERTA` cualquier otro estado de origen.
    */
   registrarContratacion(solicitudId: string, actorCuentaId: string, tx: ContextoTransaccion): Promise<void>;
+  /**
+   * `CONTRATADA → COMPLETADA` (005, solo lectura desde entonces): sube la versión de control y deja la bitácora `COMPLETADA`. Solo Seguimiento la invoca, al dar el cliente
+   * su conformidad y dentro de la misma transacción que finaliza la contratación (FR-510, FR-515). Exige el bloqueo exclusivo; rechaza con 409 `ESTADO_INCOMPATIBLE`
+   * cualquier otro estado de origen.
+   */
+  registrarCompletada(solicitudId: string, actorCuentaId: string, tx: ContextoTransaccion): Promise<void>;
 }
 
 export type MotivoDeNoDisponibilidad = 'SOLICITUD_INEXISTENTE' | 'NO_ES_EL_CLIENTE' | 'SOLICITUD_NO_ABIERTA';

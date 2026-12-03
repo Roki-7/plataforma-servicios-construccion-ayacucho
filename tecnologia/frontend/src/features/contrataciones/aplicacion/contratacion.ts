@@ -9,6 +9,7 @@ const hora = 3_600_000;
 
 export const etiquetasEstadoContratacion: Record<EstadoContratacion, string> = {
   EN_CONFIRMACION: 'Esperando confirmación', CONFIRMADA: 'Confirmada', RECHAZADA: 'Rechazada', VENCIDA: 'Vencida', CANCELADA: 'Cancelada',
+  CIERRE_SOLICITADO: 'Cierre solicitado', FINALIZADA: 'Finalizada',
 };
 export const etiquetasCausa: Record<CausaDeCancelacion, string> = {
   SELECCION_RETIRADA: 'El cliente retiró la selección.', SOLICITUD_EDITADA: 'La solicitud cambió después de elegir la cotización.', SOLICITUD_CERRADA: 'El cliente cerró la solicitud.',
@@ -53,6 +54,9 @@ export function explicacionDeContratacion(c: Pick<Contratacion, 'estado' | 'caus
     case 'CONFIRMADA': return cliente ? 'El prestador confirmó. La solicitud quedó contratada con los términos que revisaste.' : 'Confirmaste la contratación con los términos aceptados por el cliente.';
     case 'RECHAZADA': return cliente ? 'El prestador rechazó la selección. Tu solicitud sigue abierta: puedes elegir otra cotización.' : 'Rechazaste esta selección. Tu cotización puede volver a elegirse si sigue vigente.';
     case 'VENCIDA': return cliente ? 'El prestador no respondió a tiempo. Tu solicitud sigue abierta: puedes elegir otra cotización.' : 'No respondiste a tiempo y la selección venció. Tu cotización puede volver a elegirse si sigue vigente.';
+    case 'CIERRE_SOLICITADO': return cliente ? 'El prestador indicó que terminó el trabajo. Revísalo: puedes registrar observaciones o dar tu conformidad para finalizar la contratación.'
+      : 'Solicitaste el cierre. El cliente revisará el trabajo: puede hacer observaciones, que debes atender, o dar su conformidad.';
+    case 'FINALIZADA': return cliente ? 'Diste tu conformidad. La contratación finalizó y la solicitud quedó completada.' : 'El cliente dio su conformidad. La contratación finalizó.';
     case 'CANCELADA': return (c.causa ? etiquetasCausa[c.causa] : 'La selección se canceló.') + (cliente ? '' : ' Ya no tienes nada pendiente aquí.');
   }
 }

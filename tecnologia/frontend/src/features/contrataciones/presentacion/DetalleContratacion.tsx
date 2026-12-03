@@ -3,6 +3,8 @@ import type { MouseEventHandler } from 'react';
 import { etiquetasTipo, fechaHoraLima, formatoSoles } from '../../solicitudes-cotizaciones/aplicacion/cotizacion.js';
 import { etiquetasActor, etiquetasCausa, etiquetasEstadoContratacion, explicacionDeContratacion, falloDeContratacion, resultadoDeAccion, rolEnTexto } from '../aplicacion/contratacion.js';
 import type { AccionDeContratacion, ApiContrataciones, Contratacion, ContratacionDetalle, TerminosAceptados, Transicion } from '../modelos/contratacion.js';
+import type { ApiSeguimiento } from '../../seguimiento/modelos/seguimiento.js';
+import { SeguimientoDeContratacion } from '../../seguimiento/presentacion/SeguimientoDeContratacion.js';
 import { AccionesDeContratacion } from './AccionesDeContratacion.js';
 import { EtiquetaDeContratacion, LineaDePlazo, useAhora } from './MisContrataciones.js';
 import './contrataciones.css';
@@ -46,13 +48,13 @@ function Historial({ api, id, version }: { api: Pick<ApiContrataciones, 'histori
   </>;
 }
 
-interface Props { readonly api: ApiContrataciones; readonly contratacionId: string; readonly alNavegar: MouseEventHandler<HTMLAnchorElement>; readonly ahora?: () => Date }
+interface Props { readonly api: ApiContrataciones; /** Seguimiento y cierre (005). Sin él, el detalle muestra solo lo de la 004. */ readonly seguimiento?: ApiSeguimiento; readonly contratacionId: string; readonly alNavegar: MouseEventHandler<HTMLAnchorElement>; readonly ahora?: () => Date }
 
 /**
  * Detalle de una contratación para sus dos participantes: estado y qué sigue, el plazo, los términos aceptados (una instantánea que no cambia aunque el prestador
  * actualice su cotización después), las acciones permitidas y el historial. Nunca muestra cuentas, correos ni teléfonos.
  */
-export function DetalleContratacion({ api, contratacionId, alNavegar, ahora = () => new Date() }: Props) {
+export function DetalleContratacion({ api, seguimiento, contratacionId, alNavegar, ahora = () => new Date() }: Props) {
   const [c, setC] = useState<ContratacionDetalle>(); const [error, setError] = useState(''); const [intento, setIntento] = useState(0); const [aviso, setAviso] = useState('');
   const reloj = useAhora(ahora);
   useEffect(() => {
@@ -82,8 +84,9 @@ export function DetalleContratacion({ api, contratacionId, alNavegar, ahora = ()
           <p>{explicacionDeContratacion(c, reloj)}</p>
           <LineaDePlazo c={c} ahora={reloj} />
           <AccionesDeContratacion api={api} contratacion={c} alResolver={resuelta} alRecargar={() => { setC(undefined); setIntento(n => n + 1); }} ahora={() => reloj} />
-          {c.estado === 'CONFIRMADA' && <p className="sol-suave">Los pagos, los documentos y el seguimiento de la obra llegan en próximas funciones: esta pantalla solo registra la contratación.</p>}
+          {(c.estado === 'CONFIRMADA' || c.estado === 'CIERRE_SOLICITADO' || c.estado === 'FINALIZADA') && <p className="sol-suave">Los pagos, los documentos y la gestión de la obra llegan en próximas funciones: aquí se registran la contratación, el cierre y la conformidad.</p>}
         </section>
+        {seguimiento && <SeguimientoDeContratacion api={seguimiento} contratacionId={c.contratacionId} version={c.version} alCambiarEstado={() => setIntento(n => n + 1)} />}
         <section className="sol-panel" aria-labelledby="ctr-terminos-titulo">
           <h2 id="ctr-terminos-titulo">Términos aceptados</h2>
           <p className="sol-suave">Son los que el cliente revisó al elegir. No cambian aunque el prestador actualice su cotización después.</p>

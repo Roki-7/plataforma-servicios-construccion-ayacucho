@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { crearAplicacionCompleta004 } from '../../../src/composicion/aplicacion-004.js';
+import type { crearAplicacionCompleta005 } from '../../../src/composicion/aplicacion-005.js';
 import { aplicarMigraciones003 } from '../../../src/composicion/migraciones-003.js';
 import { almacenamientoAislado003 } from '../solicitudes-cotizaciones/almacenamiento.js';
 import { baseAislada003 } from '../solicitudes-cotizaciones/postgres.js';
@@ -22,10 +23,14 @@ export interface OpcionesMontaje004 {
   readonly reloj?: RelojControlable;
   /** Plazo de confirmación en horas (1 a 24). */
   readonly plazoHoras?: number;
+  /** Composición que arranca (005 la sustituye por la de 71 operaciones). Por omisión, la de la 004. */
+  readonly crear?: typeof crearAplicacionCompleta005;
+  /** Opciones de Seguimiento (005): límite de observaciones abiertas. */
+  readonly seguimiento?: { readonly limiteDeAbiertas?: number };
 }
 
 /**
- * Aplicación real (Nest + PostgreSQL + Garage) con las 65 operaciones sobre una base descartable `ayacucho_003_test_*` y un prefijo propio de pruebas en el bucket.
+ * Aplicación real (Nest + PostgreSQL + Garage) con las 65 operaciones (71 si se indica `crear`, 005) sobre una base descartable `ayacucho_003_test_*` y un prefijo propio de pruebas en el bucket.
  * Datos ficticios deterministas sembrados con el registro real de cuentas. No toca la base de validación ni ninguna base preexistente.
  */
 export async function montar004(opciones: OpcionesMontaje004 = {}) {
@@ -35,13 +40,15 @@ export async function montar004(opciones: OpcionesMontaje004 = {}) {
   const config = await configuracionDePrueba003(base.url);
   const reloj = opciones.reloj;
   const ahora = reloj?.ahora;
-  let app: Awaited<ReturnType<typeof crearAplicacionCompleta004>> | undefined;
+  let app: Awaited<ReturnType<typeof crearAplicacionCompleta005>> | undefined;
   const cerrar = async () => {
     try { await app?.app.close(); } finally { try { await garage.cerrar(); } finally { await base.cerrar(); } }
   };
   try {
-    app = await crearAplicacionCompleta004(config, { prestadores: { almacen: almacenEnMemoria003() }, solicitudes: { almacen, ...(ahora ? { ahora } : {}) },
-      contrataciones: { ...(ahora ? { ahora } : {}), ...(opciones.plazoHoras === undefined ? {} : { plazoHoras: opciones.plazoHoras }) }, worker: false });
+    const crear = opciones.crear ?? crearAplicacionCompleta004 as unknown as typeof crearAplicacionCompleta005;
+    app = await crear(config, { prestadores: { almacen: almacenEnMemoria003() }, solicitudes: { almacen, ...(ahora ? { ahora } : {}) },
+      contrataciones: { ...(ahora ? { ahora } : {}), ...(opciones.plazoHoras === undefined ? {} : { plazoHoras: opciones.plazoHoras }) },
+      ...(opciones.crear ? { seguimiento: { ...(ahora ? { ahora } : {}), ...opciones.seguimiento } } : {}), worker: false });
     const datos: Datos003 = await sembrarDatos003(app, config.origen);
     const http = request(app.app.getHttpServer());
     const tokens = new Map<string, string>();

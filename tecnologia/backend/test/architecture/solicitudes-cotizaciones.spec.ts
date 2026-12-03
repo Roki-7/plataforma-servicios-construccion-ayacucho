@@ -119,6 +119,8 @@ const CONSUMO_APROBADO: Record<string, readonly string[]> = {
   cotizaciones: ['solicitudes'],
   // La 004 (plan.md, «Fronteras con la 003»): Contrataciones consume solo las APIs públicas de Solicitudes y Cotizaciones. La regla inversa la fija test/architecture/contratacion.spec.ts.
   contrataciones: ['solicitudes', 'cotizaciones'],
+  // La 005: Seguimiento consume solo la API pública de Solicitudes (registrarCompletada). La regla inversa la fija test/architecture/seguimiento.spec.ts.
+  seguimiento: ['solicitudes'],
 };
 const PUERTO_DE_COTIZACIONES_A_SOLICITUDES = /modulos\/cotizaciones\/aplicacion\/puertos\/solicitudes\.ts$/;
 const NUCLEO_PERMITIDO = new Set(['crypto', 'node:crypto']);

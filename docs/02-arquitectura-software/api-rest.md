@@ -137,6 +137,31 @@ Siete operaciones bajo `/api/v1/contrataciones`, todas protegidas por el Bearer 
 
 **Límites.** Los avisos de la 004 solo se **registran** (un aviso por destinatario, solo identificadores): su entrega, visualización y lectura son de la 006 y nunca se afirma que se enviaron (D-02). No hay aceptación directa (D-01), seguimiento más allá del estado (D-03), resumen ni documento (D-04) ni cancelación de una contratación confirmada (D-05). Detalle en [`excepciones.md`](../../specs/004-contratacion/excepciones.md).
 
+### Finalización y conformidad (005)
+
+Seis operaciones bajo `/api/v1/contrataciones`, todas protegidas por el Bearer de la 001 y ninguna pública. Las mutaciones exigen `Origin` con el origen HTTPS configurado e `Idempotency-Key`; las respuestas con datos de negocio llevan `Cache-Control: no-store`. El contrato es `specs/005-finalizacion-conformidad/contracts/openapi.json` (operationIds terminados en `005`).
+
+| Método y ruta | Descripción | Quién | RF |
+|---|---|---|---|
+| `POST /contrataciones/{contratacionId}/cierre` | Solicitar el cierre: `CONFIRMADA` → `CIERRE_SOLICITADO` (versión obligatoria) | Prestador autor | RF30 |
+| `POST /contrataciones/{contratacionId}/observaciones` | Registrar una observación inmutable (texto de 10 a 1000 caracteres, hasta 10 abiertas a la vez). 201 | Cliente dueño | RF31 |
+| `GET /contrataciones/{contratacionId}/observaciones` | Seguimiento: estado, papel, acciones permitidas ahora, resumen y observaciones numeradas con paginación (`pagina`, `tamano`) | Participante | RF31 |
+| `POST /contrataciones/{contratacionId}/observaciones/{observacionId}/respuesta` | Atender: la observación pasa de `ABIERTA` a `ATENDIDA` con la respuesta | Prestador autor | RF31 |
+| `POST /contrataciones/{contratacionId}/observaciones/{observacionId}/resolucion` | Resolver una observación atendida (resolución `CLIENTE`) | Cliente dueño | RF31 |
+| `POST /contrataciones/{contratacionId}/conformidad` | Dar la conformidad: `FINALIZADA` y solicitud `COMPLETADA` en una transacción; las observaciones `ATENDIDA` quedan resueltas con resolución `CONFORMIDAD` | Cliente dueño | RF32 |
+
+**Reglas.** Las observaciones mantienen la contratación en `CIERRE_SOLICITADO`; la conformidad es imposible mientras haya alguna `ABIERTA` (409 `OBSERVACIONES_ABIERTAS`); no hay cierre automático por silencio ni límite total de observaciones. Una contratación `FINALIZADA` y su solicitud `COMPLETADA` son de solo lectura y no admiten contrataciones nuevas.
+
+**Texto.** Observaciones y respuestas son texto plano de 10 a 1000 caracteres: el marcado HTML (un `<` seguido de una letra, `/`, `!` o `?`) se rechaza con 400 `DATOS_INVALIDOS` sin reflejar el valor, como en 002 y 003.
+
+**Acceso.** Una persona que no participa recibe el mismo 404 `RECURSO_NO_DISPONIBLE` que ante un identificador inexistente; un participante con el papel equivocado recibe 403 `SIN_PERMISO`. Ninguna respuesta incluye correos, teléfonos ni identificadores de cuenta.
+
+**Códigos de error de la 005** (cuerpo `{ codigo, mensaje, detalles }`): 400 `DATOS_INVALIDOS`, `CABECERA_REQUERIDA`; 401 `NO_AUTENTICADO`; 403 `SIN_PERMISO`, `ORIGEN_NO_ADMITIDO`; 404 `RECURSO_NO_DISPONIBLE`; 409 `VERSION_DESACTUALIZADA`, `CLAVE_IDEMPOTENCIA_REUTILIZADA`, `ESTADO_INCOMPATIBLE`, `OBSERVACIONES_ABIERTAS`, `OBSERVACION_NO_ABIERTA`, `OBSERVACION_NO_ATENDIDA`, `CONFLICTO_CONCURRENTE`; 413 `CUERPO_DEMASIADO_GRANDE`; 422 `LIMITE_DE_OBSERVACIONES`; 503 `DEPENDENCIA_NO_DISPONIBLE`.
+
+**Cambios aditivos en la 003 y la 004.** La contratación añade los estados `CIERRE_SOLICITADO` y `FINALIZADA` y la solicitud añade `COMPLETADA`; `CONFIRMADA` deja de ser terminal. No cambia ninguna operación anterior ni su ruta.
+
+**Límites.** Los avisos de la 005 (cierre solicitado, observación registrada, observación atendida y contratación finalizada) solo se **registran**, con identificadores: su entrega es de la 006. No hay avances ni pagos (009/010), calificaciones (012), cancelación (011) ni `EN_EJECUCION`.
+
 ### Contrataciones y acuerdos
 
 Las operaciones de aceptación, confirmación, rechazo, retiro y consulta están **implementadas en la 004** (sección anterior). Siguen planificadas las demás:
@@ -147,15 +172,12 @@ Las operaciones de aceptación, confirmación, rechazo, retiro y consulta están
 | `POST /contrataciones/{id}/cambios` · `POST /cambios/{id}/aceptacion` | Proponer y aceptar cambios | RF25 |
 | `POST /contrataciones/{id}/cancelaciones` | Proponer una cancelación | RF33 |
 
-### Seguimiento y pagos registrados
+### Avances y pagos registrados (planificado)
 
 | Método y ruta | Descripción | RF |
 |---|---|---|
 | `POST /contrataciones/{id}/avances` | Registrar avances y fotos | RF27 |
 | `POST /contrataciones/{id}/pagos` · `POST /pagos/{id}/respuesta` | Registrar y confirmar pagos directos | RF28, RF29 |
-| `POST /contrataciones/{id}/finalizacion` | Comunicar el fin del trabajo | RF30 |
-| `POST /contrataciones/{id}/observaciones` | Registrar observaciones | RF31 |
-| `POST /contrataciones/{id}/conformidad` | Confirmar la conformidad | RF32 |
 
 ### Calificaciones, Notificaciones y Administración
 
@@ -188,7 +210,11 @@ El arranque completo publica **40 operaciones en un solo monolito NestJS**: las 
 
 **Errores de la 002.** Cuerpo `{ codigo, mensaje, detalles }` con códigos estables: 400 `DATOS_INVALIDOS` y `PROPIEDAD_NO_ADMITIDA`; 401 `NO_AUTENTICADO` o `SESION_NO_VALIDA`; 403 `SIN_PERMISO` u `ORIGEN_NO_ADMITIDO`; 404 `RECURSO_NO_DISPONIBLE` (también para recursos ajenos o no visibles); 409 `VERSION_DESACTUALIZADA`, `CLAVE_IDEMPOTENCIA_REUTILIZADA`, `CONFIRMACION_NO_VALIDA`, `IMPACTO_DESACTUALIZADO` y `NOMBRE_CLASIFICACION_EN_USO`; 413 `CUERPO_DEMASIADO_GRANDE` o `ARCHIVO_DEMASIADO_GRANDE`; 422 reglas de negocio (jerarquía, estado, cuota, formato); 503 `DEPENDENCIA_NO_DISPONIBLE`. Redis caído no produce error: se consulta PostgreSQL.
 
-### Composición de la 001, la 002, la 003 y la 004 en `/api/v1`
+### Composición de la 001 a la 005 en `/api/v1`
+
+La composición de la 005 publica **71 operaciones en el mismo monolito**: 17 de la 001, 23 de la 002, 18 de la 003, 7 de la 004 y 6 de la 005. Es **aditiva** respecto de la 004, que publicaba 65: no cambia ninguna ruta anterior y no añade contenedores ni servicios. Evidencia: `arranque-completo-005.spec.ts` y `composicion-contratos.spec.ts`.
+
+#### Composición de la 004
 
 La composición completa de la 004 publica **65 operaciones en el mismo monolito NestJS**: 17 de la 001, 23 de la 002, 18 de la 003 y 7 de la 004. Es **aditiva** respecto de la 003, que publicaba 58: no cambia ninguna operación anterior ni su ruta, y el proceso de vencimiento de selecciones corre en el mismo proceso (sin contenedor ni servicio nuevo). Evidencia: `arranque-completo-004.spec.ts` y `composicion-contratos.spec.ts`. Lo que sigue describe la regla de la 003, que la 004 conserva. La 003 es **aditiva**: no cambia ninguna operación anterior, rechaza colisiones de `operationId` y de ruta, y la aplicación comprueba al arrancar que el router coincide exactamente con la unión de los tres contratos y que cada ruta literal precede a la parametrizada que podría ocultarla (por ejemplo `/solicitudes/oportunidades` antes de `/solicitudes/{solicitudId}`). Evidencia: `arranque-completo-003.spec.ts` y `operaciones-003.spec.ts`.
 

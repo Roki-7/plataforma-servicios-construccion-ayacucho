@@ -47,6 +47,7 @@
     "solicitudes:restaurar:003": "tsx scripts/solicitudes-restaurar-003.ts",
     "test:integration:003": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --selectProjects integration --maxWorkers=2 --testPathPatterns solicitudes-cotizaciones",
     "test:integration:004": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --selectProjects integration --maxWorkers=2 --testPathPatterns contratacion",
+    "test:integration:005": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --selectProjects integration --maxWorkers=2 --testPathPatterns seguimiento",
     "test:architecture": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --selectProjects architecture --runInBand",
     "test:coverage:001": "tsx scripts/verificar-cobertura-001.ts"
   },

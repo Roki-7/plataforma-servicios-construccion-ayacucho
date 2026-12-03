@@ -46,6 +46,7 @@
 .solicitudes [data-estado="ABIERTA"] { background: var(--petroleo-suave); color: var(--petroleo-oscuro); }
 .solicitudes [data-estado="CERRADA"] { background: var(--fondo); }
 .solicitudes [data-estado="CONTRATADA"] { background: var(--petroleo); color: #fff; border-color: var(--petroleo-oscuro); }
+.solicitudes [data-estado="COMPLETADA"] { background: var(--petroleo-oscuro); color: #fff; border-color: var(--petroleo-oscuro); }
 .solicitudes [data-estado="BORRADOR"] { background: var(--terracota-suave); color: var(--terracota-texto); }
 .sol-distribucion, .sol-principal, .sol-lateral, .sol-lista, .solicitudes form {
   display: grid;

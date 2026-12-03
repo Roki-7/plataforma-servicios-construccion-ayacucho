@@ -10,7 +10,7 @@ El MVP permite completar el ciclo principal de la plataforma: **buscar → solic
 | 002 Prestadores y catálogo | Presentar al prestador, publicar servicios, buscar por categoría, especialidad, distrito y disponibilidad declarada, y gestionar categorías. **El filtro por calificación depende de las calificaciones de la 011** y no forma parte de la 002; mientras tanto el perfil público muestra «Calificaciones aún no disponibles». |
 | 003 Solicitudes y cotizaciones | Registrar solicitudes dirigidas o publicadas, enviar cotizaciones y compararlas. |
 | 004 Contratación | Aceptar una cotización con una sola contratación activa por solicitud y la confirmación del prestador. |
-| 005 Seguimiento y cierre | Comunicar la finalización, atender observaciones y dar conformidad. |
+| 005 Finalización y conformidad | El prestador solicita el cierre, el cliente observa o da su conformidad y el prestador atiende las observaciones. Solo la conformidad del cliente finaliza la contratación y completa la solicitud; no hay cierre automático por silencio. |
 | 006 Notificaciones | Avisar a cada parte sin que una falla de envío deshaga la operación. |
 
 Cobertura inicial: distritos de Ayacucho, Carmen Alto, San Juan Bautista, Jesús Nazareno y Andrés Avelino Cáceres Dorregaray (RC03).

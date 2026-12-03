@@ -238,7 +238,7 @@ Al cierre de US7 quedaban pendientes T110–T119, el incidente 503, los abortos 
 | 002 | Prestadores y catálogo | HU03–HU05, HU25 | Implementada y fusionada en `main` (PR #3, `84d637e`; PR #4 de cierre, `354de88`); CI aprobadas (002 n.º 27 y 28, 001 n.º 17 y 18); T080, T093 y T094 cerradas **por excepción documentada** (no es aprobación técnica completa): PR07 parcial, SC-04 no demostrado, y k6 y Playwright de 002 solo locales | [Estado y pruebas](../specs/002-prestadores-y-catalogo/implementation-status.md) |
 | 003 | Solicitudes y cotizaciones | HU07, HU08, HU10, HU11 | Planificada | `specs/003-…` |
 | 004 | Contratación | HU12, HU13, HU16 (parcial: estado) | Implementada en su rama con evidencia local; HU13 y HU16 parciales (D-02, D-03); D-01 no satisfecho | `specs/004-contratacion/` (`evidencia/trazabilidad.md`) |
-| 005 | Seguimiento y cierre | HU18, HU19 | Planificada | `specs/005-…` |
+| 005 | Finalización y conformidad | HU18, HU19 | Implementada en su rama con evidencia local (sin commit ni CI ejecutada); HU18 y HU19 en su alcance de la 005 | `specs/005-finalizacion-conformidad/` (`evidencia/trazabilidad.md`, `implementation-status.md`) |
 | 006 | Notificaciones | HU22 | Planificada | `specs/006-…` |
 
 Al implementar cada funcionalidad se agrega aquí la lista de componentes construidos y los archivos de prueba que la verifican.

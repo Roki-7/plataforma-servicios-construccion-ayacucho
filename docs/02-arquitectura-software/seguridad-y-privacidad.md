@@ -134,6 +134,18 @@ El acceso de un prestador a una solicitud es la **unión de tres títulos indepe
 
 **Verificación.** `permisos-avisos.spec.ts` y `api-publicas-003.spec.ts` comprueban la matriz de permisos, el 404 indistinguible y la ausencia de datos de contacto con PostgreSQL real; `concurrencia.spec.ts`, `carreras.spec.ts` e `idempotencia-atomicidad.spec.ts`, las carreras, la idempotencia y la atomicidad. Demuestran los casos evaluados, no la ausencia de cualquier vulnerabilidad. La matriz completa está en [`specs/004-contratacion/evidencia/matriz-de-seguridad.md`](../../specs/004-contratacion/evidencia/matriz-de-seguridad.md).
 
+## 10. Finalización y conformidad (005)
+
+**Quién puede qué.** Solicitar el cierre es del prestador autor de la contratación `CONFIRMADA`; registrar observaciones, resolverlas y dar la conformidad son solo del cliente dueño; atender una observación, del prestador; leer el seguimiento, de los dos participantes. El papel sale de la contratación y no del navegador, y la sesión se vuelve a comprobar dentro de la transacción de cada escritura.
+
+**Respuestas.** Una persona que no participa recibe el mismo 404 `RECURSO_NO_DISPONIBLE` que ante un identificador inexistente; un participante con el papel equivocado recibe 403 `SIN_PERMISO`. Ninguna respuesta incluye correos, teléfonos ni identificadores de cuenta; las observaciones exponen el **papel** del autor, nunca su cuenta.
+
+**Integridad.** Las mutaciones exigen `Origin`, `Idempotency-Key` y la versión vigente; la validación de forma (texto de 10 a 1000 caracteres, sin HTML ni caracteres de control, sin propiedades de más) precede a todo efecto. La imposibilidad de dar la conformidad con observaciones abiertas, el texto inmutable de cada observación, la finalización atómica con la solicitud `COMPLETADA` y la inmutabilidad de los términos las sostienen disparadores y restricciones de PostgreSQL, no solo el código. El orden de bloqueo es solicitud, cotización, contratación y observaciones, y los conflictos se reintentan de forma acotada.
+
+**Privacidad de los avisos.** Los cuatro avisos de la 005 guardan solo identificadores (destinatario, solicitud, contratación y, en su caso, observación) y el tipo; no incluyen el texto de las observaciones ni de las respuestas, y solo se registran: su entrega es de la 006.
+
+**Verificación.** `permisos.spec.ts` y `lecturas.spec.ts` (matriz de permisos, 404 indistinguible, privacidad), `concurrencia.spec.ts`, `idempotencia-atomicidad.spec.ts`, `solicitud-completada.spec.ts` y `avisos.spec.ts`, con PostgreSQL real, y las pruebas de Playwright de errores y permisos. Demuestran los casos evaluados, no la ausencia de cualquier vulnerabilidad. El texto de las observaciones se muestra como texto plano (React lo escapa), nunca como HTML.
+
 ### Frontera con la funcionalidad 012
 
 La 002 solo cubre RF39 y la auditoría de sus operaciones. Quedan para la 012: el flujo de verificación de prestadores (RF07 y RF41), el panel y los reportes administrativos, las restricciones de cuentas y el alcance completo de RF45. Mientras la fuente de verificaciones no exista, el perfil público muestra el aviso «Verificaciones aún no disponibles».

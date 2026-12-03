@@ -35,7 +35,7 @@ specs/
   002-prestadores-y-catalogo/
   003-solicitudes-y-cotizaciones/
   004-contratacion/
-  005-seguimiento-y-cierre/
+  005-finalizacion-conformidad/
   006-notificaciones/
 docs/                               análisis, arquitectura, diseño, C4 y gestión
 tecnologia/                         backend y frontend generados desde las especificaciones

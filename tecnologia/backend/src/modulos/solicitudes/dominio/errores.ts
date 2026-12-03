@@ -13,6 +13,8 @@ export const recursoNoDisponible = () => error(404, 'RECURSO_NO_DISPONIBLE', 'El
 export const versionDesactualizada = () => error(409, 'VERSION_DESACTUALIZADA', 'La solicitud cambió desde que la consultó. Vuelva a cargarla.');
 export const conflictoConcurrente = () => error(409, 'CONFLICTO_CONCURRENTE', 'Hubo un conflicto con otra operación simultánea. Intente de nuevo.');
 export const solicitudNoAbierta = () => error(409, 'SOLICITUD_NO_ABIERTA', 'La solicitud no está abierta.');
+/** Estado de la solicitud incompatible con la operación del seguimiento (005): solo una solicitud contratada puede completarse. */
+export const estadoIncompatible = () => error(409, 'ESTADO_INCOMPATIBLE', 'El estado actual de la solicitud no admite esta operación.');
 export const solicitudIncompleta = (campos: readonly string[]) => error(422, 'SOLICITUD_INCOMPLETA', 'Faltan datos para publicar la solicitud.', campos.map(campo => ({ campo, motivo: 'Campo obligatorio para publicar.' })));
 export const campoNoModificable = (campo: string) => error(422, 'CAMPO_NO_MODIFICABLE', 'Este dato no puede cambiarse después de publicar.', [{ campo, motivo: 'No modificable tras publicar.' }]);
 export const autodireccionNoPermitida = () => error(422, 'AUTODIRECCION_NO_PERMITIDA', 'No puede dirigir una solicitud a su propio perfil.');

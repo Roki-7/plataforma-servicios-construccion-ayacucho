@@ -1,7 +1,7 @@
 import {
   plazoMaximoDeConfirmacionHoras, transicionesPermitidas, type AccionContratacion, type CausaDeCancelacion, type EstadoContratacion, type RolContratacion,
 } from './estados.js';
-import { cotizacionNoAceptable, seleccionNoPendiente, seleccionVencida } from './errores.js';
+import { cotizacionNoAceptable, estadoIncompatible, seleccionNoPendiente, seleccionVencida } from './errores.js';
 
 /** Contratación tal como la ve el dominio. Los instantes son `Date` en UTC; las cuentas solo se usan dentro del módulo y no se exponen en la API. */
 export interface Contratacion {
@@ -57,6 +57,19 @@ export function exigirDentroDePlazo(c: Pick<Contratacion, 'estado' | 'fechaLimit
   if (c.estado === 'VENCIDA') throw seleccionVencida();
   exigirPendiente(c);
   if (!dentroDePlazo(c.fechaLimite, ahora)) throw seleccionVencida();
+}
+
+/**
+ * Transiciones de la 005 (FR-501, FR-502). Una contratación que no está en el estado de partida responde `ESTADO_INCOMPATIBLE`. No mutan la contratación; el actor lo
+ * valida el caso de uso (solo el prestador solicita el cierre y solo el cliente da la conformidad) y lo repite la restricción de la base de datos.
+ */
+export function solicitarCierre(c: Contratacion, ahora: Date): Contratacion {
+  if (c.estado !== 'CONFIRMADA') throw estadoIncompatible();
+  return { ...c, estado: 'CIERRE_SOLICITADO', version: c.version + 1, actualizadaEn: ahora };
+}
+export function finalizar(c: Contratacion, ahora: Date): Contratacion {
+  if (c.estado !== 'CIERRE_SOLICITADO') throw estadoIncompatible();
+  return { ...c, estado: 'FINALIZADA', version: c.version + 1, actualizadaEn: ahora };
 }
 
 /** Resultado de una transición: el estado nuevo, su causa y la versión siguiente. No muta la contratación. */
