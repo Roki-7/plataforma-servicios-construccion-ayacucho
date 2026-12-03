@@ -216,7 +216,7 @@ describe('migraciones de la 004', () => {
     });
   });
 
-  test('son reversibles: deshacer las cuatro de la 005 y las cuatro de la 004 restaura el esquema anterior y volver a aplicarlas lo repone', async () => {
+  test('son reversibles: deshacer la de la 006, las cuatro de la 005 y las cuatro de la 004 restaura el esquema anterior y volver a aplicarlas lo repone', async () => {
     const antes = await db.query("SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public'") as { n: number }[];
     // Se vacían las tablas con datos de estas pruebas (la base es descartable) para que las restricciones anteriores puedan restablecerse.
     await db.query('ALTER TABLE contrataciones DISABLE TRIGGER USER');
@@ -226,7 +226,11 @@ describe('migraciones de la 004', () => {
     await db.query('ALTER TABLE contrataciones ENABLE TRIGGER USER');
     await db.query('ALTER TABLE contrataciones_terminos ENABLE TRIGGER USER');
     await db.query('ALTER TABLE contrataciones_transiciones ENABLE TRIGGER USER');
+    // La 006 protege los avisos (no se borran y su entrega no se revierte): la base es descartable, así que se deshabilitan sus disparadores y se normalizan.
+    await db.query('ALTER TABLE avisos_negocio DISABLE TRIGGER USER');
     await db.query("DELETE FROM avisos_negocio WHERE contratacion_id IS NOT NULL");
+    await db.query("UPDATE avisos_negocio SET leido_en = NULL, entrega_correo = 'NO_APLICA', prioridad = 0, intentos_entrega = 0, proximo_intento_en = NULL, lease_hasta = NULL, enviado_en = NULL, recuperaciones = 0, motivo_entrega = NULL");
+    await db.query('ALTER TABLE avisos_negocio ENABLE TRIGGER USER');
     await db.query('ALTER TABLE solicitudes DISABLE TRIGGER USER');
     await db.query("UPDATE solicitudes SET estado='ABIERTA' WHERE estado='CONTRATADA'");
     await db.query('ALTER TABLE solicitudes ENABLE TRIGGER USER');
@@ -236,12 +240,12 @@ describe('migraciones de la 004', () => {
     await db.query('ALTER TABLE cotizaciones DISABLE TRIGGER USER');
     await db.query("UPDATE cotizaciones SET estado='ACTIVA' WHERE estado IN ('SELECCIONADA','NO_SELECCIONADA')");
     await db.query('ALTER TABLE cotizaciones ENABLE TRIGGER USER');
-    for (let i = 0; i < 8; i += 1) await db.undoLastMigration({ transaction: 'each' });
+    for (let i = 0; i < 9; i += 1) await db.undoLastMigration({ transaction: 'each' });
     const sin = (await db.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public'") as { table_name: string }[]).map(t => t.table_name);
     expect(sin).not.toContain('contrataciones');
     expect(sin).toContain('cotizaciones');
     expect(await db.query("SELECT 1 FROM information_schema.columns WHERE table_name='cotizaciones' AND column_name='seleccion_pendiente'")).toHaveLength(0);
-    expect((await db.runMigrations({ transaction: 'each' })).length).toBe(8);
+    expect((await db.runMigrations({ transaction: 'each' })).length).toBe(9);
     const despues = await db.query("SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public'") as { n: number }[];
     expect(despues[0]!.n).toBe(antes[0]!.n);
   }, 120000);

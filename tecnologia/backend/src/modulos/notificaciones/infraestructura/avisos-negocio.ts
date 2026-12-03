@@ -1,5 +1,6 @@
 import type { ContextoTransaccion } from '../../../compartido/aplicacion/transaccion.js';
 import type { UnidadDeTrabajoPostgres } from '../../../compartido/infraestructura/postgres/unidad-de-trabajo.js';
+import { entregaInicialDe, prioridadDe } from '../dominio/catalogo-avisos.js';
 import { tiposAvisoContratacion, tiposAvisoNegocio, tiposAvisoObservacion, type AvisoNegocio, type AvisosNegocioApi } from '../api-publica.js';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -37,15 +38,18 @@ export class AvisosNegocioPostgres implements AvisosNegocioApi {
   constructor(private readonly uow: UnidadDeTrabajoPostgres) {}
 
   /**
-   * Una sola sentencia para todo el lote, en la transacción del llamador: si la operación falla, los avisos se revierten con ella.
+   * Una sola sentencia para todo el lote, en la transacción del llamador: si la operación falla, los avisos y su tarea de entrega se revierten con ella. La 006 fija aquí el estado
+   * de entrega inicial (`PENDIENTE` o `NO_APLICA`) y la prioridad a partir del catálogo; los productores de 003 a 005 no cambian.
    * `ON CONFLICT (clave_logica) DO NOTHING` hace idempotente el registro, también con repetidos dentro del mismo lote.
    */
   async registrar(avisos: readonly AvisoNegocio[], tx: ContextoTransaccion): Promise<number> {
     for (const aviso of avisos) validar(aviso);
     if (avisos.length === 0) return 0;
-    const filas = await this.uow.runner(tx).query(`INSERT INTO avisos_negocio (cuenta_destinatario_id, tipo, solicitud_id, version_trabajo, clave_logica, contratacion_id, observacion_id)
-      SELECT * FROM unnest($1::uuid[], $2::text[], $3::uuid[], $4::integer[], $5::text[], $6::uuid[], $7::uuid[]) ON CONFLICT (clave_logica) DO NOTHING RETURNING id`,
-      [avisos.map(a => a.cuentaDestinatarioId), avisos.map(a => a.tipo), avisos.map(a => a.solicitudId), avisos.map(a => a.versionTrabajo), avisos.map(claveLogicaDeAviso), avisos.map(a => a.contratacionId ?? null), avisos.map(a => a.observacionId ?? null)]) as unknown[];
+    const filas = await this.uow.runner(tx).query(`INSERT INTO avisos_negocio (cuenta_destinatario_id, tipo, solicitud_id, version_trabajo, clave_logica, contratacion_id, observacion_id, entrega_correo, prioridad, proximo_intento_en)
+      SELECT u.c, u.t, u.s, u.v, u.k, u.ct, u.o, u.e, u.p, CASE WHEN u.e = 'PENDIENTE' THEN clock_timestamp() END
+      FROM unnest($1::uuid[], $2::text[], $3::uuid[], $4::integer[], $5::text[], $6::uuid[], $7::uuid[], $8::text[], $9::smallint[]) AS u(c, t, s, v, k, ct, o, e, p)
+      ON CONFLICT (clave_logica) DO NOTHING RETURNING id`,
+      [avisos.map(a => a.cuentaDestinatarioId), avisos.map(a => a.tipo), avisos.map(a => a.solicitudId), avisos.map(a => a.versionTrabajo), avisos.map(claveLogicaDeAviso), avisos.map(a => a.contratacionId ?? null), avisos.map(a => a.observacionId ?? null), avisos.map(a => entregaInicialDe(a.tipo)), avisos.map(a => prioridadDe(a.tipo))]) as unknown[];
     return filas.length;
   }
 }

@@ -1,0 +1,37 @@
+/* Avisos (006): campana y bandeja. Hereda la paleta y las clases de Solicitudes (`sol-*`, `ctr-*`); aquí solo lo propio. Probado a 360, 768 y 1366 px. */
+
+/* Campana de la barra superior: objetivo táctil de 44 px, contador como insignia (el significado lo da el nombre accesible, no el color) */
+.app-lateral .app-campana { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: auto; border: 1.5px solid rgb(255 255 255 / 55%); border-radius: .65rem; color: #fff; text-decoration: none; transition: background-color .15s ease; }
+.app-lateral .app-campana:hover { background: rgb(255 255 255 / 14%); color: #fff; }
+.app-lateral .app-campana[aria-current='page'] { background: rgb(255 255 255 / 20%); border-color: #fff; }
+.app-lateral .app-campana:focus-visible { outline: 3px solid #f4b48f; outline-offset: 2px; }
+.app-lateral .app-campana-contador { position: absolute; top: -.45rem; right: -.45rem; min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem; border: 2px solid var(--app-lateral); border-radius: 999px; background: #f4b48f; color: #3a1708; font-size: .75rem; font-weight: 800; line-height: calc(1.35rem - 4px); text-align: center; box-sizing: content-box; }
+
+/* Pantalla */
+.avi-pantalla .avi-filtros { display: flex; flex-wrap: wrap; gap: .6rem; }
+.avi-pantalla .avi-filtros .boton { flex: 1 1 8rem; }
+.avi-pantalla .avi-filtros .boton[aria-pressed='true'] { background: var(--petroleo); color: #fff; }
+.avi-prioritarios { display: grid; gap: .75rem; padding: .85rem; border: 2px solid var(--terracota); border-radius: var(--radio); background: var(--terracota-suave); min-width: 0; }
+.avi-prioritarios h2 { margin: 0; font-size: 1.25rem; color: #4a2414; }
+.avi-tarjeta { display: grid; gap: .55rem; min-width: 0; border-left: 4px solid var(--separador); }
+.avi-tarjeta[data-leido='false'] { border-left-color: var(--petroleo); border-left-width: 6px; background: #fff; }
+.avi-tarjeta[data-leido='true'] { background: var(--fondo); }
+.avi-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; font-size: .875rem; color: var(--texto-suave); }
+.avi-nuevo { display: inline-flex; align-items: center; min-height: 1.5rem; padding: .1rem .6rem; border: 1px solid var(--petroleo-oscuro); border-radius: 999px; background: var(--petroleo); color: #fff; font-weight: 700; }
+.avi-familia { padding: .1rem .55rem; border: 1px solid var(--separador); border-radius: 999px; background: var(--superficie); font-weight: 600; }
+.avi-titulo { margin: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
+.avi-mensaje { margin: 0; overflow-wrap: anywhere; }
+.avi-acciones .boton { min-height: 44px; }
+.avi-acciones a { display: inline-flex; align-items: center; min-height: 44px; }
+.avi-mas { justify-content: center; }
+.avi-pantalla :where(button, a):focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; }
+
+/* 360 px: botones a todo el ancho; la barra superior admite una segunda fila para no desbordar con texto ampliado al 200 % (marca, campana y botón Menú) */
+@media (max-width: 47.99rem) {
+  .app-lateral .app-marca { flex-wrap: wrap; row-gap: .5rem; }
+  .app-lateral .app-marca h1 { min-width: 0; }
+  .avi-acciones { flex-direction: column; align-items: stretch; }
+  .avi-acciones .boton, .avi-mas .boton { width: 100%; }
+  .avi-pantalla .avi-filtros .boton { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .avi-pantalla *, .app-campana { animation: none; transition: none; } }

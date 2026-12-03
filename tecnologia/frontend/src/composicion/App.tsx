@@ -33,6 +33,9 @@ import { PantallaActualizar, PantallaCotizar } from '../features/solicitudes-cot
 import { cotizacionesWeb, solicitudesWeb } from './solicitudes-cotizaciones.js';
 import { contratacionesWeb } from './contrataciones.js';
 import { seguimientoWeb } from './seguimiento.js';
+import { avisosWeb, estadoDeAvisos } from './avisos.js';
+import { BandejaDeAvisos } from '../features/notificaciones/presentacion/BandejaDeAvisos.js';
+import { CampanaDeAvisos } from '../features/notificaciones/presentacion/CampanaDeAvisos.js';
 import { ElegirCotizacion } from '../features/contrataciones/presentacion/ElegirCotizacion.js';
 import type { Cotizacion } from '../features/solicitudes-cotizaciones/modelos/cotizaciones.js';
 import { MisContrataciones } from '../features/contrataciones/presentacion/MisContrataciones.js';
@@ -68,6 +71,8 @@ export function App() {
   const [correoInicial, setCorreoInicial] = useState('');
   const [cierres, setCierres] = useState(0); const [trasCierre, setTrasCierre] = useState(false);
   const { cuenta, refrescar: refrescarCuenta } = useCuentaSesion(perfilWeb, estado.autenticada);
+  // Resumen de avisos (campana): solo con sesión; al cerrarla se borra todo rastro.
+  useEffect(() => { if (!estado.autenticada || estado.cerrando) return; estadoDeAvisos.iniciar(); return () => estadoDeAvisos.detener(); }, [estado.autenticada, estado.cerrando]);
   useEffect(()=>{const capturar=()=>{if(location.pathname!=='/confirmar-correo'||!location.hash)return;const fragmento=location.hash;history.replaceState(null,'','/confirmar-correo');correoWeb.cargarEnlace(fragmento);setRuta('/confirmar-correo');setEnlaceVersion(v=>v+1);};capturar();window.addEventListener('hashchange',capturar);return()=>window.removeEventListener('hashchange',capturar);},[]);
   useEffect(() => { let estabaAutenticada = sesion.estado().autenticada; const quitar = sesion.suscribir(() => { const siguiente=sesion.estado(); if(!siguiente.autenticada){perfilWeb.limpiar();correoWeb.limpiar();if(estabaAutenticada)setMensaje('');} estabaAutenticada=siguiente.autenticada; setEstado(siguiente); }); if (location.pathname === '/recuperar') setCargando(false); else void sesion.restaurar().catch(() => setMensaje('No fue posible recuperar la sesión. Inicie sesión de nuevo.')).finally(() => setCargando(false)); const navegar = () => setRuta(location.pathname); window.addEventListener('popstate', navegar); return () => { quitar(); window.removeEventListener('popstate', navegar); }; }, []);
   useEffect(() => { const capturar = () => { if (location.pathname !== '/recuperar' || !location.hash) return; const fragmento = location.hash; history.replaceState(null, '', '/recuperar'); recuperacion.cargarEnlace(fragmento); sesion.invalidar(); setCargando(false); setRuta('/recuperar'); setMensaje(''); setEnlaceVersion((v) => v + 1); }; capturar(); window.addEventListener('hashchange', capturar); return () => window.removeEventListener('hashchange', capturar); }, []);
@@ -95,7 +100,7 @@ export function App() {
     setTrasCierre(false);
     if (location.pathname !== '/confirmar-correo' || !correoWeb.tieneEnlace()) {
       const destino = location.pathname;
-      ir(rutasProfesionales.includes(destino) || esRutaSolicitudes(destino) || esRutaPrestadorSolicitudes(destino) ? destino : '/cuenta');
+      ir(rutasProfesionales.includes(destino) || destino === '/avisos' || esRutaSolicitudes(destino) || esRutaPrestadorSolicitudes(destino) ? destino : '/cuenta');
     }
   }} />;
   const pantallaRecuperacion = recuperacion.tieneEnlace() ? <EstablecerContrasena key={enlaceVersion} establecer={(nueva, confirmacion) => recuperacion.consumir(nueva, confirmacion)} completada={() => { sesion.invalidar(); history.replaceState(null, '', '/acceso'); setRuta('/acceso'); setMensaje('Contraseña actualizada. Inicie sesión con su nueva contraseña.'); }} /> : recuperacion.enlaceInvalido ? <section><h2>Enlace no válido</h2><p>Solicite un enlace nuevo para recuperar el acceso.</p><a href="/recuperar">Solicitar un enlace nuevo</a></section> : <RecuperarAcceso solicitar={(correo) => recuperacion.solicitar(correo)} />;
@@ -132,6 +137,7 @@ export function App() {
     else if (compararRuta) contenido = <ComparacionDeCotizaciones key={compararRuta} api={cotizacionesWeb} solicitudId={compararRuta} ids={idsMarcados(compararRuta)} alNavegar={navegar}
       alQuitar={id => setSeleccion({ solicitudId: compararRuta, ids: idsMarcados(compararRuta).filter(i => i !== id) })} accionElegir={elegirEnDetalle} />;
     else if (recibidaRuta) contenido = <DetalleCotizacionRecibida key={recibidaRuta[2]} api={cotizacionesWeb} solicitudId={recibidaRuta[1]!} cotizacionId={recibidaRuta[2]!} alNavegar={navegar} accionElegir={elegirEnDetalle} />;
+    else if (ruta === '/avisos') contenido = <BandejaDeAvisos api={avisosWeb} estado={estadoDeAvisos} alNavegar={navegar} />;
     else if (ruta === '/contrataciones') contenido = <MisContrataciones api={contratacionesWeb} alNavegar={navegar} />;
     else if (detalleContratacion.test(ruta)) contenido = <DetalleContratacion key={ruta} api={contratacionesWeb} seguimiento={seguimientoWeb} contratacionId={detalleContratacion.exec(ruta)![1]!} alNavegar={navegar} />;
     else if (ruta === '/solicitudes') contenido = <ListaSolicitudes api={solicitudesWeb} alNavegar={navegar} />;
@@ -139,7 +145,7 @@ export function App() {
       alNavegar={navegar} mensajeInicial={borradorGuardado ? mensaje : undefined}
       alCrear={id => { ir('/solicitudes/' + id, 'Borrador guardado.'); window.scrollTo(0, 0); }} />;
     else contenido = <Perfil vista={ruta === '/habilitar-perfil' ? 'perfiles' : 'cuenta'} servicio={perfilWeb} habilitar={usuarios.habilitar} correo={correoWeb} alActualizar={refrescarCuenta} />;
-  } else if (rutaCuenta || esRutaSolicitudes(ruta) || esRutaPrestadorSolicitudes(ruta) || ['/acceso', '/confirmar-correo', '/cambiar-contrasena', '/prestador/perfil', '/prestador/servicios'].includes(ruta)) {
+  } else if (rutaCuenta || esRutaSolicitudes(ruta) || esRutaPrestadorSolicitudes(ruta) || ['/acceso', '/avisos', '/confirmar-correo', '/cambiar-contrasena', '/prestador/perfil', '/prestador/servicios'].includes(ruta)) {
     contenido = <><PortadaMarca />{rutaCuenta && <EstadoAcceso autenticada={false} comprobando={false} />}{acceso}</>;
   } else {
     contenido = <><PortadaMarca /><Registro registrar={usuarios.registrar} iniciarSesion={correo => { setCorreoInicial(correo); ir('/acceso'); }} /></>;
@@ -158,7 +164,7 @@ export function App() {
       { href: '/acceso', texto: 'Acceder', icono: 'acceso', actual: ruta === '/acceso' }];
   return <div className="app">
     <a className="app-saltar" href="#contenido">Saltar al contenido</a>
-    <BarraLateral ruta={ruta} enlaces={enlaces} alNavegar={navegar} cuenta={cuenta} cierre={estado.autenticada ? <EstadoSesion ocupado={estado.cerrando} cerrar={async () => {
+    <BarraLateral ruta={ruta} enlaces={enlaces} alNavegar={navegar} cuenta={cuenta} campana={estado.autenticada ? <CampanaDeAvisos estado={estadoDeAvisos} alNavegar={navegar} actual={ruta === '/avisos'} /> : undefined} cierre={estado.autenticada ? <EstadoSesion ocupado={estado.cerrando} cerrar={async () => {
       try { await sesion.cerrar(); setCierres(v => v + 1); setTrasCierre(true); ir('/acceso', 'Sesión cerrada.'); }
       catch { setCierres(v => v + 1); setTrasCierre(true); ir('/acceso', 'No se pudo confirmar el cierre en el servidor. Se retiró el acceso de esta pantalla.'); }
     }} /> : undefined} />

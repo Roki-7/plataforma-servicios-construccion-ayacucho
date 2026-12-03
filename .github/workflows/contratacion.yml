@@ -4,7 +4,7 @@ name: 004 Contratación
 # Dos trabajos, cada uno en su propio ejecutor efímero (nunca comparten anfitrión, Compose, puertos ni evidencias):
 #   calidad       lint, typecheck, build del backend y del frontend, y pruebas unitarias del frontend.
 #   validar-004   proyecto Compose del entorno integrado (ayacucho-003-validacion; puertos 54331, 63801, 1027 y 3911) con PostgreSQL y Garage reales:
-#                 las 28 migraciones (la 004 las aplica todas: el árbol incluye las de la 005), bucket y semilla; después las pruebas unitarias, de contrato, de arquitectura e integración de la 004 y la regresión de la 003.
+#                 las 29 migraciones (la 004 las aplica todas: el árbol incluye las de la 005), bucket y semilla; después las pruebas unitarias, de contrato, de arquitectura e integración de la 004 y la regresión de la 003.
 # La regresión de 001 y 002 la ejecuta .github/workflows/solicitudes-cotizaciones.yml, que ya se activa con cualquier cambio bajo tecnologia/**.
 # Toda la evidencia va a tecnologia/.local/evidencia/004/ci. Ningún paso depende de archivos locales ignorados por Git: la configuración y los secretos se generan
 # en cada ejecución (aleatorios y enmascarados).
@@ -91,12 +91,12 @@ jobs:
           npm --prefix tecnologia/backend run db:migrate:003
           npm --prefix tecnologia/backend run storage:init:003
           npm --prefix tecnologia/backend run test:seed:003
-      - name: Comprobar que se aplicaron las 28 migraciones
+      - name: Comprobar que se aplicaron las 29 migraciones
         shell: bash
         run: |
           total=$(docker exec ayacucho-003-validacion-postgres-1 psql -X -v ON_ERROR_STOP=1 -U ayacucho_validacion_003 -d ayacucho_003_validacion -tA -c "select count(*) from migrations")
           echo "Migraciones aplicadas: $total"
-          [ "$total" -eq 28 ] || { echo "Se esperaban 28 migraciones y hay $total"; exit 1; }
+          [ "$total" -eq 29 ] || { echo "Se esperaban 29 migraciones y hay $total"; exit 1; }
       - name: Pruebas unitarias de la 004
         run: EVIDENCIA_JEST="$EVIDENCIA_004/unitarias" npm --prefix tecnologia/backend run test:unit -- --testPathPatterns contratacion
       - name: Pruebas de contrato (003 y 004)

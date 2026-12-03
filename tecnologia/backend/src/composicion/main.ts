@@ -11,6 +11,7 @@ import { crearAplicacionCompleta002 } from './aplicacion-002.js';
 import { crearAplicacionCompleta003 } from './aplicacion-003.js';
 import { crearAplicacionCompleta004 } from './aplicacion-004.js';
 import { crearAplicacionCompleta005 } from './aplicacion-005.js';
+import { crearAplicacionCompleta006 } from './aplicacion-006.js';
 import { CONTRATACIONES_004 } from './contrataciones-004.js';
 import { leerLimiteDeAbiertas005 } from './seguimiento-005.js';
 import { iniciarVencimientoPeriodico004, leerIntervaloDeVencimiento004, leerPlazoDeConfirmacion004 } from './vencimiento-004.js';
@@ -21,7 +22,7 @@ import { SolicitudesS3 } from '../modulos/solicitudes/infraestructura/archivos/s
 import { ClienteRedis002 } from '../modulos/catalogo/infraestructura/cache/cliente-redis.js';
 import { PortafolioS3 } from '../modulos/prestadores/infraestructura/archivos/portafolio-s3.js';
 
-export type Composicion = 'base' | 'oferta-002' | 'oferta-003' | 'oferta-004' | 'oferta-005';
+export type Composicion = 'base' | 'oferta-002' | 'oferta-003' | 'oferta-004' | 'oferta-005' | 'oferta-006';
 
 /**
  * Composición que arranca el punto de entrada. Por omisión es la base de Usuarios y acceso (17 operaciones), igual que antes de la 002. La composición completa
@@ -34,7 +35,8 @@ export function composicionSolicitada(env: NodeJS.ProcessEnv): Composicion {
   if (valor === 'oferta-003') return 'oferta-003';
   if (valor === 'oferta-004') return 'oferta-004';
   if (valor === 'oferta-005') return 'oferta-005';
-  throw new Error('COMPOSICION no es válida: use base, oferta-002, oferta-003, oferta-004 u oferta-005.');
+  if (valor === 'oferta-006') return 'oferta-006';
+  throw new Error('COMPOSICION no es válida: use base, oferta-002, oferta-003, oferta-004, oferta-005 u oferta-006.');
 }
 
 /** Composición base: solo Usuarios y acceso (17 operaciones). Con COMPOSICION=oferta-002 arranca la composición completa de la 002. */
@@ -44,6 +46,7 @@ export async function iniciar(): Promise<{ readonly cerrar: () => Promise<void> 
   if (composicion === 'oferta-003') return iniciarOferta003(process.env);
   if (composicion === 'oferta-004') return iniciarOferta004(process.env);
   if (composicion === 'oferta-005') return iniciarOferta005(process.env);
+  if (composicion === 'oferta-006') return iniciarOferta006(process.env);
   const config = cargarConfiguracion();
   const { app } = await crearAplicacion(config);
   await app.listen(config.puerto, config.validacion ? '127.0.0.1' : '0.0.0.0');
@@ -174,6 +177,41 @@ export async function iniciarOferta005(entorno: NodeJS.ProcessEnv = process.env)
   } catch (error) { await detenerVencimiento?.(); await detenerLimpieza?.(); cliente.destroy(); redis.cerrar(); throw error; }
 }
 export const iniciarValidacion005 = iniciarOferta005;
+
+/**
+ * Composición completa de la 006: las 71 operaciones de la 005 más las 3 de la bandeja de avisos, **74 en total**, con el mismo proceso periódico de vencimiento de selecciones de la 004
+ * (`CONTRATACION_VENCIMIENTO_SEGUNDOS`, `CONTRATACION_PLAZO_CONFIRMACION_HORAS`) y el límite configurable de observaciones abiertas (`SEGUIMIENTO_LIMITE_ABIERTAS`). La 006 añade el proceso de entrega de avisos
+ * por correo, que arranca con la aplicación (no es un proceso aparte). Usa las mismas migraciones (`db:migrate:003`) y la misma puerta de restauración.
+ */
+export async function iniciarOferta006(entorno: NodeJS.ProcessEnv = process.env): Promise<{ readonly cerrar: () => Promise<void> }> {
+  const inicial = cargarConfiguracion003(entorno);
+  const env = await entornoTrasRestauracion003(inicial.databaseUrl, entorno);
+  const config = cargarConfiguracion003(env);
+  const limpieza = leerConfiguracionDeLimpieza(env);
+  const intervalo = leerIntervaloDeVencimiento004(env);
+  const plazoHoras = leerPlazoDeConfirmacion004(env);
+  const limiteDeAbiertas = leerLimiteDeAbiertas005(env);
+  const cliente = new S3Client({ endpoint: config.s3.endpoint, region: config.s3.region, forcePathStyle: true, requestChecksumCalculation: 'WHEN_REQUIRED',
+    credentials: { accessKeyId: config.s3.accessKeyId, secretAccessKey: config.s3.secretAccessKey } });
+  const espacio = env['REDIS_NAMESPACE'];
+  const redis = new ClienteRedis002({ ...env, REDIS_NAMESPACE: espacio?.replace(/^ayacucho:003:/, 'ayacucho:002:003:') });
+  const cache = { almacen: redis, entorno: config.validacion ? 'validacion' : 'produccion' };
+  let detenerLimpieza: (() => Promise<void>) | undefined;
+  let detenerVencimiento: (() => Promise<void>) | undefined;
+  try {
+    const almacen = new SolicitudesS3(cliente, config.s3.bucket);
+    const { app, db } = await crearAplicacionCompleta006(config, { prestadores: { almacen: new PortafolioS3(cliente, config.s3.bucket) }, busqueda: { cache }, categorias: { cache },
+      solicitudes: { almacen }, contrataciones: { plazoHoras }, seguimiento: { limiteDeAbiertas } });
+    detenerLimpieza = iniciarLimpiezaPeriodica003(db, almacen, limpieza.intervaloSegundos, { ...limpiezaPorOmision, umbralSegundos: limpieza.umbralSegundos },
+      conteos => process.stdout.write(`Limpieza periódica 003: ${JSON.stringify(conteos)}\n`));
+    detenerVencimiento = iniciarVencimientoPeriodico004(app.get(CONTRATACIONES_004), intervalo, conteos => process.stdout.write(`Vencimiento periódico 004: ${JSON.stringify(conteos)}\n`));
+    app.getHttpServer().once('close', () => { void detenerVencimiento?.(); void detenerLimpieza?.(); cliente.destroy(); redis.cerrar(); });
+    await app.listen(config.puerto, config.validacion ? '127.0.0.1' : '0.0.0.0');
+    process.stdout.write('Backend iniciado con Usuarios y acceso, Prestadores, Catálogo, Administración, Solicitudes, Cotizaciones y Contrataciones y Seguimiento y Notificaciones (74 operaciones).\n');
+    return { cerrar: () => app.close() };
+  } catch (error) { await detenerVencimiento?.(); await detenerLimpieza?.(); cliente.destroy(); redis.cerrar(); throw error; }
+}
+export const iniciarValidacion006 = iniciarOferta006;
 
 /** Nombre anterior de la composición completa en validación. Se conserva para `start:validation:002` y las pruebas. */
 export const iniciarValidacion002 = iniciarOferta002;

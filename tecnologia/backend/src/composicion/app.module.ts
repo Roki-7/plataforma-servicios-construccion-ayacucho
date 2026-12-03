@@ -47,6 +47,8 @@ import { GuardSesion } from '../modulos/usuarios-acceso/presentacion/guard-sesio
 import { CifradoOutbox, OutboxPostgres } from '../modulos/notificaciones/infraestructura/outbox.js';
 import { WorkerCorreo } from '../modulos/notificaciones/infraestructura/worker-correo.js';
 import { SmtpNodemailer } from '../modulos/notificaciones/infraestructura/smtp.js';
+import type { TransporteCorreo } from '../modulos/notificaciones/aplicacion/puertos/correo-seguridad.js';
+import type { DataSource } from 'typeorm';
 import { FotografiasS3 } from '../modulos/usuarios-acceso/infraestructura/almacenamiento/fotografias-s3.js';
 import { limpiarTemporales } from '../modulos/usuarios-acceso/infraestructura/almacenamiento/limpiar-temporales.js';
 import { configurarApi } from '../compartido/infraestructura/http/configurar-api.js';
@@ -72,7 +74,9 @@ type Composicion003 = Composicion002;
 type Composicion004 = Composicion002;
 /** Misma forma: la extensión de la 005 solo se admite sobre las composiciones de la 002, la 003 y la 004. */
 type Composicion005 = Composicion002;
-type Opciones = { worker?: boolean; registrarDiagnostico?: (linea: string) => void; registrar?: (linea: string) => void; oferta002?: Composicion002; oferta003?: Composicion003; oferta004?: Composicion004; oferta005?: Composicion005 };
+/** Misma forma más el proceso de entrega de avisos de la 006, que la composición arranca junto con el de la 001. */
+type Composicion006 = Composicion002 & { readonly crearProceso?: (c: { db: DataSource; transporte: TransporteCorreo }) => { iniciar(): void; detener(): Promise<void> } };
+type Opciones = { worker?: boolean; registrarDiagnostico?: (linea: string) => void; registrar?: (linea: string) => void; oferta002?: Composicion002; oferta003?: Composicion003; oferta004?: Composicion004; oferta005?: Composicion005; oferta006?: Composicion006 };
 export const USUARIOS_ACCESO_002 = Symbol('UsuariosAcceso público para 002');
 export const UNIDAD_DE_TRABAJO_002 = Symbol('Unidad de trabajo compartida de 002');
 export const REVISION_OFERTA_002 = Symbol('Revisión de oferta de Catálogo');
@@ -86,9 +90,10 @@ const extensionesDeContrato = [
   { etiqueta: '003', archivo: 'solicitudes-cotizaciones.openapi.json', esperadas: 18 },
   { etiqueta: '004', archivo: 'contratacion.openapi.json', esperadas: 7 },
   { etiqueta: '005', archivo: 'finalizacion.openapi.json', esperadas: 6 },
+  { etiqueta: '006', archivo: 'notificaciones.openapi.json', esperadas: 3 },
 ] as const;
 
-async function contratoDeOferta(contrato001: string, registros: readonly [Composicion002, Composicion003 | undefined, Composicion004 | undefined, Composicion005 | undefined]) {
+async function contratoDeOferta(contrato001: string, registros: readonly [Composicion002, Composicion003 | undefined, Composicion004 | undefined, Composicion005 | undefined, Composicion006 | undefined]) {
   const base: DocumentoOpenApi = JSON.parse(await readFile(contrato001, 'utf8'));
   if (inventarioOpenApi(base).length !== 17) throw new Error('Inventario de los activos OpenAPI incompatible.');
   const documentos: DocumentoOpenApi[] = []; const propias = new Set<string>(); const ids = new Set<string>();
@@ -135,11 +140,12 @@ function verificarRouter(app: INestApplication, contrato: DocumentoOpenApi): voi
 }
 
 export async function crearAplicacion(config: Configuracion, opciones: Opciones = {}) {
-  const registro = opciones.oferta002; const registro003 = opciones.oferta003; const registro004 = opciones.oferta004; const registro005 = opciones.oferta005;
+  const registro = opciones.oferta002; const registro003 = opciones.oferta003; const registro004 = opciones.oferta004; const registro005 = opciones.oferta005; const registro006 = opciones.oferta006;
   if (registro003 && !registro) throw new Error('La extensión 003 requiere la composición de la 002.');
   if (registro004 && !registro003) throw new Error('La extensión 004 requiere la composición de la 003.');
   if (registro005 && !registro004) throw new Error('La extensión 005 requiere la composición de la 004.');
-  const oferta = registro ? await contratoDeOferta(config.contrato, [registro, registro003, registro004, registro005]) : undefined;
+  if (registro006 && !registro005) throw new Error('La extensión 006 requiere la composición de la 005.');
+  const oferta = registro ? await contratoDeOferta(config.contrato, [registro, registro003, registro004, registro005, registro006]) : undefined;
   const db = !registro ? persistenciaFundacional(config.databaseUrl)
     : registro003 ? persistencia003(config.databaseUrl, registro.persistencia, registro003.persistencia) : persistencia002(config.databaseUrl, registro.persistencia);
   const catalogo = new CatalogoLocal(config.catalogo, config.validacion);
@@ -155,6 +161,7 @@ export async function crearAplicacion(config: Configuracion, opciones: Opciones 
   const cifrado = new CifradoOutbox(config.aead, config.aeadId);
   const notificaciones = new OutboxPostgres((tx) => uow.runner(tx), cifrado);
   const smtp = new SmtpNodemailer(config.smtp); const worker = new WorkerCorreo(db, cifrado, smtp);
+  const procesoAvisos = registro006?.crearProceso?.({ db, transporte: smtp });
   const cliente = new S3Client({ endpoint: config.s3.endpoint, region: config.s3.region, credentials: { accessKeyId: config.s3.accessKeyId, secretAccessKey: config.s3.secretAccessKey }, forcePathStyle: true, maxAttempts: 2, requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED' });
   const fotos = new FotografiasS3(cliente, config.s3.bucket, db, uow);
   const lector = new LectorSesionPostgres(db, reloj);
@@ -194,9 +201,9 @@ export async function crearAplicacion(config: Configuracion, opciones: Opciones 
     if (!limpiando) { limpiando = true; void limpiarTemporales(db, fotos).catch(() => undefined).finally(() => { limpiando = false; }); }
   }, 60000);
   limpieza?.unref();
-  const cerrar = async () => { if (limpieza) clearInterval(limpieza); await worker.detener(); smtp.cerrar(); cliente.destroy(); if (db.isInitialized) await db.destroy(); };
+  const cerrar = async () => { if (limpieza) clearInterval(limpieza); await worker.detener(); await procesoAvisos?.detener(); smtp.cerrar(); cliente.destroy(); if (db.isInitialized) await db.destroy(); };
   const proveedores002: Provider[] = registro ? [
-    ...(registro.proveedores ?? []), ...(registro003?.proveedores ?? []), ...(registro004?.proveedores ?? []), ...(registro005?.proveedores ?? []),
+    ...(registro.proveedores ?? []), ...(registro003?.proveedores ?? []), ...(registro004?.proveedores ?? []), ...(registro005?.proveedores ?? []), ...(registro006?.proveedores ?? []),
     { provide: USUARIOS_ACCESO_002, useValue: usuariosAcceso },
     { provide: UNIDAD_DE_TRABAJO_002, useValue: uow },
     { provide: REVISION_OFERTA_002, useValue: new RevisionDeOfertaPostgres(uow) },
@@ -204,7 +211,7 @@ export async function crearAplicacion(config: Configuracion, opciones: Opciones 
     { provide: IDEMPOTENCIA_002, useValue: idempotencia },
     { provide: CLASIFICACIONES_EFECTIVAS_002, useValue: new ClasificacionesEfectivasPostgres(uow) },
   ] : [];
-  @Module({ controllers: [ContrasenaController, CorreoController,ReautenticacionController,SaludController, RegistroController, SesionesController, RecuperacionController, PerfilController, FotografiasController, ...(registro?.controladores ?? []), ...(registro003?.controladores ?? []), ...(registro004?.controladores ?? []), ...(registro005?.controladores ?? [])], providers: [{ provide: CAMBIAR_CONTRASENA, useValue: cambiarContrasena }, {provide:SERVICIOS_CORREO,useValue:serviciosCorreo},{provide:REAUTENTICAR,useValue:reautenticar},{ provide: SERVICIOS_PERFIL, useValue: serviciosPerfil }, { provide: SERVICIO_FOTOGRAFIAS, useValue: servicioFotografias }, { provide: SERVICIOS_RECUPERACION, useValue: serviciosRecuperacion }, { provide: SERVICIOS_SESION, useValue: serviciosSesion }, { provide: REGISTRAR_CUENTA, useValue: registrar }, { provide: HABILITAR_PERFIL, useValue: habilitar }, { provide: ESTADO_SALUD, useValue: salud }, { provide: 'cierre-fundacion', useValue: { onModuleDestroy: cerrar } }, ...proveedores002] })
+  @Module({ controllers: [ContrasenaController, CorreoController,ReautenticacionController,SaludController, RegistroController, SesionesController, RecuperacionController, PerfilController, FotografiasController, ...(registro?.controladores ?? []), ...(registro003?.controladores ?? []), ...(registro004?.controladores ?? []), ...(registro005?.controladores ?? []), ...(registro006?.controladores ?? [])], providers: [{ provide: CAMBIAR_CONTRASENA, useValue: cambiarContrasena }, {provide:SERVICIOS_CORREO,useValue:serviciosCorreo},{provide:REAUTENTICAR,useValue:reautenticar},{ provide: SERVICIOS_PERFIL, useValue: serviciosPerfil }, { provide: SERVICIO_FOTOGRAFIAS, useValue: servicioFotografias }, { provide: SERVICIOS_RECUPERACION, useValue: serviciosRecuperacion }, { provide: SERVICIOS_SESION, useValue: serviciosSesion }, { provide: REGISTRAR_CUENTA, useValue: registrar }, { provide: HABILITAR_PERFIL, useValue: habilitar }, { provide: ESTADO_SALUD, useValue: salud }, { provide: 'cierre-fundacion', useValue: { onModuleDestroy: cerrar } }, ...proveedores002] })
   class AppModule {}
   let creada: INestApplication | undefined;
   const app = await (async () => {
@@ -225,6 +232,6 @@ export async function crearAplicacion(config: Configuracion, opciones: Opciones 
       throw error;
     }
   })();
-  if (opciones.worker !== false) worker.iniciar();
+  if (opciones.worker !== false) { worker.iniciar(); procesoAvisos?.iniciar(); }
   return { app, db, catalogo, uow, reloj, hash, idempotencia, notificaciones, cifrado, smtp, worker, fotos, lector, cuentas, sesiones, serviciosSesion, recuperaciones, serviciosRecuperacion, consentimientos, perfiles, serviciosPerfil, servicioFotografias, usuariosAcceso, evaluarAcceso, cambiosCorreo, serviciosCorreo, reautenticar };
 }

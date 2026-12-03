@@ -16,8 +16,8 @@ describe('workflow de la 005', () => {
     expect(finalizacion).toContain('tecnologia/.local/evidencia/005/ci');
     expect(finalizacion).not.toMatch(/evidencia\/004|EVIDENCIA_004|contratacion-004-/);
   });
-  test('espera 28 migraciones y ejecuta las suites de la 005 con su propio script, más la regresión de la 004 y la 003', () => {
-    expect(finalizacion).toContain('[ "$total" -eq 28 ]');
+  test('espera 29 migraciones y ejecuta las suites de la 005 con su propio script, más la regresión de la 004 y la 003', () => {
+    expect(finalizacion).toContain('[ "$total" -eq 29 ]');
     expect(finalizacion).toContain('run test:integration:005');
     expect(finalizacion).toContain('run test:integration:004');
     expect(finalizacion).toContain('run test:integration:003');
@@ -28,7 +28,7 @@ describe('workflow de la 005', () => {
     expect([...finalizacion.matchAll(/down -v/g)]).toHaveLength(1);
   });
   test('la 004 y la 005 esperan el mismo número de migraciones (el árbol las aplica todas)', () => {
-    expect(leer('.github/workflows/contratacion.yml')).toContain('[ "$total" -eq 28 ]');
+    expect(leer('.github/workflows/contratacion.yml')).toContain('[ "$total" -eq 29 ]');
   });
 });
 
