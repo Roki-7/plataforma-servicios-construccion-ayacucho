@@ -12,7 +12,8 @@ import { restriccionesDeCotizaciones, traducirCondicionCotizaciones } from '../.
 // de las migraciones, está en `traduccion-errores-bd.spec.ts` (integración).
 const pg = (code: string, extra: Record<string, unknown> = {}) => Object.assign(new Error('mensaje del servidor con datos internos'), { code, ...extra });
 const envuelto = (code: string, extra: Record<string, unknown> = {}) => Object.assign(new Error('QueryFailedError'), { driverError: pg(code, extra) });
-const contrato = readFileSync('contracts/solicitudes-cotizaciones.openapi.json', 'utf8');
+// ESTADO_INCOMPATIBLE lo declara el contrato de la 005 (la solicitud completada); la 003 reutiliza la fábrica de Solicitudes.
+const contrato = readFileSync('contracts/solicitudes-cotizaciones.openapi.json', 'utf8') + readFileSync('contracts/finalizacion.openapi.json', 'utf8');
 
 describe('errores de contrato', () => {
   const todas: [string, unknown][] = [...Object.entries(erroresSolicitudes), ...Object.entries(erroresCotizaciones)];

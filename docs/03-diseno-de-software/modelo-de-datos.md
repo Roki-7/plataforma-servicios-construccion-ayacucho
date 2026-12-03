@@ -27,6 +27,7 @@ El diagrama usa la notación pata de gallo: una línea doble indica «uno», el 
 | solicitudes, solicitudes_versiones, solicitudes_bitacora, solicitudes_archivos, solicitudes_objetos_pendientes | Solicitudes y visitas (003) | Necesidad del cliente (dirigida o publicada; borrador, abierta o cerrada), sus versiones de trabajo inmutables, la bitácora del dueño, las fotografías y las preparaciones y purgas de objetos. |
 | cotizaciones, cotizaciones_versiones, cotizaciones_aclaraciones | Cotizaciones (003) | Oferta del prestador sobre una solicitud, sus versiones inmutables (importe, plazo y vigencia) y el hilo de aclaraciones. |
 | contrataciones, contrataciones_terminos, contrataciones_transiciones | Contrataciones (004) | La selección y contratación de una cotización: estado (`EN_CONFIRMACION`, `CONFIRMADA`, `RECHAZADA`, `VENCIDA`, `CANCELADA`), causa de cancelación, versión y fecha límite (el menor entre 24 h y la vigencia); la instantánea inmutable de los términos aceptados; y el historial inmutable de transiciones con actor (rol, nunca cuenta). Sin claves foráneas entre módulos. |
+| seguimiento_observaciones | Seguimiento (005) | Observaciones inmutables del cliente sobre una contratación en cierre solicitado: número consecutivo por contratación, texto original, estado (`ABIERTA`, `ATENDIDA`, `RESUELTA`), respuesta del prestador y resolución (`CLIENTE` o `CONFORMIDAD`) con sus fechas y cuentas. |
 | versiones_acuerdo | Contrataciones y acuerdos | Condiciones aceptadas por ambas partes; nunca se sobrescriben. |
 | avances y pagos_registrados | Seguimiento y pagos registrados | Avances del trabajo y pagos directos declarados y confirmados. |
 | calificaciones | Calificaciones | Una calificación por contratación finalizada. |
@@ -61,6 +62,14 @@ Cuatro migraciones aditivas posteriores a la 003 (en total 24 en el entorno inte
 **Respaldo (R-004-03).** El respaldo coherente y la restauración selectiva de la 003 siguen cubriendo Solicitudes y su almacenamiento de archivos; **no se amplían a las tablas de la 004**, que viven en la misma base y quedan cubiertas solo por el respaldo completo de la base de datos. Se verificó que las migraciones nuevas no rompen la restauración de la 003 (ver `specs/004-contratacion/implementation-status.md`).
 
 Las fotos y los documentos no se guardan en las tablas: el almacenamiento de objetos conserva el archivo y la base de datos solo su referencia y permisos (ADR-011).
+
+### Persistencia de Seguimiento (005)
+
+Cuatro migraciones aditivas posteriores a la 004 (en total 28 en el entorno integrado), cada una en el módulo dueño de la tabla: `1796000000008` (Contrataciones: estados `CIERRE_SOLICITADO` y `FINALIZADA`, sus transiciones y actores, disparador de protección ampliado e índices de cierres pendientes), `1796000000009` (Solicitudes: estado `COMPLETADA` de solo lectura y su bitácora), `1796000000010` (Notificaciones: cuatro tipos de aviso y la columna `observacion_id`) y `1796000000011` (Seguimiento: tabla `seguimiento_observaciones`).
+
+**Qué protege PostgreSQL.** Los términos de la contratación no pueden cambiar en ninguna transición; las observaciones solo se insertan con la contratación en `CIERRE_SOLICITADO` y con el número siguiente; el texto y la respuesta son inmutables y el estado solo avanza (`ABIERTA` → `ATENDIDA` → `RESUELTA`); una contratación `FINALIZADA` y una solicitud `COMPLETADA` son de solo lectura y no admiten borrado. Las migraciones son reversibles y no eliminan datos; el detalle está en `specs/005-finalizacion-conformidad/data-model.md`.
+
+**Respaldo.** Las tablas de la 005 viven en la misma base y quedan cubiertas por el respaldo completo; se verificó que las migraciones no rompen la restauración de la 003 (`respaldo-restauracion-005.spec.ts`).
 
 ### Persistencia de Usuarios y acceso
 

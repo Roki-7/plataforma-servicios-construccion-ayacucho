@@ -1,5 +1,5 @@
 export type TipoSolicitud = 'PUBLICADA' | 'DIRIGIDA';
-export type EstadoSolicitud = 'BORRADOR' | 'ABIERTA' | 'CERRADA' | 'CONTRATADA';
+export type EstadoSolicitud = 'BORRADOR' | 'ABIERTA' | 'CERRADA' | 'CONTRATADA' | 'COMPLETADA';
 export type TipoImagen = 'image/jpeg' | 'image/png' | 'image/webp';
 
 export interface DatosSolicitud {

@@ -39,7 +39,7 @@ export class RepositorioContratacionesPostgres implements RepositorioContratacio
   }
 
   async activaDeSolicitud(solicitudId: string, tx: ContextoTransaccion): Promise<Contratacion | null> {
-    const filas = await this.uow.runner(tx).query(`SELECT ${columnas} FROM contrataciones c WHERE c.solicitud_id = $1::uuid AND c.estado IN ('EN_CONFIRMACION','CONFIRMADA') LIMIT 1`, [solicitudId]) as FilaContratacion[];
+    const filas = await this.uow.runner(tx).query(`SELECT ${columnas} FROM contrataciones c WHERE c.solicitud_id = $1::uuid AND c.estado IN ('EN_CONFIRMACION','CONFIRMADA','CIERRE_SOLICITADO') LIMIT 1`, [solicitudId]) as FilaContratacion[];
     return filas[0] ? aContratacion(filas[0]) : null;
   }
 
@@ -120,6 +120,20 @@ export class RepositorioContratacionesPostgres implements RepositorioContratacio
       total: filas[0]?.total ?? 0,
       elementos: filas.filter(f => f.hacia !== null).map(f => ({ desde: f.desde, hacia: f.hacia!, causa: f.causa, actor: f.actor_rol, creadaEn: f.creada_en })),
     };
+  }
+
+  async fechaDeTransicion(contratacionId: string, hacia: 'CIERRE_SOLICITADO' | 'FINALIZADA', tx?: ContextoTransaccion): Promise<Date | null> {
+    if (!esUuid(contratacionId)) return null;
+    const filas = await this.ejecutor(tx).query(`SELECT creada_en FROM contrataciones_transiciones WHERE contratacion_id = $1::uuid AND hacia = $2 ORDER BY id DESC LIMIT 1`,
+      [contratacionId, hacia]) as { creada_en: Date }[];
+    return filas[0]?.creada_en ?? null;
+  }
+
+  async cierresSolicitados(limite: number, tx?: ContextoTransaccion): Promise<readonly { readonly contratacionId: string; readonly solicitudId: string; readonly cierreSolicitadoEn: Date }[]> {
+    const filas = await this.ejecutor(tx).query(`SELECT c.id, c.solicitud_id, t.creada_en FROM contrataciones c
+      JOIN contrataciones_transiciones t ON t.contratacion_id = c.id AND t.hacia = 'CIERRE_SOLICITADO'
+      WHERE c.estado = 'CIERRE_SOLICITADO' ORDER BY t.creada_en, c.id LIMIT $1`, [limite]) as { id: string; solicitud_id: string; creada_en: Date }[];
+    return filas.map(f => ({ contratacionId: f.id, solicitudId: f.solicitud_id, cierreSolicitadoEn: f.creada_en }));
   }
 
   async vencidas(ahora: Date, limite: number): Promise<readonly string[]> {

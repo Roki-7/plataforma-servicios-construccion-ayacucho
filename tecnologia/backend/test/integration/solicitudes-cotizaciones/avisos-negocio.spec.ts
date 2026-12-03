@@ -39,7 +39,7 @@ afterAll(async () => { contador?.liberar(); if (db?.isInitialized) await db.dest
 describe('tabla avisos_negocio', () => {
   test('solo guarda identificadores: sin texto libre, correo ni datos personales', async () => {
     const columnas = (await db.query("SELECT column_name, data_type FROM information_schema.columns WHERE table_name='avisos_negocio' ORDER BY ordinal_position") as { column_name: string; data_type: string }[]);
-    expect(columnas.map(c => c.column_name)).toEqual(['id', 'cuenta_destinatario_id', 'tipo', 'solicitud_id', 'version_trabajo', 'clave_logica', 'estado', 'creado_en', 'contratacion_id']); // la 004 añade solo el identificador de la contratación
+    expect(columnas.map(c => c.column_name)).toEqual(['id', 'cuenta_destinatario_id', 'tipo', 'solicitud_id', 'version_trabajo', 'clave_logica', 'estado', 'creado_en', 'contratacion_id', 'observacion_id']); // la 004 añade solo el identificador de la contratación
     expect(columnas.find(c => c.column_name === 'cuenta_destinatario_id')!.data_type).toBe('uuid');
     expect(columnas.find(c => c.column_name === 'solicitud_id')!.data_type).toBe('uuid');
   });

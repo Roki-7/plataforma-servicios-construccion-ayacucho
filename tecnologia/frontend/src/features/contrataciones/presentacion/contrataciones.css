@@ -7,6 +7,8 @@
 .ctr-estado[data-estado-contratacion="RECHAZADA"] { background: var(--superficie); color: var(--petroleo-oscuro); border-color: var(--petroleo); }
 .ctr-estado[data-estado-contratacion="VENCIDA"] { background: var(--fondo); color: var(--terracota-texto); border-color: var(--terracota); border-style: dashed; }
 .ctr-estado[data-estado-contratacion="CANCELADA"] { background: var(--fondo); color: var(--texto-suave); border-color: var(--separador); }
+.ctr-estado[data-estado-contratacion="CIERRE_SOLICITADO"] { background: var(--petroleo-suave); color: var(--petroleo-oscuro); border-color: var(--petroleo); border-style: double; border-width: 3px; }
+.ctr-estado[data-estado-contratacion="FINALIZADA"] { background: var(--petroleo-oscuro); color: #fff; border-color: var(--petroleo-oscuro); }
 
 /* Pantalla y lista */
 .ctr-pantalla .ctr-filtros { display: grid; gap: .9rem; grid-template-columns: 1fr; }

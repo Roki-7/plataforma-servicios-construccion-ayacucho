@@ -1368,7 +1368,8 @@
           "BORRADOR",
           "ABIERTA",
           "CERRADA",
-          "CONTRATADA"
+          "CONTRATADA",
+          "COMPLETADA"
         ]
       },
       "C003TipoCotizacion": {

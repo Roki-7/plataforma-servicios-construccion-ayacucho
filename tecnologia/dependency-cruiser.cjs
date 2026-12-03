@@ -22,6 +22,10 @@ module.exports = {
     { name: 'modulos-004-consumen-apis-publicas', severity: 'error', from: { path: '(^|/)modulos/contrataciones/' }, to: { path: '(^|/)modulos/[^/]+/', pathNot: '(^|/)modulos/(?:contrataciones/|[^/]+/api-publica\.)' } },
     { name: 'modulos-004-exponen-solo-api-publica', severity: 'error', from: { path: '(^|/)modulos/([^/]+)/' }, to: { path: '(^|/)modulos/contrataciones/(?!api-publica\.)', pathNot: '(^|/)modulos/$2/' } },
     { name: 'modulos-003-sin-contrataciones', severity: 'error', from: { path: '(^|/)modulos/(solicitudes|cotizaciones)/' }, to: { path: '(^|/)modulos/contrataciones/' } },
+    // 005: Seguimiento consume a otros módulos solo mediante su api-publica y se expone solo mediante la suya; Contrataciones, Solicitudes y Cotizaciones no la conocen (la coordinación va por puertos públicos).
+    { name: 'modulos-005-consumen-apis-publicas', severity: 'error', from: { path: '(^|/)modulos/seguimiento/' }, to: { path: '(^|/)modulos/[^/]+/', pathNot: '(^|/)modulos/(?:seguimiento/|[^/]+/api-publica\.)' } },
+    { name: 'modulos-005-exponen-solo-api-publica', severity: 'error', from: { path: '(^|/)modulos/([^/]+)/' }, to: { path: '(^|/)modulos/seguimiento/(?!api-publica\.)', pathNot: '(^|/)modulos/$2/' } },
+    { name: 'modulos-005-sin-dependientes-de-seguimiento', severity: 'error', from: { path: '(^|/)modulos/(solicitudes|cotizaciones|contrataciones)/' }, to: { path: '(^|/)modulos/seguimiento/' } },
     { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
   ],
   options: { doNotFollow: { path: 'node_modules' }, tsPreCompilationDeps: true, tsConfig: { fileName: 'tsconfig.json' }, enhancedResolveOptions: { conditionNames: ['import', 'node', 'default'], exportsFields: ['exports'] } },

@@ -31,7 +31,7 @@ export function LineaDePlazo({ c, ahora }: { c: Contratacion; ahora: Date }) {
   </p>;
 }
 
-const estadosFiltro: EstadoContratacion[] = ['EN_CONFIRMACION', 'CONFIRMADA', 'RECHAZADA', 'VENCIDA', 'CANCELADA'];
+const estadosFiltro: EstadoContratacion[] = ['EN_CONFIRMACION', 'CONFIRMADA', 'CIERRE_SOLICITADO', 'FINALIZADA', 'RECHAZADA', 'VENCIDA', 'CANCELADA'];
 
 interface Props { readonly api: ApiContrataciones; readonly alNavegar: MouseEventHandler<HTMLAnchorElement>; readonly ahora?: () => Date }
 

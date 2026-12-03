@@ -56,11 +56,11 @@ describe('Ejecutor de navegador de la 003 (T006)', () => {
     expect(anchosProyectos).toEqual(navegadores003.flatMap(() => [...anchos003]));
   }, LIMITE_IMPORTACION);
 
-  it('usa el origen HTTPS de la 003, nunca ignora errores de certificado y solo ejecuta las suites de la 003 y de la 004 (T005 de la 004)', async () => {
+  it('usa el origen HTTPS de la 003, nunca ignora errores de certificado y solo ejecuta las suites de la 003, de la 004 y de la 005 (T005 de la 004; T040 a T042 de la 005)', async () => {
     const config = await cargarConfig();
     expect(config.use?.baseURL).toBe(origen003);
     expect(config.use?.ignoreHTTPSErrors).toBe(false);
-    expect(config.testMatch).toEqual(['**/solicitudes-cotizaciones/**/*.spec.ts', '**/contratacion/**/*.spec.ts']);
+    expect(config.testMatch).toEqual(['**/solicitudes-cotizaciones/**/*.spec.ts', '**/contratacion/**/*.spec.ts', '**/seguimiento/**/*.spec.ts']);
     expect(config.workers).toBe(1);
     expect(config.retries).toBe(0);
     expect(config.metadata?.['funcionalidad']).toBe('003');

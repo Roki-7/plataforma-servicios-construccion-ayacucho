@@ -1,0 +1,57 @@
+/* Seguimiento y cierre (005). Hereda la paleta y las clases de Solicitudes (`sol-*`), Cotizaciones (`cot-*`) y Contrataciones (`ctr-*`, `dlg-*`); aquí solo lo propio. Probado a 360, 768 y 1366 px. */
+
+.seg-seccion { display: grid; gap: .9rem; min-width: 0; }
+.seg-seccion h2, .seg-seccion h3 { margin: 0; }
+.seg-seccion h3 { font-size: 1.0625rem; }
+.seg-seccion p { margin: 0; overflow-wrap: anywhere; }
+
+/* Estados de la observación: el color acompaña al texto y a la forma del borde, nunca los sustituye. */
+.seg-estado { display: inline-flex; align-items: center; min-height: 1.75rem; padding: .15rem .7rem; border: 1px solid var(--separador); border-radius: 999px; font-size: .875rem; font-weight: 700; white-space: nowrap; }
+.seg-estado[data-estado-observacion="ABIERTA"] { background: var(--terracota-suave); color: var(--terracota-texto); border-color: var(--terracota); }
+.seg-estado[data-estado-observacion="ATENDIDA"] { background: var(--petroleo-suave); color: var(--petroleo-oscuro); border-color: var(--petroleo); border-style: dashed; }
+.seg-estado[data-estado-observacion="RESUELTA"] { background: var(--petroleo); color: #fff; border-color: var(--petroleo-oscuro); }
+
+/* Resumen: cuatro cifras que se acomodan de 2 en 2 a 360 px y de 4 en 4 desde 768 px */
+.seg-resumen { display: grid; gap: .6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.seg-resumen > div { display: grid; gap: .1rem; padding: .6rem .75rem; border: 1px solid var(--separador); border-radius: .65rem; background: var(--fondo); }
+.seg-resumen dt { color: var(--texto-suave); font-size: .875rem; }
+.seg-resumen dd { margin: 0; font-size: 1.375rem; font-weight: 700; color: var(--petroleo-oscuro); }
+
+.seg-acciones .boton, .seg-acciones-obs .boton, .seg-formulario .boton, .seg-seccion .ctr-botones .boton { min-height: 44px; }
+.seg-bloqueo { padding: .6rem .85rem; border-left: 4px solid var(--terracota); border-radius: .5rem; background: var(--terracota-suave); color: #4a2414; }
+
+/* Formulario de observación */
+.seg-formulario { display: grid; gap: .75rem; padding: .9rem; border: 1px solid var(--separador); border-radius: .75rem; background: var(--fondo); min-width: 0; }
+.seg-campo { display: grid; gap: .35rem; min-width: 0; }
+.seg-campo label { font-weight: 600; }
+.seg-campo textarea { width: 100%; min-height: 8rem; padding: .6rem .75rem; border: 1px solid var(--petroleo); border-radius: .5rem; font: inherit; line-height: 1.45; resize: vertical; box-sizing: border-box; }
+.seg-campo textarea[aria-invalid="true"] { border-color: var(--error); border-width: 2px; }
+.seg-contador { font-size: .875rem; color: var(--texto-suave); }
+.seg-contador-excedido { color: var(--error); font-weight: 700; }
+
+/* Lista de observaciones */
+.seg-lista { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.seg-observacion { display: grid; gap: .5rem; padding: .85rem; border: 1px solid var(--separador); border-radius: .75rem; background: var(--superficie); min-width: 0; }
+.seg-obs-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .75rem; }
+.seg-texto { white-space: pre-wrap; }
+.seg-fecha { font-size: .875rem; }
+.seg-respuesta { display: grid; gap: .3rem; padding: .6rem .75rem; border-left: 4px solid var(--petroleo); border-radius: .5rem; background: var(--petroleo-suave); }
+.seg-subtitulo { font-weight: 700; color: var(--petroleo-oscuro); }
+.seg-resolucion { font-weight: 600; color: var(--petroleo-oscuro); }
+.seg-cita { padding: .6rem .75rem; border: 1px dashed var(--separador); border-radius: .5rem; background: var(--fondo); white-space: pre-wrap; }
+.dlg-caja .seg-campo textarea { min-height: 7rem; }
+.dlg-caja .seg-campo label { color: var(--petroleo-oscuro); }
+.dlg-caja .seg-contador { margin: 0; }
+
+.seg-seccion :where(button, a, textarea):focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; }
+
+/* 360 px: botones a todo el ancho para no quedar en columnas angostas */
+@media (max-width: 47.99rem) {
+  .seg-acciones, .seg-acciones-obs { flex-direction: column; align-items: stretch; }
+  .seg-acciones .boton, .seg-acciones-obs .boton, .seg-formulario .sol-acciones .boton { width: 100%; }
+}
+/* 768 px y más: resumen en una sola fila */
+@media (min-width: 48rem) {
+  .seg-resumen { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .seg-seccion * { animation: none; transition: none; } }

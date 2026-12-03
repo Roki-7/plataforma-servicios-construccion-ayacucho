@@ -1,0 +1,145 @@
+name: 005 Finalización y conformidad
+
+# CI propia de la funcionalidad 005 (T049). No reemplaza ni modifica usuarios-acceso.yml, prestadores-catalogo.yml, solicitudes-cotizaciones.yml ni contratacion.yml.
+# Dos trabajos, cada uno en su propio ejecutor efímero (nunca comparten anfitrión, Compose, puertos ni evidencias):
+#   calidad       lint, typecheck, build del backend y del frontend, y pruebas unitarias del frontend.
+#   validar-005   proyecto Compose del entorno integrado (ayacucho-003-validacion; puertos 54331, 63801, 1027 y 3911) con PostgreSQL y Garage reales:
+#                 las 28 migraciones, bucket y semilla; después las pruebas unitarias, de contrato, de arquitectura e integración de la 005 y la regresión de la 003 y la 004.
+# La regresión de 001 y 002 la ejecuta .github/workflows/solicitudes-cotizaciones.yml, que ya se activa con cualquier cambio bajo tecnologia/**.
+# Toda la evidencia va a tecnologia/.local/evidencia/005/ci. Ningún paso depende de archivos locales ignorados por Git: la configuración y los secretos se generan
+# en cada ejecución (aleatorios y enmascarados).
+#
+# Este flujo NO ejecuta k6 ni Playwright (PR07 de la 003 y las matrices de navegadores de la 004 y la 005), ni el ensayo de respaldo y restauración. Esa evidencia es local o del
+# entorno de demostración y así se declara. Un resultado verde de este flujo sobre un commit solo lo registra la persona responsable del repositorio.
+
+on:
+  pull_request:
+    paths: ['tecnologia/**', 'specs/005-finalizacion-conformidad/**', '.github/workflows/finalizacion.yml']
+  push:
+    branches: [main, 005-finalizacion-conformidad]
+    paths: ['tecnologia/**', 'specs/005-finalizacion-conformidad/**', '.github/workflows/finalizacion.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finalizacion-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EVIDENCIA_005: ${{ github.workspace }}/tecnologia/.local/evidencia/005/ci
+
+jobs:
+  calidad:
+    name: Calidad (lint, typecheck, build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.15.0'
+          cache: npm
+          cache-dependency-path: tecnologia/*/package-lock.json
+      - name: Instalar, comprobar y compilar con los lockfiles
+        shell: bash
+        run: |
+          for app in backend frontend; do
+            npm --prefix "tecnologia/$app" ci
+            npm --prefix "tecnologia/$app" run lint
+            npm --prefix "tecnologia/$app" run typecheck
+            npm --prefix "tecnologia/$app" run build
+          done
+      - name: Pruebas unitarias del frontend
+        shell: bash
+        run: |
+          mkdir -p "$EVIDENCIA_005/frontend"
+          npm --prefix tecnologia/frontend run test:unit -- --reporter=default --reporter=junit --outputFile.junit="$EVIDENCIA_005/frontend/frontend-unit-junit.xml"
+      - name: Conservar evidencia de calidad
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: finalizacion-005-calidad-${{ github.sha }}-${{ github.run_attempt }}
+          path: tecnologia/.local/evidencia/005/ci/frontend/**/*.xml
+          if-no-files-found: warn
+          include-hidden-files: true
+
+  validar-005:
+    name: Validación 005 (PostgreSQL y almacenamiento reales, contratos, arquitectura, integración, regresión 003 y 004)
+    needs: calidad
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.15.0'
+          cache: npm
+          cache-dependency-path: tecnologia/*/package-lock.json
+      - name: Instalar el backend con el lockfile
+        run: npm --prefix tecnologia/backend ci
+
+      # --- Infraestructura del entorno integrado (proyecto ayacucho-003-validacion; puertos 54331, 63801, 1027 y 3911) ---
+      - name: Preparar la configuración y levantar la infraestructura
+        shell: bash
+        run: |
+          compose003=(docker compose -p ayacucho-003-validacion --env-file tecnologia/.local/003/compose.env -f tecnologia/compose.yaml -f tecnologia/compose.003.yaml)
+          npm --prefix tecnologia/backend run dev:prepare:003 -- --validation
+          "${compose003[@]}" up -d --wait postgres redis correo objetos
+          npm --prefix tecnologia/backend run start:validation:003 -- --verificar-config
+          npm --prefix tecnologia/backend run db:migrate:003
+          npm --prefix tecnologia/backend run storage:init:003
+          npm --prefix tecnologia/backend run test:seed:003
+      - name: Comprobar que se aplicaron las 28 migraciones
+        shell: bash
+        run: |
+          total=$(docker exec ayacucho-003-validacion-postgres-1 psql -X -v ON_ERROR_STOP=1 -U ayacucho_validacion_003 -d ayacucho_003_validacion -tA -c "select count(*) from migrations")
+          echo "Migraciones aplicadas: $total"
+          [ "$total" -eq 28 ] || { echo "Se esperaban 28 migraciones y hay $total"; exit 1; }
+      - name: Pruebas unitarias de la 005
+        run: EVIDENCIA_JEST="$EVIDENCIA_005/unitarias" npm --prefix tecnologia/backend run test:unit -- --testPathPatterns "seguimiento|contratacion"
+      - name: Pruebas de contrato (003, 004 y 005)
+        run: EVIDENCIA_JEST="$EVIDENCIA_005/contratos" npm --prefix tecnologia/backend run test:contract -- --testPathPatterns "seguimiento|contratacion|solicitudes-cotizaciones"
+      - name: Pruebas de arquitectura (003, 004 y 005)
+        run: EVIDENCIA_JEST="$EVIDENCIA_005/arquitectura" npm --prefix tecnologia/backend run test:architecture -- --testPathPatterns "seguimiento|contratacion|solicitudes-cotizaciones"
+      - name: Integración 005 con PostgreSQL real
+        run: EVIDENCIA_JEST="$EVIDENCIA_005/integracion" npm --prefix tecnologia/backend run test:integration:005
+      - name: Regresión de integración 004 con la composición nueva
+        run: EVIDENCIA_JEST="$EVIDENCIA_005/regresion-004" npm --prefix tecnologia/backend run test:integration:004
+      - name: Regresión de integración 003 con la composición nueva
+        run: EVIDENCIA_JEST="$EVIDENCIA_005/regresion-003" npm --prefix tecnologia/backend run test:integration:003
+      # Cualquier fallo de Docker o de PostgreSQL hace fallar el paso: la falta de respuesta nunca se interpreta como «cero bases».
+      - name: Verificar que no quedan bases temporales
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$EVIDENCIA_005"
+          residuales=$(docker exec ayacucho-003-validacion-postgres-1 psql -X -v ON_ERROR_STOP=1 -U ayacucho_validacion_003 -d postgres -tA -c "select datname from pg_database where datname ~ '^ayacucho_003_test_[0-9a-f]{32}$' order by 1")
+          printf '%s\n' "$residuales" | sed '/^$/d' > "$EVIDENCIA_005/bases-residuales.txt"
+          cantidad=$(wc -l < "$EVIDENCIA_005/bases-residuales.txt")
+          cat "$EVIDENCIA_005/bases-residuales.txt"
+          [ "$cantidad" -eq 0 ] || { echo "Quedan $cantidad bases temporales sin eliminar"; exit 1; }
+          echo "Sin bases temporales residuales."
+      - name: Estado de los contenedores
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$EVIDENCIA_005"
+          docker ps -a --format '{{.Names}} {{.Status}}' > "$EVIDENCIA_005/contenedores.txt" || true
+      - name: Conservar evidencia de la 005
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: finalizacion-005-validacion-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            tecnologia/.local/evidencia/005/ci/**/*.xml
+            tecnologia/.local/evidencia/005/ci/**/*.txt
+          if-no-files-found: warn
+          include-hidden-files: true
+      - name: Liberar la infraestructura
+        if: always()
+        shell: bash
+        run: |
+          compose003=(docker compose -p ayacucho-003-validacion --env-file tecnologia/.local/003/compose.env -f tecnologia/compose.yaml -f tecnologia/compose.003.yaml)
+          "${compose003[@]}" down -v || true

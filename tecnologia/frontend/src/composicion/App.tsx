@@ -32,6 +32,7 @@ import { MisCotizaciones } from '../features/solicitudes-cotizaciones/presentaci
 import { PantallaActualizar, PantallaCotizar } from '../features/solicitudes-cotizaciones/presentacion/PantallasDeCotizacion.js';
 import { cotizacionesWeb, solicitudesWeb } from './solicitudes-cotizaciones.js';
 import { contratacionesWeb } from './contrataciones.js';
+import { seguimientoWeb } from './seguimiento.js';
 import { ElegirCotizacion } from '../features/contrataciones/presentacion/ElegirCotizacion.js';
 import type { Cotizacion } from '../features/solicitudes-cotizaciones/modelos/cotizaciones.js';
 import { MisContrataciones } from '../features/contrataciones/presentacion/MisContrataciones.js';
@@ -132,7 +133,7 @@ export function App() {
       alQuitar={id => setSeleccion({ solicitudId: compararRuta, ids: idsMarcados(compararRuta).filter(i => i !== id) })} accionElegir={elegirEnDetalle} />;
     else if (recibidaRuta) contenido = <DetalleCotizacionRecibida key={recibidaRuta[2]} api={cotizacionesWeb} solicitudId={recibidaRuta[1]!} cotizacionId={recibidaRuta[2]!} alNavegar={navegar} accionElegir={elegirEnDetalle} />;
     else if (ruta === '/contrataciones') contenido = <MisContrataciones api={contratacionesWeb} alNavegar={navegar} />;
-    else if (detalleContratacion.test(ruta)) contenido = <DetalleContratacion key={ruta} api={contratacionesWeb} contratacionId={detalleContratacion.exec(ruta)![1]!} alNavegar={navegar} />;
+    else if (detalleContratacion.test(ruta)) contenido = <DetalleContratacion key={ruta} api={contratacionesWeb} seguimiento={seguimientoWeb} contratacionId={detalleContratacion.exec(ruta)![1]!} alNavegar={navegar} />;
     else if (ruta === '/solicitudes') contenido = <ListaSolicitudes api={solicitudesWeb} alNavegar={navegar} />;
     else if (ruta === '/solicitudes/nueva' || solicitudRuta) contenido = <EditorSolicitud key={solicitudRuta ?? 'nueva'} id={solicitudRuta} api={solicitudesWeb} busqueda={busquedaWeb} categorias={categoriasWeb}
       alNavegar={navegar} mensajeInicial={borradorGuardado ? mensaje : undefined}

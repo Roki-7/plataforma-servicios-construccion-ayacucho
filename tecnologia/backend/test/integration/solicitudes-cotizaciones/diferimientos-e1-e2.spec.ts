@@ -63,13 +63,13 @@ describe('FR-344 / CA-AVI-02 a 04 · los avisos se registran solo en tres casos 
     expect(new Set(todos.map(a => a.tipo))).toEqual(new Set(['SOLICITUD_CAMBIADA', 'SOLICITUD_CERRADA', 'SOLICITUD_DIRIGIDA_PUBLICADA']));
     expect(todos.every(a => a.estado === 'REGISTRADO')).toBe(true);
     expect(new Set(todos.map(a => a.clave_logica)).size).toBe(todos.length);
-    expect(await e.db.query("SELECT 1 FROM information_schema.columns WHERE table_name='avisos_negocio' AND column_name NOT IN ('id','cuenta_destinatario_id','tipo','solicitud_id','version_trabajo','clave_logica','estado','creado_en','contratacion_id')")).toEqual([]);
+    expect(await e.db.query("SELECT 1 FROM information_schema.columns WHERE table_name='avisos_negocio' AND column_name NOT IN ('id','cuenta_destinatario_id','tipo','solicitud_id','version_trabajo','clave_logica','estado','creado_en','contratacion_id','observacion_id')")).toEqual([]);
   }, 120000);
 
   test('la base de datos solo admite esos tres tipos de aviso y el estado REGISTRADO: no hay entrega, visualización ni lectura que preparar aquí', async () => {
     const [tipos] = await e.db.query("SELECT pg_get_constraintdef(oid) AS definicion FROM pg_constraint WHERE conrelid='avisos_negocio'::regclass AND contype='c' AND conname LIKE 'avisos_negocio_tipo%'") as { definicion: string }[];
     expect(['SOLICITUD_DIRIGIDA_PUBLICADA', 'SOLICITUD_CAMBIADA', 'SOLICITUD_CERRADA'].every(t => tipos!.definicion.includes(t))).toBe(true);
-    expect(new Set(tipos!.definicion.match(/'[A-Z_]+'/g) ?? []).size).toBe(3 + 6); // los tres de la 003 y los seis de la 004 (solo registro)
+    expect(new Set(tipos!.definicion.match(/'[A-Z_]+'/g) ?? []).size).toBe(3 + 6 + 4); // los tres de la 003, los seis de la 004 y los cuatro de la 005 (solo registro)
     const [estado] = await e.db.query("SELECT pg_get_constraintdef(oid) AS definicion FROM pg_constraint WHERE conrelid='avisos_negocio'::regclass AND contype='c' AND pg_get_constraintdef(oid) LIKE '%estado%'") as { definicion: string }[];
     expect(estado!.definicion).toMatch(/estado = 'REGISTRADO'/);
     const columnas = (await e.db.query("SELECT column_name FROM information_schema.columns WHERE table_name='avisos_negocio'") as { column_name: string }[]).map(c => c.column_name);

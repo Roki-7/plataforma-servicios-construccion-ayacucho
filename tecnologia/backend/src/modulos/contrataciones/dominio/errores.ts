@@ -19,6 +19,8 @@ export const conflictoConcurrente = () => error(409, 'CONFLICTO_CONCURRENTE', 'H
 export const contratacionActivaExistente = () => error(409, 'CONTRATACION_ACTIVA_EXISTENTE', 'La solicitud ya tiene una contratación activa.');
 export const seleccionNoPendiente = () => error(409, 'SELECCION_NO_PENDIENTE', 'La selección ya no está pendiente.');
 export const seleccionVencida = () => error(409, 'SELECCION_VENCIDA', 'El plazo para confirmar la selección terminó.');
+/** Estado de la contratación incompatible con la operación de seguimiento (005): cierre, observación, respuesta, resolución o conformidad. */
+export const estadoIncompatible = () => error(409, 'ESTADO_INCOMPATIBLE', 'El estado actual de la contratación no admite esta operación.');
 export const solicitudNoAbierta = () => error(409, 'SOLICITUD_NO_ABIERTA', 'La solicitud no está abierta.');
 export const cotizacionPropia = () => error(422, 'COTIZACION_PROPIA', 'No puede elegir su propia cotización.');
 /** `motivos` son los valores de `MotivoNoAceptable` de la 003 (más los de la 004); no incluyen datos de personas. */

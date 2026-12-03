@@ -1,0 +1,1274 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Plataforma de Servicios de Construcción — Finalización y conformidad",
+    "version": "1.0.0",
+    "description": "Contrato de diseño aditivo de la funcionalidad 005. Reutiliza la identidad de la 001, las lecturas de la 003 y la contratación de la 004. Cubre solicitar el cierre, observaciones, su atención y resolución, y la conformidad del cliente, que deja la contratación `FINALIZADA` y la solicitud `COMPLETADA` en una operación atómica. No incluye avances ni pagos (010), acuerdo (009), entrega de avisos (006), cancelación ni soporte (011), disputas (012), cierre automático ni plazos de conformidad. Los componentes compartidos (`IdempotencyKey`, `Origin`, `bearerAuth`) son idénticos a los de las funcionalidades anteriores."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Seguimiento"
+    }
+  ],
+  "paths": {
+    "/contrataciones/{contratacionId}/cierre": {
+      "post": {
+        "tags": [
+          "Seguimiento"
+        ],
+        "operationId": "solicitarCierre005",
+        "summary": "Solicitar el cierre",
+        "description": "Solo el prestador autor de una contratación `CONFIRMADA`. Pasa a `CIERRE_SOLICITADO` y registra un aviso al cliente en la misma operación.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-limite-cuerpo-bytes": 65536,
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/C005ContratacionId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/C005Version"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cierre solicitado.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C005CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C005ContratacionEstado"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C005Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C005Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C005Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C005Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/C005Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/C005Error413"
+          },
+          "503": {
+            "$ref": "#/components/responses/C005Error503"
+          }
+        }
+      }
+    },
+    "/contrataciones/{contratacionId}/conformidad": {
+      "post": {
+        "tags": [
+          "Seguimiento"
+        ],
+        "operationId": "darConformidad005",
+        "summary": "Dar la conformidad",
+        "description": "Solo el cliente, con la contratación `CIERRE_SOLICITADO` y sin observaciones `ABIERTA`. En una sola operación: contratación `FINALIZADA`, solicitud `COMPLETADA`, observaciones `ATENDIDA` resueltas por `CONFORMIDAD` y aviso al prestador.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-limite-cuerpo-bytes": 65536,
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/C005ContratacionId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/C005Version"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contratación finalizada.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C005CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C005ContratacionEstado"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C005Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C005Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C005Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C005Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/C005Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/C005Error413"
+          },
+          "503": {
+            "$ref": "#/components/responses/C005Error503"
+          }
+        }
+      }
+    },
+    "/contrataciones/{contratacionId}/observaciones": {
+      "post": {
+        "tags": [
+          "Seguimiento"
+        ],
+        "operationId": "registrarObservacion005",
+        "summary": "Registrar una observación",
+        "description": "Solo el cliente, con la contratación `CIERRE_SOLICITADO`. Hasta 10 `ABIERTA` a la vez; sin límite del total. Texto plano de 10 a 1000 caracteres.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-limite-cuerpo-bytes": 65536,
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/C005ContratacionId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/C005NuevaObservacion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Observación registrada.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C005CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C005Observacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C005Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C005Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C005Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C005Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/C005Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/C005Error413"
+          },
+          "422": {
+            "$ref": "#/components/responses/C005Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/C005Error503"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Seguimiento"
+        ],
+        "operationId": "consultarSeguimiento005",
+        "summary": "Consultar el seguimiento",
+        "description": "Participantes. Devuelve el resumen, las acciones permitidas y las observaciones por número.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/C005ContratacionId"
+          },
+          {
+            "$ref": "#/components/parameters/C005Pagina"
+          },
+          {
+            "$ref": "#/components/parameters/C005Tamano"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Seguimiento de la contratación.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C005CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C005Seguimiento"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C005Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C005Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C005Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C005Error404"
+          },
+          "413": {
+            "$ref": "#/components/responses/C005Error413"
+          },
+          "503": {
+            "$ref": "#/components/responses/C005Error503"
+          }
+        }
+      }
+    },
+    "/contrataciones/{contratacionId}/observaciones/{observacionId}/respuesta": {
+      "post": {
+        "tags": [
+          "Seguimiento"
+        ],
+        "operationId": "atenderObservacion005",
+        "summary": "Atender una observación",
+        "description": "Solo el prestador, con la contratación `CIERRE_SOLICITADO` y la observación `ABIERTA`. Pasa a `ATENDIDA`; admite una única respuesta.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-limite-cuerpo-bytes": 65536,
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/C005ContratacionId"
+          },
+          {
+            "$ref": "#/components/parameters/C005ObservacionId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/C005Respuesta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Observación atendida.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C005CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C005Observacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C005Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C005Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C005Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C005Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/C005Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/C005Error413"
+          },
+          "503": {
+            "$ref": "#/components/responses/C005Error503"
+          }
+        }
+      }
+    },
+    "/contrataciones/{contratacionId}/observaciones/{observacionId}/resolucion": {
+      "post": {
+        "tags": [
+          "Seguimiento"
+        ],
+        "operationId": "resolverObservacion005",
+        "summary": "Resolver una observación",
+        "description": "Solo el cliente, con la contratación `CIERRE_SOLICITADO` y la observación `ATENDIDA`. Pasa a `RESUELTA` con resolución `CLIENTE`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-limite-cuerpo-bytes": 65536,
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/C005ContratacionId"
+          },
+          {
+            "$ref": "#/components/parameters/C005ObservacionId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/C005Version"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Observación resuelta.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/C005CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/C005Observacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/C005Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/C005Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/C005Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/C005Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/C005Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/C005Error413"
+          },
+          "503": {
+            "$ref": "#/components/responses/C005Error503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token opaco de acceso; no JWT autónomo. Consulta de sesión vigente en PostgreSQL."
+      }
+    },
+    "headers": {
+      "C005CacheControl": {
+        "description": "Evita servir datos fuera de la autorización o vigencia actual.",
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      }
+    },
+    "parameters": {
+      "Origin": {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "description": "Cabecera obligatoria en las 13 mutaciones. Ausente:400 CABECERA_REQUERIDA; URI malformada:400 DATOS_INVALIDOS; origen válido distinto del autorizado:403 ORIGEN_NO_ADMITIDO. En pruebas enviar el origen exacto configurado. No se exige en GET.",
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Clave de al menos 128 bits aleatorios, 16–128 caracteres. Misma clave y mismos datos devuelve resultado previo; otros datos: 409. Sin caducidad automática de resultado confirmado en 001.",
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      "C005ContratacionId": {
+        "name": "contratacionId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "C005ObservacionId": {
+        "name": "observacionId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "C005Pagina": {
+        "name": "pagina",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "C005Tamano": {
+        "name": "tamano",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20
+        }
+      }
+    },
+    "responses": {
+      "C005Error400": {
+        "description": "Datos, parámetro o cabecera inválidos.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C005CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C005Error400"
+            }
+          }
+        }
+      },
+      "C005Error401": {
+        "description": "Sesión ausente, vencida o inválida.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C005CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C005Error401"
+            }
+          }
+        }
+      },
+      "C005Error403": {
+        "description": "Sin permiso u origen no admitido.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C005CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C005Error403"
+            }
+          }
+        }
+      },
+      "C005Error404": {
+        "description": "Recurso inexistente o ajeno. No revela su existencia.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C005CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C005Error404"
+            }
+          }
+        }
+      },
+      "C005Error409": {
+        "description": "Versión, clave idempotente, estado o concurrencia en conflicto.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C005CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C005Error409"
+            }
+          }
+        }
+      },
+      "C005Error413": {
+        "description": "Cuerpo demasiado grande.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C005CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C005Error413"
+            }
+          }
+        }
+      },
+      "C005Error422": {
+        "description": "Regla de negocio incumplida (límite de observaciones).",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C005CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C005Error422"
+            }
+          }
+        }
+      },
+      "C005Error503": {
+        "description": "Dependencia no disponible.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/C005CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/C005Error503"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "C005Error400": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "DATOS_INVALIDOS",
+              "CABECERA_REQUERIDA"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C005Error401": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "NO_AUTENTICADO"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C005Error403": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "SIN_PERMISO",
+              "ORIGEN_NO_ADMITIDO"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C005Error404": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "RECURSO_NO_DISPONIBLE"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C005Error409": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "VERSION_DESACTUALIZADA",
+              "CLAVE_IDEMPOTENCIA_REUTILIZADA",
+              "ESTADO_INCOMPATIBLE",
+              "OBSERVACIONES_ABIERTAS",
+              "OBSERVACION_NO_ABIERTA",
+              "OBSERVACION_NO_ATENDIDA",
+              "CONFLICTO_CONCURRENTE"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C005Error413": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "CUERPO_DEMASIADO_GRANDE"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C005Error422": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "LIMITE_DE_OBSERVACIONES"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C005Error503": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "DEPENDENCIA_NO_DISPONIBLE"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "motivo"
+              ],
+              "properties": {
+                "campo": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "detalles"
+        ]
+      },
+      "C005Version": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "description": "`version` vigente de la contratación (cierre y conformidad) o de la observación (resolución)."
+      },
+      "C005NuevaObservacion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "texto": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000,
+            "description": "Texto plano; se recorta y se rechazan los caracteres de control."
+          }
+        },
+        "required": [
+          "texto"
+        ]
+      },
+      "C005Respuesta": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "version",
+          "texto"
+        ]
+      },
+      "C005EstadoContratacion": {
+        "type": "string",
+        "enum": [
+          "EN_CONFIRMACION",
+          "CONFIRMADA",
+          "RECHAZADA",
+          "VENCIDA",
+          "CANCELADA",
+          "CIERRE_SOLICITADO",
+          "FINALIZADA"
+        ],
+        "description": "Estados de la contratación tras la 005. `EN_EJECUCION` pertenece a 010."
+      },
+      "C005ContratacionEstado": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contratacionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/C005EstadoContratacion"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "actualizadaEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "contratacionId",
+          "estado",
+          "version",
+          "actualizadaEn"
+        ]
+      },
+      "C005EstadoObservacion": {
+        "type": "string",
+        "enum": [
+          "ABIERTA",
+          "ATENDIDA",
+          "RESUELTA"
+        ]
+      },
+      "C005Resolucion": {
+        "type": "string",
+        "enum": [
+          "CLIENTE",
+          "CONFORMIDAD"
+        ],
+        "description": "`CONFORMIDAD`: la resolvió automáticamente la conformidad del cliente (D2), sin borrar su historial."
+      },
+      "C005Accion": {
+        "type": "string",
+        "enum": [
+          "SOLICITAR_CIERRE",
+          "REGISTRAR_OBSERVACION",
+          "ATENDER_OBSERVACION",
+          "RESOLVER_OBSERVACION",
+          "DAR_CONFORMIDAD"
+        ],
+        "description": "Acciones que el estado y el papel de quien consulta permiten ahora."
+      },
+      "C005Observacion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observacionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numero": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "texto": {
+            "type": "string"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/C005EstadoObservacion"
+          },
+          "respuesta": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "respondidaEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "resolucion": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/C005Resolucion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resueltaEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "observacionId",
+          "numero",
+          "texto",
+          "estado",
+          "respuesta",
+          "respondidaEn",
+          "resolucion",
+          "resueltaEn",
+          "version",
+          "creadaEn"
+        ]
+      },
+      "C005Resumen": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "abiertas": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "atendidas": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "resueltas": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cierreSolicitadoEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "finalizadaEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "abiertas",
+          "atendidas",
+          "resueltas",
+          "total",
+          "cierreSolicitadoEn",
+          "finalizadaEn"
+        ]
+      },
+      "C005Seguimiento": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contratacionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/C005EstadoContratacion"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "CLIENTE",
+              "PRESTADOR"
+            ]
+          },
+          "acciones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/C005Accion"
+            }
+          },
+          "resumen": {
+            "$ref": "#/components/schemas/C005Resumen"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pagina": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tamano": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "elementos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/C005Observacion"
+            }
+          }
+        },
+        "required": [
+          "contratacionId",
+          "estado",
+          "version",
+          "rol",
+          "acciones",
+          "resumen",
+          "total",
+          "pagina",
+          "tamano",
+          "elementos"
+        ]
+      }
+    }
+  }
+}

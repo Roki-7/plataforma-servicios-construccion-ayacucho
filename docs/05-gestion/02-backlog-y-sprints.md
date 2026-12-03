@@ -10,7 +10,7 @@ El backlog se ordena por prioridad MoSCoW y por dependencias entre módulos. Cad
 | 002 Prestadores y catálogo | HU03, HU04, HU05, HU25 | RF06, RF08–RF10, RF39 | Debe (MVP) | Prestadores, Catálogo y búsqueda |
 | 003 Solicitudes y cotizaciones | HU07, HU08, HU10, HU11 | RF12–RF14, RF17–RF19 | Debe (MVP) | Solicitudes y visitas, Cotizaciones |
 | 004 Contratación | HU12, HU13, HU16 (estado) | RF20–RF22, RF26 | Debe (MVP) | Contrataciones y acuerdos |
-| 005 Seguimiento y cierre | HU18, HU19 | RF30–RF32 | Debe (MVP) | Seguimiento y pagos registrados |
+| 005 Finalización y conformidad | HU18, HU19 | RF30–RF32 | Debe (MVP) | Seguimiento (cierre y conformidad); los avances y pagos son de la 010 |
 | 006 Notificaciones | HU22 | RF35 | Debe (MVP) | Notificaciones |
 | 007 Asistente de IA | HU06 | RF11 | Debería | Catálogo y búsqueda |
 | 008 Contacto y visitas | HU09 | RF15, RF16 | Debería | Solicitudes y visitas |

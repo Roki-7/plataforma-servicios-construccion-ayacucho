@@ -24,9 +24,9 @@
 | PR06 | Cuatro de cinco participantes completan una solicitud en 5 minutos o menos | EQ-06 | 003 | Planificada · **003: PENDIENTE** (T107): protocolo redactado, sin sesión con participantes; SC-302 sin cumplir |
 | PR07 | Recorridos principales en celular, tableta y computadora sin errores visuales | EQ-07 | 001–006 | 002: **EJECUTADA parcial**; SC-04 no demostrado. Automatizada aprobada en local con Playwright (54 de 54 en 9 proyectos **antes de los últimos ajustes visuales**; 30 de 30 pruebas de accesibilidad seleccionadas sobre el diseño final de WasiMaki; no se repitió la matriz completa; **la CI no ejecuta Playwright**); manual en celular físico sin ejecutar. T080 cerrada por excepción y T093 completada por excepción, con riesgo residual aceptado por el Product Owner el 2026-11-25 · **003: PARCIAL**: automatizada APROBADA en local (T102: 126 pruebas en Chromium, Firefox y WebKit a 360, 768 y 1366 px, con accesibilidad); **manual en celular real PENDIENTE** (T103), SC-304 sin cumplir; la CI no ejecuta Playwright de 003 |
 | PR08 | Si la IA o los mapas no responden, se ofrece la alternativa en 8 s o menos | EQ-08 | 007 | Planificada |
-| PR09 | 100 repeticiones con 10 aceptaciones simultáneas: exactamente una contratación activa | EQ-09 | 004 | **004: APROBADA en local** (`concurrencia.spec.ts`: 100 × 10; `carreras.spec.ts`: 28 parejas de operaciones × 3 rondas) |
-| PR10 | Repetir una aceptación con la misma clave no crea otra contratación | EQ-09 | 004 | **004: APROBADA en local** (`idempotencia-atomicidad.spec.ts`: elegir, confirmar, rechazar y retirar) |
-| PR11 | Transiciones de estado válidas e inválidas de la contratación | EQ-09 | 004, 005 | **004: APROBADA en local** para las transiciones de la 004 (`dominio.spec.ts` y disparadores en `migraciones.spec.ts`); las de la 005 siguen planificadas |
+| PR09 | 100 repeticiones con 10 aceptaciones simultáneas: exactamente una contratación activa | EQ-09 | 004 | **004 y 005: APROBADA en local** (`concurrencia.spec.ts`: 100 × 10; `carreras.spec.ts`: 28 parejas de operaciones × 3 rondas; 005: `seguimiento/concurrencia.spec.ts`, 100 rondas × 10 de conformidad y observación más 20 × 10 de cierre y de conformidad) |
+| PR10 | Repetir una aceptación con la misma clave no crea otra contratación | EQ-09 | 004 | **004 y 005: APROBADA en local** (`idempotencia-atomicidad.spec.ts`: elegir, confirmar, rechazar y retirar; 005: `seguimiento/idempotencia-atomicidad.spec.ts`, con falla inyectada tras cada paso) |
+| PR11 | Transiciones de estado válidas e inválidas de la contratación | EQ-09 | 004, 005 | **004: APROBADA en local** para las transiciones de la 004 (`dominio.spec.ts` y disparadores en `migraciones.spec.ts`); **005: APROBADA en local** para las de la 005 (matriz de 7 estados en `unit/contratacion/dominio.spec.ts` y disparadores en `seguimiento/migraciones.spec.ts`) |
 | PR12 | Regla de dependencia: el dominio no importa frameworks ni otros módulos | EQ-05 | 001 | Precedente de arquitectura aplicado también en 002 (ver nota) · **003: APROBADA** (T092): `solicitudes-cotizaciones.spec.ts` sobre el grafo real de los dos módulos, con prueba de sensibilidad |
 | PR13 | Bloqueo de 15 minutos tras 5 intentos fallidos | EQ-04 | 001 | Planificada |
 | PR14 | Enlace de recuperación de un solo uso que vence en 30 minutos | EQ-04 | 001 | Planificada |
@@ -66,6 +66,21 @@ El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en l
 | SC-407 | **CUMPLIDO en local** | p95 máximo 83 ms con 120 contrataciones, medido por HTTP real. |
 
 **Lo no verificado:** la CI de GitHub Actions de la 004 (flujo escrito, no ejecutado); el grupo opt-in `test:integration:002:infra` en local (lo ejecuta la CI de la 003); el recorrido manual de `quickstart.md`. Detalle en `specs/004-contratacion/implementation-status.md`.
+
+### Notas de la 005 (estado al 3 de diciembre de 2026)
+
+| Prueba | Estado | Evidencia |
+|---|---|---|
+| PR04 | **APROBADA en local** | `seguimiento/permisos.spec.ts` (cliente, prestador, ajeno, inexistente, sin sesión y origen) y `lecturas.spec.ts` (privacidad). |
+| PR07 | **PARCIAL** | Automatizada: **126 de 126** (14 pruebas × 9 proyectos: Chromium, Firefox y WebKit a 360, 768 y 1366 px) con accesibilidad y teclado; regresión de la 003 y la 004 en Chromium a los tres anchos: 57 de 57. Manual en celular real: PENDIENTE. **La CI no ejecuta Playwright.** |
+| PR09 a PR11 | **APROBADAS en local** | Ver arriba. |
+| PR12 | **APROBADA** | `test/architecture/seguimiento.spec.ts` (7) y las reglas nuevas de `dependency-cruiser`. |
+| PR15 | **PENDIENTE** | 006: los avisos de la 005 solo se registran. |
+| SC-506 | **CUMPLIDO en local** | 120 contrataciones × 20 observaciones: p95 = 86 ms (máximo 149 ms) en la consulta del seguimiento y 20 ms en `cierresPendientes`. |
+
+**Ejecutado (local, PostgreSQL 18 real):** integración de la 005 en 14 suites (81 pruebas); unitarias, de contrato y de arquitectura de la 005, 57 pruebas; regresión de la 004 (15 suites) y de la 003 (26 suites) sobre las 28 migraciones, con **seis suites de integración anteriores actualizadas por D4** (ver `specs/005-finalizacion-conformidad/excepciones.md`); Vitest 285 de 285 y ESLint sin avisos.
+
+**Lo no verificado o con reservas:** la CI de GitHub Actions de la 005 (flujo escrito, no ejecutado); las suites de contrato e integración de la 001 y la 002, que necesitan su propia infraestructura y no se ejecutaron; el recorrido manual de `quickstart.md` y la prueba en celular real. En una pasada completa de las 14 suites de integración, una ronda de `concurrencia.spec.ts` recibió un error 5xx por no obtener conexión a la base de datos mientras la máquina estaba saturada; **repetida aislada, pasa 6 de 6, y con la configuración de la CI (`--maxWorkers=2`) las 14 suites de la 005 (81 pruebas) pasan**. Causa: agotamiento del pool de conexiones por saturación de PostgreSQL (503 reintentable y sin pérdida de integridad, comprobado con 600 peticiones bajo carga artificial). Detalle en `specs/005-finalizacion-conformidad/implementation-status.md`.
 
 ## 3. Datos y entornos
 

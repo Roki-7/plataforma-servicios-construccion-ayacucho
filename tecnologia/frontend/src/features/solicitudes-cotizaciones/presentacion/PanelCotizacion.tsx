@@ -31,6 +31,6 @@ export function PanelCotizacion({ api, solicitud, alNavegar }: { api: ApiCotizac
     {propia === null && (puedeEnviar
       ? <><p>Aún no cotizaste esta solicitud. Revisa el trabajo y envía una propuesta con tu precio, plazo y condiciones.</p>
         <div className="sol-acciones"><a className="boton boton-primario sol-enlace-boton" href={`/prestador/solicitudes/${solicitud.solicitudId}/cotizar`} onClick={alNavegar}>Enviar cotización</a></div></>
-      : <p className="sol-suave">{solicitud.estado === 'CERRADA' ? 'La solicitud está cerrada y no admite cotizaciones nuevas.' : solicitud.estado === 'CONTRATADA' ? 'La solicitud ya fue contratada y no admite cotizaciones nuevas.' : 'No puedes enviar una cotización nueva a esta solicitud.'}</p>)}
+      : <p className="sol-suave">{solicitud.estado === 'CERRADA' ? 'La solicitud está cerrada y no admite cotizaciones nuevas.' : solicitud.estado === 'CONTRATADA' ? 'La solicitud ya fue contratada y no admite cotizaciones nuevas.' : solicitud.estado === 'COMPLETADA' ? 'La solicitud ya fue completada y no admite cotizaciones nuevas.' : 'No puedes enviar una cotización nueva a esta solicitud.'}</p>)}
   </section>;
 }

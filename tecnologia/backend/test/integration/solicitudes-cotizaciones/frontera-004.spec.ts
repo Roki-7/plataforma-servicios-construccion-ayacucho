@@ -38,7 +38,7 @@ describe('CA-FRO-01 · la composición de la 003 no ofrece selección, aceptaci�
     const operaciones = Object.entries(contrato.paths).flatMap(([ruta, metodos]) => Object.values(metodos).map(o => `${ruta} ${o.operationId}`));
     expect(operaciones.filter(o => prohibido.test(o))).toEqual([]);
     expect(Object.getOwnPropertyNames(ApiCotizacionesVigentes.prototype).sort()).toEqual(['constructor', 'obtenerVigente']);
-    expect(Object.getOwnPropertyNames(ApiSolicitudes.prototype).sort()).toEqual(['bloquearCompartido', 'bloquearExclusivo', 'constructor', 'esClienteDe', 'registrarContratacion', 'resumenes', 'validarClienteYDisponibilidad']);
+    expect(Object.getOwnPropertyNames(ApiSolicitudes.prototype).sort()).toEqual(['bloquearCompartido', 'bloquearExclusivo', 'constructor', 'esClienteDe', 'registrarCompletada', 'registrarContratacion', 'resumenes', 'validarClienteYDisponibilidad']);
   });
   test('la base solo tiene las tres tablas de la 004 y sigue rechazando los estados de cotización que ninguna funcionalidad produce', async () => {
     const tablas = (await e.db.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public'") as { table_name: string }[]).map(t => t.table_name);
@@ -117,12 +117,12 @@ describe('contrato de la 004 (E2): cumplido, y solo lo autorizado', () => {
     const aplicadas = (await e.db.query("SELECT name FROM migrations WHERE name LIKE 'CotizacionesSeleccion%'") as { name: string }[]).map(m => m.name);
     expect(aplicadas).toEqual(['CotizacionesSeleccion1796000000006']);
   });
-  test('la 004 produce SELECCIONADA, NO_SELECCIONADA y CONTRATADA, y sigue sin producir COMPLETADA ni estados de ejecución', async () => {
+  test('la 004 produce SELECCIONADA, NO_SELECCIONADA y CONTRATADA, y no produce estados de ejecución (COMPLETADA es de la 005)', async () => {
     const def = (await e.db.query("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conrelid = 'cotizaciones'::regclass AND contype = 'c'") as { d: string }[]).map(r => r.d).join(' ');
     for (const estado of ['SELECCIONADA', 'NO_SELECCIONADA']) expect(def).toContain(estado);
     for (const estado of ['COMPLETADA', 'EN_EJECUCION']) expect(def).not.toContain(estado);
     const sol = (await e.db.query("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conrelid = 'solicitudes'::regclass AND contype = 'c'") as { d: string }[]).map(r => r.d).join(' ');
     expect(sol).toContain('CONTRATADA');
-    expect(sol).not.toContain('COMPLETADA');
+    expect(sol).not.toContain('EN_EJECUCION');
   });
 });

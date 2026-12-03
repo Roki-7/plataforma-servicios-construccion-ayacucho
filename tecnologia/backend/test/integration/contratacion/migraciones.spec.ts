@@ -48,7 +48,7 @@ afterAll(async () => { if (db?.isInitialized) await db.destroy(); await base?.ce
 describe('migraciones de la 004', () => {
   test('quedan aplicadas en orden después de las tres de la 003', async () => {
     const nombres = (await db.query("SELECT name FROM migrations WHERE name LIKE '%17960000000%' ORDER BY timestamp") as { name: string }[]).map(m => m.name);
-    expect(nombres).toEqual(['Solicitudes1796000000001', 'Cotizaciones1796000000002', 'AvisosNegocio1796000000003', 'Contrataciones1796000000004',
+    expect(nombres.slice(0, 7)).toEqual(['Solicitudes1796000000001', 'Cotizaciones1796000000002', 'AvisosNegocio1796000000003', 'Contrataciones1796000000004',
       'SolicitudesContratada1796000000005', 'CotizacionesSeleccion1796000000006', 'AvisosContratacion1796000000007']);
   });
 
@@ -216,7 +216,7 @@ describe('migraciones de la 004', () => {
     });
   });
 
-  test('son reversibles: deshacer las cuatro restaura el esquema anterior y volver a aplicarlas lo repone', async () => {
+  test('son reversibles: deshacer las cuatro de la 005 y las cuatro de la 004 restaura el esquema anterior y volver a aplicarlas lo repone', async () => {
     const antes = await db.query("SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public'") as { n: number }[];
     // Se vacían las tablas con datos de estas pruebas (la base es descartable) para que las restricciones anteriores puedan restablecerse.
     await db.query('ALTER TABLE contrataciones DISABLE TRIGGER USER');
@@ -236,12 +236,12 @@ describe('migraciones de la 004', () => {
     await db.query('ALTER TABLE cotizaciones DISABLE TRIGGER USER');
     await db.query("UPDATE cotizaciones SET estado='ACTIVA' WHERE estado IN ('SELECCIONADA','NO_SELECCIONADA')");
     await db.query('ALTER TABLE cotizaciones ENABLE TRIGGER USER');
-    for (let i = 0; i < 4; i += 1) await db.undoLastMigration({ transaction: 'each' });
+    for (let i = 0; i < 8; i += 1) await db.undoLastMigration({ transaction: 'each' });
     const sin = (await db.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public'") as { table_name: string }[]).map(t => t.table_name);
     expect(sin).not.toContain('contrataciones');
     expect(sin).toContain('cotizaciones');
     expect(await db.query("SELECT 1 FROM information_schema.columns WHERE table_name='cotizaciones' AND column_name='seleccion_pendiente'")).toHaveLength(0);
-    expect((await db.runMigrations({ transaction: 'each' })).length).toBe(4);
+    expect((await db.runMigrations({ transaction: 'each' })).length).toBe(8);
     const despues = await db.query("SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public'") as { n: number }[];
     expect(despues[0]!.n).toBe(antes[0]!.n);
   }, 120000);
