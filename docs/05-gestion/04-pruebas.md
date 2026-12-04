@@ -30,7 +30,7 @@
 | PR12 | Regla de dependencia: el dominio no importa frameworks ni otros módulos | EQ-05 | 001 | Precedente de arquitectura aplicado también en 002 (ver nota) · **003: APROBADA** (T092): `solicitudes-cotizaciones.spec.ts` sobre el grafo real de los dos módulos, con prueba de sensibilidad |
 | PR13 | Bloqueo de 15 minutos tras 5 intentos fallidos | EQ-04 | 001 | Planificada |
 | PR14 | Enlace de recuperación de un solo uso que vence en 30 minutos | EQ-04 | 001 | Planificada |
-| PR15 | Una falla del proveedor de avisos no deshace la operación y se reintenta | EQ-08 | 004, 006 | Planificada · **004: PENDIENTE** (la 004 solo registra avisos; se verifica con la 006) |
+| PR15 | Una falla del proveedor de avisos no deshace la operación y se reintenta | EQ-08 | 004, 006 | **006: PARCIAL** · integración aprobada en local (`integration/notificaciones/pr15.spec.ts`, 3 pruebas con PostgreSQL y Mailpit reales; recuperación EQ-08 en `recuperacion-eq08.spec.ts`) · **pendiente** el E2E de navegador con SMTP caído (T054), por lo que no se declara cumplida · 004: verificable con la 006 |
 | PR16 | Un cambio de condiciones solo se incorpora con la aceptación de ambas partes | EQ-09 | 009 | Planificada |
 
 El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en la integración continua.
@@ -81,6 +81,21 @@ El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en l
 **Ejecutado (local, PostgreSQL 18 real):** integración de la 005 en 14 suites (81 pruebas); unitarias, de contrato y de arquitectura de la 005, 57 pruebas; regresión de la 004 (15 suites) y de la 003 (26 suites) sobre las 28 migraciones, con **seis suites de integración anteriores actualizadas por D4** (ver `specs/005-finalizacion-conformidad/excepciones.md`); Vitest 285 de 285 y ESLint sin avisos.
 
 **Lo no verificado o con reservas:** la CI de GitHub Actions de la 005 (flujo escrito, no ejecutado); las suites de contrato e integración de la 001 y la 002, que necesitan su propia infraestructura y no se ejecutaron; el recorrido manual de `quickstart.md` y la prueba en celular real. En una pasada completa de las 14 suites de integración, una ronda de `concurrencia.spec.ts` recibió un error 5xx por no obtener conexión a la base de datos mientras la máquina estaba saturada; **repetida aislada, pasa 6 de 6, y con la configuración de la CI (`--maxWorkers=2`) las 14 suites de la 005 (81 pruebas) pasan**. Causa: agotamiento del pool de conexiones por saturación de PostgreSQL (503 reintentable y sin pérdida de integridad, comprobado con 600 peticiones bajo carga artificial). Detalle en `specs/005-finalizacion-conformidad/implementation-status.md`.
+
+### Notas de la 006 (estado al 3 de diciembre de 2026)
+
+| Prueba | Estado | Evidencia |
+|---|---|---|
+| PR04 | **APROBADA en local** | `notificaciones/bandeja.spec.ts`: sin sesión, otra cuenta (404 idéntico al inexistente), origen y datos centinela; matriz en `specs/006-notificaciones/matriz-seguridad.md`. |
+| PR07 | **PARCIAL** | Automatizada: **63 de 63** (7 pruebas × 9 proyectos: Chromium, Firefox y WebKit a 360, 768 y 1366 px) con accesibilidad, teclado, 44 px y zoom al 200 %. En WebKit el indicador de foco de la campana no se comprueba porque ese navegador excluye los enlaces del orden de Tab. Manual en celular real: PENDIENTE. **La CI no ejecuta Playwright.** |
+| PR12 | **APROBADA** | `test/architecture/notificaciones.spec.ts` y la regla nueva `modulos-006-exponen-solo-api-publica` (con prueba de sensibilidad en `dependencias.spec.ts`). |
+| PR15 | **PARCIAL** | Integración (`pr15.spec.ts`, 3) y EQ-08 (`recuperacion-eq08.spec.ts`, 7) aprobadas. **Pendiente:** E2E de navegador con SMTP caído (T054). |
+| SC-601 | **CUMPLIDO en local** | 50 000 avisos (1 000 por cuenta × 50): p95 de 423 ms en la lista, 326 ms en no leídos y 223 ms en el resumen (límite 500 ms). El margen de la lista es estrecho en este equipo. |
+| SC-603 | **CUMPLIDO en local** | Con reloj inyectado, el primer envío tras restablecerse el proveedor ocurre en ≤ 300 s y hay una sola sonda por intervalo. |
+
+**Ejecutado (local, PostgreSQL 18 real, Node 24.15):** integración de la 006 en 8 suites (100 pruebas); unitarias del backend 51 suites (775); arquitectura 6 suites (37); contrato de la 003 a la 006, 9 suites (141); regresión de integración 005 (81), 004 y 003 (ver `specs/006-notificaciones/implementation-status.md`).
+
+**Lo no verificado o con reservas:** la CI de GitHub Actions de la 006 (flujo escrito, no ejecutado); las suites de contrato e integración de la 001 y la 002, que necesitan sus propias bases (puertos 54329 y 54330) y no se pudieron levantar aquí; T054, T057 y la revisión visual manual (T050); el recorrido manual del quickstart.
 
 ## 3. Datos y entornos
 

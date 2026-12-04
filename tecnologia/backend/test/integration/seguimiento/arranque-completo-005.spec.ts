@@ -96,6 +96,7 @@ describe('punto de entrada', () => {
     expect(composicionSolicitada({ COMPOSICION: 'oferta-005' })).toBe('oferta-005');
     expect(composicionSolicitada({ COMPOSICION: 'oferta-004' })).toBe('oferta-004');
     expect(composicionSolicitada({ COMPOSICION: 'oferta-003' })).toBe('oferta-003');
-    expect(() => composicionSolicitada({ COMPOSICION: 'oferta-006' })).toThrow('COMPOSICION no es válida');
+    expect(composicionSolicitada({ COMPOSICION: 'oferta-006' })).toBe('oferta-006');
+    expect(() => composicionSolicitada({ COMPOSICION: 'oferta-007' })).toThrow('COMPOSICION no es válida');
   });
 });

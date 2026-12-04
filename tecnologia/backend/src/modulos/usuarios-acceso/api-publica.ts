@@ -16,3 +16,13 @@ export class ApiUsuariosAcceso implements UsuariosAcceso {
   async exigir(token:string,solicitud:SolicitudAcceso={}){return identidadPublica(await this.evaluar.ejecutar(token,solicitud));}
   async perfilCompartible(token:string){return proyectarPerfilCompartible(await this.consultar.ejecutar(token));}
 }
+
+/**
+ * 006: operación pública estrecha y de solo lectura para la entrega de avisos por correo. La dirección se entrega únicamente al transporte SMTP: quien la consume no la guarda,
+ * no la registra y no la devuelve en ninguna respuesta. La conecta la composición; Notificaciones no importa este módulo.
+ */
+export interface DirectorioDeCuentas { correoDeCuenta(cuentaId: string): Promise<string | null> }
+export class ApiDirectorioDeCuentas implements DirectorioDeCuentas {
+  constructor(private readonly lector: { correoDe(cuentaId: string): Promise<string | null> }) {}
+  correoDeCuenta(cuentaId: string): Promise<string | null> { return this.lector.correoDe(cuentaId); }
+}

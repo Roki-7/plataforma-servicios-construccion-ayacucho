@@ -28,7 +28,7 @@ describe('migraciones de la 003', () => {
     const indicesAntes = await hasta002.query("SELECT indexname, indexdef FROM pg_indexes WHERE schemaname='public' ORDER BY 1") as unknown[];
     await hasta002.destroy();
 
-    expect(await aplicarMigraciones003(base.url)).toBe(11); // siete de la 003 y la 004 más cuatro de la 005
+    expect(await aplicarMigraciones003(base.url)).toBe(12); // siete de la 003 y la 004, cuatro de la 005 y una de la 006
     expect(await aplicarMigraciones003(base.url)).toBe(0);
     db = persistencia003(base.url, persistenciaOferta002, persistenciaOferta003); await db.initialize();
     const despues = await tablas();
@@ -44,7 +44,7 @@ describe('migraciones de la 003', () => {
   });
 
   test('son reversibles: deshacer las siete retira solo sus tablas y funciones, y volver a aplicarlas las restaura', async () => {
-    for (let i = 0; i < 11; i += 1) await db.undoLastMigration({ transaction: 'each' });
+    for (let i = 0; i < 12; i += 1) await db.undoLastMigration({ transaction: 'each' });
     const sin = await tablas();
     for (const t of nuevas) expect(sin).not.toContain(t);
     expect(sin).toContain('prestadores_perfiles');
@@ -52,7 +52,7 @@ describe('migraciones de la 003', () => {
     expect(sin).toContain('avisos_pendientes');
     const funciones = (await db.query("SELECT proname FROM pg_proc WHERE proname LIKE 'solicitudes_%' OR proname LIKE 'cotizaciones_%'") as unknown[]);
     expect(funciones).toEqual([]);
-    expect((await db.runMigrations({ transaction: 'each' })).length).toBe(11);
+    expect((await db.runMigrations({ transaction: 'each' })).length).toBe(12);
     expect((await tablas()).filter(t => nuevas.includes(t)).sort()).toEqual([...nuevas].sort());
   }, 120000);
 });

@@ -27,6 +27,8 @@ export interface OpcionesMontaje004 {
   readonly crear?: typeof crearAplicacionCompleta005;
   /** Opciones de Seguimiento (005): límite de observaciones abiertas. */
   readonly seguimiento?: { readonly limiteDeAbiertas?: number };
+  /** Procesos de envío de correo (001 y 006). Por omisión no arrancan: cada prueba los ejecuta de forma controlada. */
+  readonly worker?: boolean;
 }
 
 /**
@@ -48,7 +50,7 @@ export async function montar004(opciones: OpcionesMontaje004 = {}) {
     const crear = opciones.crear ?? crearAplicacionCompleta004 as unknown as typeof crearAplicacionCompleta005;
     app = await crear(config, { prestadores: { almacen: almacenEnMemoria003() }, solicitudes: { almacen, ...(ahora ? { ahora } : {}) },
       contrataciones: { ...(ahora ? { ahora } : {}), ...(opciones.plazoHoras === undefined ? {} : { plazoHoras: opciones.plazoHoras }) },
-      ...(opciones.crear ? { seguimiento: { ...(ahora ? { ahora } : {}), ...opciones.seguimiento } } : {}), worker: false });
+      ...(opciones.crear ? { seguimiento: { ...(ahora ? { ahora } : {}), ...opciones.seguimiento } } : {}), worker: opciones.worker ?? false });
     const datos: Datos003 = await sembrarDatos003(app, config.origen);
     const http = request(app.app.getHttpServer());
     const tokens = new Map<string, string>();

@@ -10,7 +10,7 @@ export class SmtpNodemailer implements TransporteCorreo {
       ...(config.usuario && config.contrasena ? { auth: { user: config.usuario, pass: config.contrasena } } : {}) });
   }
   async enviar(correo: EnvioCorreo): Promise<void> {
-    try { await this.transporte.sendMail({ from: this.remitente, to: correo.destinatario, subject: correo.asunto, text: correo.texto, messageId: `<${correo.id}@seguridad.invalid>` }); }
+    try { await this.transporte.sendMail({ from: this.remitente, to: correo.destinatario, subject: correo.asunto, text: correo.texto, messageId: correo.messageId ?? `<${correo.id}@seguridad.invalid>`, ...(correo.cabeceras ? { headers: correo.cabeceras } : {}) }); }
     catch { throw dependenciaNoDisponible(); }
   }
   cerrar(): void { this.transporte.close(); }

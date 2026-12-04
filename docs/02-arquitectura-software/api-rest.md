@@ -210,9 +210,23 @@ El arranque completo publica **40 operaciones en un solo monolito NestJS**: las 
 
 **Errores de la 002.** Cuerpo `{ codigo, mensaje, detalles }` con códigos estables: 400 `DATOS_INVALIDOS` y `PROPIEDAD_NO_ADMITIDA`; 401 `NO_AUTENTICADO` o `SESION_NO_VALIDA`; 403 `SIN_PERMISO` u `ORIGEN_NO_ADMITIDO`; 404 `RECURSO_NO_DISPONIBLE` (también para recursos ajenos o no visibles); 409 `VERSION_DESACTUALIZADA`, `CLAVE_IDEMPOTENCIA_REUTILIZADA`, `CONFIRMACION_NO_VALIDA`, `IMPACTO_DESACTUALIZADO` y `NOMBRE_CLASIFICACION_EN_USO`; 413 `CUERPO_DEMASIADO_GRANDE` o `ARCHIVO_DEMASIADO_GRANDE`; 422 reglas de negocio (jerarquía, estado, cuota, formato); 503 `DEPENDENCIA_NO_DISPONIBLE`. Redis caído no produce error: se consulta PostgreSQL.
 
-### Composición de la 001 a la 005 en `/api/v1`
+### Avisos y notificaciones (006)
 
-La composición de la 005 publica **71 operaciones en el mismo monolito**: 17 de la 001, 23 de la 002, 18 de la 003, 7 de la 004 y 6 de la 005. Es **aditiva** respecto de la 004, que publicaba 65: no cambia ninguna ruta anterior y no añade contenedores ni servicios. Evidencia: `arranque-completo-005.spec.ts` y `composicion-contratos.spec.ts`.
+Tres operaciones bajo `/api/v1/avisos`, todas protegidas por el Bearer de la 001 y ninguna pública. Solo lectura y marcado de lectura propia; no hay creación por HTTP (los avisos nacen en el servidor, en la misma transacción que el hecho de negocio). Las respuestas llevan `Cache-Control: no-store`. El contrato es `specs/006-notificaciones/contracts/openapi.json` (espejo idéntico en `tecnologia/backend/contracts/notificaciones.openapi.json`).
+
+| Operación | Propósito | Quién | RF |
+|---|---|---|---|
+| `GET /avisos` | Bandeja propia con filtro `filtro` (`TODOS` o `NO_LEIDOS`), `limite` (1 a 50) y cursor opaco; los que requieren respuesta traen su plazo real | Cuenta autenticada, solo sus avisos | RF35 |
+| `GET /avisos/resumen` | Contador de avisos sin leer (acotado a 1000; la interfaz muestra «99+» desde 100) | Cuenta autenticada | RF35 |
+| `PATCH /avisos/{avisoId}` | Marca un aviso propio como leído (idempotente; `leidoEn` se fija una sola vez) | Cuenta autenticada, solo su aviso | RF35 |
+
+**Códigos de error de la 006:** 400 `DATOS_INVALIDOS`; 401 `NO_AUTENTICADO`; 403 `ORIGEN_NO_ADMITIDO`; 404 `RECURSO_NO_DISPONIBLE` (idéntico para un aviso inexistente y para uno ajeno); 503 `DEPENDENCIA_NO_DISPONIBLE`.
+
+**Entrega por correo.** Independiente de la lectura: un proceso de envío propio (outbox transaccional sobre `avisos_negocio`, sin colas externas) manda un correo genérico, sin datos privados, con 8 intentos y recuperación automática y acotada tras una caída del proveedor (EQ-08). El procedimiento manual `avisos:reencolar` queda como respaldo.
+
+### Composición de la 001 a la 006 en `/api/v1`
+
+La composición de la 006 publica **74 operaciones en el mismo monolito**: las 71 de la 005 más las 3 de la 006. Es **aditiva**: no cambia ninguna ruta anterior ni añade contenedores o servicios. Evidencia: `arranque-completo-006.spec.ts` y `composicion-contratos.spec.ts` de Notificaciones. Lo que sigue describe la composición de la 005, que la 006 conserva: publica **71 operaciones en el mismo monolito**: 17 de la 001, 23 de la 002, 18 de la 003, 7 de la 004 y 6 de la 005. Es **aditiva** respecto de la 004, que publicaba 65: no cambia ninguna ruta anterior y no añade contenedores ni servicios. Evidencia: `arranque-completo-005.spec.ts` y `composicion-contratos.spec.ts`.
 
 #### Composición de la 004
 

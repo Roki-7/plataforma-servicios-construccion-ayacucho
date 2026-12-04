@@ -47,3 +47,11 @@ export interface ContratacionesParaSeguimiento {
   /** Contrataciones en `CIERRE_SOLICITADO`, de la más antigua a la más reciente, hasta `limite` (consulta indexada para 011 y 012). */
   cierresSolicitados(limite: number, tx?: ContextoTransaccion): Promise<readonly CierreSolicitado[]>;
 }
+
+/**
+ * 006: operación pública estrecha y de solo lectura para los avisos que requieren respuesta antes de un vencimiento. Devuelve, por contratación, la fecha límite de las que están
+ * `EN_CONFIRMACION`, son del prestador indicado y tienen el plazo abierto. Las demás no aparecen: ninguna fecha llega a quien no es el prestador de esa contratación.
+ */
+export interface PlazosDeContrataciones {
+  plazosAbiertosParaPrestador(cuentaId: string, contratacionIds?: readonly string[], limite?: number): Promise<ReadonlyMap<string, Date>>;
+}

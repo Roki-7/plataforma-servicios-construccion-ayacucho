@@ -63,7 +63,7 @@ describe('FR-344 / CA-AVI-02 a 04 · los avisos se registran solo en tres casos 
     expect(new Set(todos.map(a => a.tipo))).toEqual(new Set(['SOLICITUD_CAMBIADA', 'SOLICITUD_CERRADA', 'SOLICITUD_DIRIGIDA_PUBLICADA']));
     expect(todos.every(a => a.estado === 'REGISTRADO')).toBe(true);
     expect(new Set(todos.map(a => a.clave_logica)).size).toBe(todos.length);
-    expect(await e.db.query("SELECT 1 FROM information_schema.columns WHERE table_name='avisos_negocio' AND column_name NOT IN ('id','cuenta_destinatario_id','tipo','solicitud_id','version_trabajo','clave_logica','estado','creado_en','contratacion_id','observacion_id')")).toEqual([]);
+    expect(await e.db.query("SELECT 1 FROM information_schema.columns WHERE table_name='avisos_negocio' AND column_name NOT IN ('id','cuenta_destinatario_id','tipo','solicitud_id','version_trabajo','clave_logica','estado','creado_en','contratacion_id','observacion_id','leido_en','entrega_correo','prioridad','intentos_entrega','proximo_intento_en','lease_hasta','enviado_en','recuperaciones','motivo_entrega')")).toEqual([]);
   }, 120000);
 
   test('la base de datos solo admite esos tres tipos de aviso y el estado REGISTRADO: no hay entrega, visualización ni lectura que preparar aquí', async () => {
@@ -73,7 +73,8 @@ describe('FR-344 / CA-AVI-02 a 04 · los avisos se registran solo en tres casos 
     const [estado] = await e.db.query("SELECT pg_get_constraintdef(oid) AS definicion FROM pg_constraint WHERE conrelid='avisos_negocio'::regclass AND contype='c' AND pg_get_constraintdef(oid) LIKE '%estado%'") as { definicion: string }[];
     expect(estado!.definicion).toMatch(/estado = 'REGISTRADO'/);
     const columnas = (await e.db.query("SELECT column_name FROM information_schema.columns WHERE table_name='avisos_negocio'") as { column_name: string }[]).map(c => c.column_name);
-    expect(columnas.filter(c => /entreg|vist|le[ií]d|canal|envi/.test(c))).toEqual([]);
+    // La 003 no prepara entrega ni lectura: las únicas columnas de ese tipo son las que añade la 006 (leido_en, entrega_correo, intentos_entrega, enviado_en, motivo_entrega); ninguna otra.
+    expect(columnas.filter(c => /entreg|vist|le[ií]d|canal|envi/.test(c)).sort()).toEqual(['entrega_correo', 'enviado_en', 'intentos_entrega', 'leido_en', 'motivo_entrega']);
   });
 });
 

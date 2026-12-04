@@ -1,0 +1,711 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Plataforma de Servicios de Construcción — Notificaciones",
+    "version": "1.0.0",
+    "description": "Contrato de diseño aditivo de la funcionalidad 006. Bandeja de avisos propios (lista, resumen y marcado de lectura) sobre los 13 avisos de negocio registrados por 003, 004 y 005. La entrega por correo es interna (proceso periódico) y no tiene operaciones REST; el estado de entrega no se expone. No incluye preferencias, WhatsApp, SMS, push, WebSocket, marketing, chat, avisos por visitas ni «marcar todos». Los componentes compartidos (`IdempotencyKey`, `Origin`, `bearerAuth`) son idénticos a los de las funcionalidades anteriores."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Avisos",
+      "description": "Bandeja de avisos de la persona autenticada."
+    }
+  ],
+  "paths": {
+    "/avisos": {
+      "get": {
+        "tags": [
+          "Avisos"
+        ],
+        "operationId": "listarAvisos006",
+        "summary": "Listar mis avisos",
+        "description": "Solo los avisos de la cuenta autenticada, del más reciente al más antiguo, con cursor. No incluye datos de las partes ni el estado de entrega por correo.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "filtro",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TODOS",
+                "NO_LEIDOS"
+              ],
+              "default": "TODOS"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "description": "Valor opaco devuelto como `siguienteCursor`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de avisos.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/N006CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/N006ListaAvisos"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/N006Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/N006Error401"
+          },
+          "503": {
+            "$ref": "#/components/responses/N006Error503"
+          }
+        }
+      }
+    },
+    "/avisos/resumen": {
+      "get": {
+        "tags": [
+          "Avisos"
+        ],
+        "operationId": "resumirAvisos006",
+        "summary": "Contador y avisos que requieren respuesta",
+        "description": "Contador de no leídos (acotado a 1 000) y hasta 20 avisos con respuesta pendiente antes de un vencimiento, solo del prestador de cada contratación.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resumen.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/N006CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/N006ResumenAvisos"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/N006Error401"
+          },
+          "503": {
+            "$ref": "#/components/responses/N006Error503"
+          }
+        }
+      }
+    },
+    "/avisos/{avisoId}": {
+      "patch": {
+        "tags": [
+          "Avisos"
+        ],
+        "operationId": "marcarAvisoLeido006",
+        "summary": "Marcar un aviso como leído",
+        "description": "Idempotente: repetirlo devuelve el aviso con su fecha de lectura original. No cambia ningún dato de entrega. Un aviso leído no vuelve a no leído.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-limite-cuerpo-bytes": 65536,
+        "parameters": [
+          {
+            "name": "avisoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/N006MarcarLeido"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aviso leído.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/N006CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/N006Aviso"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/N006Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/N006Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/N006Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/N006Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/N006Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/N006Error413"
+          },
+          "503": {
+            "$ref": "#/components/responses/N006Error503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token opaco de acceso; no JWT autónomo. Consulta de sesión vigente en PostgreSQL."
+      }
+    },
+    "headers": {
+      "N006CacheControl": {
+        "description": "Siempre `no-store`.",
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      }
+    },
+    "parameters": {
+      "Origin": {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "description": "Cabecera obligatoria en las 13 mutaciones. Ausente:400 CABECERA_REQUERIDA; URI malformada:400 DATOS_INVALIDOS; origen válido distinto del autorizado:403 ORIGEN_NO_ADMITIDO. En pruebas enviar el origen exacto configurado. No se exige en GET.",
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Clave de al menos 128 bits aleatorios, 16–128 caracteres. Misma clave y mismos datos devuelve resultado previo; otros datos: 409. Sin caducidad automática de resultado confirmado en 001.",
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      }
+    },
+    "responses": {
+      "N006Error400": {
+        "description": "Parámetro, cuerpo o cabecera inválidos. No refleja el valor recibido.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/N006CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/N006Error400"
+            }
+          }
+        }
+      },
+      "N006Error401": {
+        "description": "Sesión ausente, vencida o inválida.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/N006CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/N006Error401"
+            }
+          }
+        }
+      },
+      "N006Error403": {
+        "description": "Origen no admitido.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/N006CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/N006Error403"
+            }
+          }
+        }
+      },
+      "N006Error413": {
+        "description": "Cuerpo demasiado grande.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/N006CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/N006Error413"
+            }
+          }
+        }
+      },
+      "N006Error404": {
+        "description": "Aviso inexistente o de otra persona (indistinguibles).",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/N006CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/N006Error404"
+            }
+          }
+        }
+      },
+      "N006Error409": {
+        "description": "Clave de idempotencia reutilizada con otro cuerpo, o conflicto concurrente agotado.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/N006CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/N006Error409"
+            }
+          }
+        }
+      },
+      "N006Error503": {
+        "description": "Dependencia no disponible.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/N006CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/N006Error503"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "N006Aviso": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "avisoId",
+          "tipo",
+          "familia",
+          "titulo",
+          "mensaje",
+          "creadoEn",
+          "leido",
+          "leidoEn",
+          "enlace",
+          "requiereRespuesta"
+        ],
+        "properties": {
+          "avisoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "SOLICITUD_DIRIGIDA_PUBLICADA",
+              "SOLICITUD_CAMBIADA",
+              "SOLICITUD_CERRADA",
+              "SELECCION_RECIBIDA",
+              "CONTRATACION_CONFIRMADA",
+              "SELECCION_RECHAZADA",
+              "SELECCION_VENCIDA",
+              "SELECCION_RETIRADA",
+              "COTIZACION_NO_SELECCIONADA",
+              "CIERRE_SOLICITADO",
+              "CONTRATACION_FINALIZADA",
+              "OBSERVACION_REGISTRADA",
+              "OBSERVACION_ATENDIDA"
+            ]
+          },
+          "familia": {
+            "type": "string",
+            "enum": [
+              "SOLICITUD",
+              "CONTRATACION",
+              "SEGUIMIENTO"
+            ],
+            "description": "Agrupa los tipos para el icono y el filtro visual."
+          },
+          "titulo": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Texto del catálogo. Sin datos de las partes."
+          },
+          "mensaje": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Texto del catálogo. Sin datos de las partes."
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "leido": {
+            "type": "boolean"
+          },
+          "leidoEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "enlace": {
+            "type": "string",
+            "pattern": "^/[a-z0-9/-]+$",
+            "description": "Ruta relativa de WasiMaki. La pantalla de destino valida la participación."
+          },
+          "requiereRespuesta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "venceEn"
+                ],
+                "properties": {
+                  "venceEn": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            ],
+            "description": "Solo en `SELECCION_RECIBIDA` del prestador, con la contratación `EN_CONFIRMACION` y el plazo abierto."
+          }
+        }
+      },
+      "N006ListaAvisos": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "avisos",
+          "siguienteCursor"
+        ],
+        "properties": {
+          "avisos": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/N006Aviso"
+            }
+          },
+          "siguienteCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "N006ResumenAvisos": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "noLeidos",
+          "requierenRespuesta"
+        ],
+        "properties": {
+          "noLeidos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "requierenRespuesta": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/N006Aviso"
+            }
+          }
+        }
+      },
+      "N006MarcarLeido": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "leido"
+        ],
+        "properties": {
+          "leido": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "N006Error400": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "codigo",
+          "mensaje"
+        ],
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "DATOS_INVALIDOS",
+              "CABECERA_REQUERIDA",
+              "PROPIEDAD_NO_ADMITIDA"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "description": "Error 400."
+      },
+      "N006Error401": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "codigo",
+          "mensaje"
+        ],
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "NO_AUTENTICADO",
+              "SESION_NO_VALIDA"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "description": "Error 401."
+      },
+      "N006Error403": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "codigo",
+          "mensaje"
+        ],
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "ORIGEN_NO_ADMITIDO"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "description": "Error 403."
+      },
+      "N006Error404": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "codigo",
+          "mensaje"
+        ],
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "RECURSO_NO_DISPONIBLE"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "description": "Error 404."
+      },
+      "N006Error413": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "codigo",
+          "mensaje"
+        ],
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "CUERPO_DEMASIADO_GRANDE"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "description": "Error 413."
+      },
+      "N006Error409": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "codigo",
+          "mensaje"
+        ],
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "CLAVE_IDEMPOTENCIA_REUTILIZADA",
+              "CONFLICTO_CONCURRENTE"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "description": "Error 409."
+      },
+      "N006Error503": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "codigo",
+          "mensaje"
+        ],
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "DEPENDENCIA_NO_DISPONIBLE"
+            ]
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "description": "Error 503."
+      }
+    }
+  }
+}
