@@ -71,12 +71,13 @@ export async function recorrerConTeclado(page: Page, maximo = 40): Promise<{ sin
   return { sinFoco, paradas, atrapado };
 }
 
-export async function revisar(page: Page, info: TestInfo, nombre: string, paradasMinimas = 1) {
+/** `maximoParadas` (por defecto 40) es el tope del recorrido con Tab: las listas que crecen con los datos de prueba acumulados (p. ej. «Mis contrataciones») necesitan uno mayor, como en las pruebas de la 006. */
+export async function revisar(page: Page, info: TestInfo, nombre: string, paradasMinimas = 1, maximoParadas = 40) {
   await comprobarAncho(page);                                                                      // sin desplazamiento horizontal general
   const h = await auditar(page);
   expect(h.sinNombre, `${nombre}: elementos interactivos sin nombre accesible`).toEqual([]);
   expect(h.contraste, `${nombre}: texto con contraste insuficiente`).toEqual([]);
-  const t = await recorrerConTeclado(page);
+  const t = await recorrerConTeclado(page, maximoParadas);
   expect(t.paradas, `${nombre}: el teclado alcanza los controles`).toBeGreaterThanOrEqual(paradasMinimas);
   expect(t.atrapado, `${nombre}: el foco no debe quedar atrapado`).toBe(false);
   expect(t.sinFoco, `${nombre}: cada parada del teclado muestra su foco`).toEqual([]);

@@ -102,6 +102,8 @@ El orden sigue el proceso del curso: _primero se analizan las necesidades, luego
 | MVP y evolución | [06-mvp-y-evolucion.md](docs/05-gestion/06-mvp-y-evolucion.md) |
 | Guion de exposición y defensa | [07-guion-exposicion-y-defensa.md](docs/05-gestion/07-guion-exposicion-y-defensa.md) |
 | Adopción y capacitación | [08-adopcion-y-capacitacion.md](docs/05-gestion/08-adopcion-y-capacitacion.md) |
+| Guía de validaciones humanas del MVP | [09-guia-validaciones-humanas.md](docs/05-gestion/09-guia-validaciones-humanas.md) |
+| Requisitos previos al despliegue público | [10-requisitos-previos-al-despliegue.md](docs/05-gestion/10-requisitos-previos-al-despliegue.md) |
 | **Trazabilidad** HU → RF → AC/EQ → DA → ADR → módulo → prueba | [trazabilidad.md](docs/trazabilidad.md) |
 
 ## 🧱 3. Estructura del proyecto
@@ -157,7 +159,9 @@ plataforma-construccion-ayacucho/
 │   │   ├── 05-riesgos.md
 │   │   ├── 06-mvp-y-evolucion.md
 │   │   ├── 07-guion-exposicion-y-defensa.md
-│   │   └── 08-adopcion-y-capacitacion.md
+│   │   ├── 08-adopcion-y-capacitacion.md
+│   │   ├── 09-guia-validaciones-humanas.md
+│   │   └── 10-requisitos-previos-al-despliegue.md
 │   │
 │   └── trazabilidad.md                         matriz que une todo lo anterior
 │

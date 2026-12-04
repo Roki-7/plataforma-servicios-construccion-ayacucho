@@ -31,10 +31,25 @@ Las funcionalidades 001 a 006 cubren los **24 requisitos del MVP**.
 |---|---|---|---|
 | 1 | Análisis del sistema | Contexto, actores, HU, RF, atributos, restricciones, drivers, ADR y escenarios | Terminado |
 | 2 | Diseño arquitectónico | Estilo, enfoque, componentes, diseño interno, modelo C4 y diagramas | Terminado |
-| 3 | Base de SDD y acceso | Constitución y funcionalidad 001 | Planificado |
-| 4 | Oferta y demanda | Funcionalidades 002 y 003 | 002 implementada y fusionada. 003 implementada en su rama con evidencia local, **pendiente de revisión y fusión** (CI aprobada sobre `5d512fb`): RF13 y RF18 parciales (E1 y E2), sin entrega de avisos (006) ni contratación (004); PR06 y PR07 manual no verificados (excepciones aprobadas el 2 de diciembre de 2026); sin datos reales hasta aceptar OP-307 |
-| 5 | Contratación | Funcionalidades 004 y 006 (integridad y avisos) | 004 implementada en su rama con evidencia local, **pendiente de commit, revisión y CI**: sin aceptación directa (D-01), avisos solo registrados (006), sin seguimiento más allá del estado (D-03). 006 implementada en su rama con evidencia local (bandeja de avisos, campana y entrega por correo con recuperación automática): **pendiente de commit, revisión y CI**; PR15 solo parcial (falta el E2E con SMTP caído, T054) |
-| 6 | Cierre del MVP | Funcionalidad 005, pruebas de calidad (EQ-01, EQ-04, EQ-09) y exposición | Planificado |
+| 3 | Base de SDD y acceso | Constitución y funcionalidad 001 | Terminado: 001 fusionada en `main` (su cierre llegó con el PR n.º 2) |
+| 4 | Oferta y demanda | Funcionalidades 002 y 003 | 002 fusionada (PR n.º 3, 4 y 5). 003 fusionada (PR n.º 6): RF13 y RF18 siguen **parciales** (E1 y E2) según su especificación; PR06 y PR07 manuales sin ejecutar (excepciones aprobadas el 2 de diciembre de 2026); sin datos reales hasta aceptar OP-307 |
+| 5 | Contratación | Funcionalidades 004 y 006 (integridad y avisos) | 004 fusionada (PR n.º 7): quedan **abiertos** T071 (recorrido manual del quickstart, con avance parcial) y D-01 (aceptación directa). 006 fusionada (PR n.º 9): bandeja, campana y entrega por correo con recuperación automática; tareas abiertas en `specs/006-notificaciones/implementation-status.md` (T032, T050, T053, T067; T054 y T057 se cierran con evidencia en el ciclo de cierre, ver abajo) |
+| 6 | Cierre del MVP | Funcionalidad 005, pruebas de calidad (EQ-01, EQ-04, EQ-09) y exposición | 005 fusionada (PR n.º 8); T053 y T055 de la 005 siguen abiertos (firma del Product Owner y quickstart manual). **Ciclo de cierre y validación del MVP en curso** (rama `cierre-mvp-001-006`): ver §2.1 |
+
+### 2.1 Ciclo de cierre y validación del MVP (001–006)
+
+Autorizado por el Product Owner el 3 de diciembre de 2026, **sin funcionalidades nuevas** (no se inicia la 007 ni la 011). Estado de cada actividad, solo con evidencia:
+
+| Actividad | Estado | Evidencia |
+|---|---|---|
+| T054 · E2E con SMTP caído (PR15 en navegador) | **Evidencia obtenida** en Chromium a 1366 px; sin ejecutar en los otros 8 proyectos (prueba opt-in `E2E_CORREO_CONTENEDOR`, no corre en la CI) | `frontend/test/e2e/notificaciones/smtp-caido.spec.ts`; ver `specs/006-notificaciones/implementation-status.md` |
+| T057 · Respaldo y restauración con avisos (006) | **Evidencia obtenida** (1 prueba, PostgreSQL real, base descartable) | `backend/test/integration/notificaciones/respaldo-restauracion-006.spec.ts` |
+| T055 · Regresión de la 001 a la 005 con la composición nueva | **Completada con evidencia (4 dic. 2026).** CI en GitHub sobre `6995ca1`: 001 n.º 29 (con Playwright de 9 proyectos), 002 n.º 41, 003 n.º 26, 004 n.º 11, 005 n.º 9, 006 n.º 5, todas verdes. Local: 001 contrato 126/126 e integración 129/129; 002 contrato 76/76 e integración 165/165; Playwright 003–006 en `chromium-360` verde; **Playwright 002 en Chromium 360/768/1366: 92 pasadas + 1 repetida tras un 503 de saturación del pool**. Playwright de 002–006 solo corre en local | `specs/006-notificaciones/tasks.md` (T055), registros en `tecnologia/.local/` (ignorados por Git) |
+| Intermitencia de `seguridad-navegador` (Firefox y WebKit) | **Causa medida:** al abrir el enlace la aplicación se recarga completa desde Vite sin empaquetar (113 peticiones; el formulario aparece a los 2,4–4,2 s y una vez a los 12 s, frente a 5 s de espera). Espera de 30 s solo en esa aserción; **15 de 15** repeticiones en `firefox-768`, `webkit-360` y `webkit-1366` | `frontend/test/e2e/usuarios-acceso/seguridad-navegador.spec.ts` |
+| Saturación de PostgreSQL | Pool y espera **configurables** (`DB_POOL_MAX`, `DB_CONNECT_TIMEOUT_MS`) con los mismos valores por defecto; 12 pruebas unitarias | `backend/src/compartido/infraestructura/postgres/data-source.ts`, `docs/05-gestion/10-requisitos-previos-al-despliegue.md` §2 |
+| Requisitos previos al despliegue público | **Documentado** (D1–D11); nada desplegado | `docs/05-gestion/10-requisitos-previos-al-despliegue.md` |
+| Cuentas administrativas | **Mecanismo aprobado como propuesta** (permiso RF39, firma Ed25519, separación firmante/ejecutor, auditoría). **No operativo:** las condiciones previas C1–C5 (dos responsables, custodia de la clave, segundo factor, máximo de dos titulares, revisión trimestral) siguen **pendientes de verificar** | `docs/02-arquitectura-software/cuentas-administrativas.md` |
+| Validaciones humanas (T050, T071, T055 de la 005, PR06/PR07, SC-04) | **Pendientes**: no se declaran aprobadas | `docs/05-gestion/09-guia-validaciones-humanas.md` |
 
 Las fechas de cada sprint se ajustan al calendario del curso.
 

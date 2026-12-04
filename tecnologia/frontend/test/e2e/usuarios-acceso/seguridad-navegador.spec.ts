@@ -42,7 +42,9 @@ test('X-06 credenciales en memoria, cookie exacta y enlace retirado del historia
     externo ||= new URL(req.url()).origin !== 'https://localhost:8443';
   });
   await page.evaluate(url => location.assign(url), enlace);
-  await expect(page.getByLabel('Nueva contraseña', {exact: true})).toBeVisible();
+  // `location.assign` recarga la aplicación completa desde el servidor de desarrollo de Vite (sin empaquetar: ~113 peticiones). Medido en Firefox y WebKit: el formulario aparece a los 2,4–4,2 s y, bajo carga, hasta ~12 s;
+  // con el límite por defecto de 5 s la prueba fallaba de forma intermitente. El tiempo es de arranque de la página, no de la lógica: la aserción no cambia, solo su espera.
+  await expect(page.getByLabel('Nueva contraseña', {exact: true})).toBeVisible({timeout: 30_000});
   expect(new URL(page.url()).hash === '').toBe(true);
   const sonda = await page.evaluate(async () => (await fetch('/api/v1/salud')).status);
   expect(sonda).toBe(200);

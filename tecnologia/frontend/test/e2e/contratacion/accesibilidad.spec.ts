@@ -50,7 +50,8 @@ test('Mis contrataciones y el detalle: lista del prestador con plazo, detalle y 
 
   await entrar(page, 'beto', '/contrataciones', 'Mis contrataciones');
   await expect(page.getByRole('article').first()).toBeVisible();
-  await revisar(page, info, 'contratacion-lista-prestador', 2);
+  // Las cuentas de prueba acumulan contrataciones (cientos): la lista paginada tiene más de 40 paradas legítimas. El detector sigue marcando como atrapado un recorrido que no termina en 250.
+  await revisar(page, info, 'contratacion-lista-prestador', 2, 250);
 
   await page.goto(`/contrataciones/${contratacion.contratacionId}`);
   await expect(page.getByRole('heading', { name: 'Términos aceptados' })).toBeVisible();
@@ -74,7 +75,7 @@ test('Mis contrataciones del cliente y los resultados se anuncian a quien usa le
   await elegirPorApi(request, 'clienteUno', cotizacion.cotizacionId);
   await entrar(page, 'clienteUno', '/contrataciones', 'Mis contrataciones');
   await expect(page.getByRole('article').first()).toBeVisible();
-  await revisar(page, info, 'contratacion-lista-cliente', 2);
+  await revisar(page, info, 'contratacion-lista-cliente', 2, 250);
   // La región de estado existe y se actualiza al resolver una acción (sin recargar la página).
   const tarjeta = page.getByRole('article').first();
   await tarjeta.getByRole('button', { name: 'Retirar selección' }).click();
