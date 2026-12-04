@@ -37,11 +37,11 @@ No se alteraron los productores de avisos de la 003, la 004 ni la 005.
 
 | Id | Tema | Destino |
 |---|---|---|
-| D-601 | E2E de navegador con SMTP caído (T054) | Pendiente; PR15 no se declara cumplida hasta tenerlo |
-| D-602 | Respaldo y restauración con avisos (T057) | Pendiente |
+| D-601 | E2E de navegador con SMTP caído (T054) | **Resuelto** el 3 de diciembre de 2026 (Chromium, 1366 px, opt-in); PR15 verificada en local |
+| D-602 | Respaldo y restauración con avisos (T057) | **Resuelto** el 3 de diciembre de 2026 (`respaldo-restauracion-006.spec.ts`) |
 | D-603 | Revisión visual manual a 360, 768 y 1366 px (T050) y en celular real | Pendiente de una persona; las capturas automáticas están en `tecnologia/.local/evidencia/006/e2e` |
 | D-604 | E2E de sesión vencida y de destino ya no accesible (parte de T053) | Pendiente; sí hay e2e de error con reintento, vacío, paginación y cierre de sesión |
 | D-605 | Correo real por cada uno de los 11 tipos contra Mailpit (T032) | Parcial: un tipo con Mailpit real; el catálogo y las plantillas de los 13 tipos se prueban en unitarias |
 | D-606 | Política de retención de 18 meses | Decisión futura del Product Owner |
 | D-607 | CI de GitHub Actions de la 006 | Escrita (`notificaciones.yml`) y no ejecutada |
-| D-608 | Contrato e integración de la 001 y la 002 | No ejecutables aquí (sus bases 54329 y 54330 no están levantadas) |
+| D-608 | Contrato e integración de la 001 y la 002 | **Resuelto** el 3 de diciembre de 2026: 001 contrato 126/126 e integración 129/129; 002 contrato 76/76 e integración 165/165 (sin las suites `:infra`) |

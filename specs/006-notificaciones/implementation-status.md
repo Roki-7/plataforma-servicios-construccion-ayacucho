@@ -9,7 +9,7 @@ Rama `006-notificaciones` (local, sin publicar). **Todo el trabajo está en el �
 | Base | `main` en `a96118a` (001 a 005 fusionadas) |
 | Operaciones REST | **74** (71 + **3**: `GET /avisos`, `GET /avisos/resumen`, `PATCH /avisos/{avisoId}`); arranque comprobado en `arranque-completo-006.spec.ts` y `composicion-contratos.spec.ts` |
 | Migraciones | **29** (28 + 1: `1796000000012`, módulo Notificaciones); aplicada en el entorno `ayacucho-003-validacion` (1 988 avisos históricos quedan `NO_APLICA`) |
-| Tareas | **67 de 74 verificadas**; 7 abiertas: T032, T050, T053, T054, T055, T057, T067 (ver §4) |
+| Tareas | **70 de 74 verificadas**; 4 abiertas: T032, T050, T053, T067 (ver §4). T054 y T057 se cerraron en el ciclo de cierre del MVP (3 de diciembre de 2026) |
 | Corrección H1 (EQ-08) | Recuperación automática y acotada, en código y con prueba (`recuperacion-eq08.spec.ts`) |
 
 ## 2. Pruebas ejecutadas (resultados reales, local, PostgreSQL 18, Node 24.15)
@@ -40,12 +40,12 @@ Ver `excepciones.md`: aditivos o más estrictos, sin eliminar ni debilitar ningu
 
 ## 4. Limitaciones y pendientes reales
 
-- **T054** (E2E con SMTP caído en navegador): no se ejecutó. **PR15 no se declara cumplida**: hay evidencia de integración (`pr15.spec.ts`) y de EQ-08, no la del navegador.
-- **T057** (respaldo y restauración con avisos): no se ejecutó.
+- **T054** (cerrada, 3 de diciembre de 2026): E2E con el SMTP detenido en Chromium a 1366 px (`smtp-caido.spec.ts`, opt-in). **PR15 se declara verificada en local** (integración, EQ-08 y navegador), sin ejecución en la CI de GitHub ni en Firefox y WebKit.
+- **T057** (cerrada, 3 de diciembre de 2026): `respaldo-restauracion-006.spec.ts`, 1 prueba con PostgreSQL real; ver `tasks.md`.
 - **T050** (revisión visual manual) y celular real: sin hacer; solo capturas automáticas.
 - **T053** (parcial): faltan los e2e de sesión vencida y de destino ya no accesible.
 - **T032** (parcial): un tipo con Mailpit real; los 13 tipos se prueban en unitarias.
-- **T055** (parcial): 003 a 006 verificadas; el contrato y la integración de la 001 y la 002 **no se pudieron ejecutar** porque sus bases (54329 y 54330) no están levantadas (16 suites de contrato fallan con conexión rechazada).
+- **T055** (**cerrada**, 4 de diciembre de 2026): GitHub Actions sobre `6995ca1` (001, 002, 003, 004, 005 y 006 en verde) más las ejecuciones locales del ciclo; Playwright 002 en Chromium 360/768/1366: 92 pasadas + 1 repetida y pasada tras un 503 de saturación del pool (`DB_POOL_MAX=12`). Playwright de 002–006 no corre en GitHub Actions. Detalle en `tasks.md`.
 - **T067** (parcial): quedan **80 bases temporales `ayacucho_003_test_*`** en el servidor de validación, restos de suites interrumpidas o cortadas por tiempo de toda la sesión. No se borraron; las decide el Product Owner.
 - **CI** (`notificaciones.yml`, `contratacion.yml`, `finalizacion.yml`): escritos y comprobados por pruebas de aislamiento; **no ejecutados en GitHub Actions**.
 - **Revisión de seguridad humana** (T058): la matriz tiene evidencia automática por cada fila; no la revisó una persona distinta de quien implementó.

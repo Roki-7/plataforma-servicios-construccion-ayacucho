@@ -30,7 +30,7 @@
 | PR12 | Regla de dependencia: el dominio no importa frameworks ni otros módulos | EQ-05 | 001 | Precedente de arquitectura aplicado también en 002 (ver nota) · **003: APROBADA** (T092): `solicitudes-cotizaciones.spec.ts` sobre el grafo real de los dos módulos, con prueba de sensibilidad |
 | PR13 | Bloqueo de 15 minutos tras 5 intentos fallidos | EQ-04 | 001 | Planificada |
 | PR14 | Enlace de recuperación de un solo uso que vence en 30 minutos | EQ-04 | 001 | Planificada |
-| PR15 | Una falla del proveedor de avisos no deshace la operación y se reintenta | EQ-08 | 004, 006 | **006: PARCIAL** · integración aprobada en local (`integration/notificaciones/pr15.spec.ts`, 3 pruebas con PostgreSQL y Mailpit reales; recuperación EQ-08 en `recuperacion-eq08.spec.ts`) · **pendiente** el E2E de navegador con SMTP caído (T054), por lo que no se declara cumplida · 004: verificable con la 006 |
+| PR15 | Una falla del proveedor de avisos no deshace la operación y se reintenta | EQ-08 | 004, 006 | **006: VERIFICADA en local** (3 de diciembre de 2026) · integración (`integration/notificaciones/pr15.spec.ts`, 3 pruebas con PostgreSQL y Mailpit reales), recuperación EQ-08 (`recuperacion-eq08.spec.ts`, 7) y **E2E de navegador con el SMTP detenido** (`e2e/notificaciones/smtp-caido.spec.ts`, T054: contratación completada por la interfaz, avisos visibles y un único correo al volver el proveedor; ejecutado en Chromium a 1366 px, prueba opt-in que no corre en la CI) · 004: verificable con la 006 |
 | PR16 | Un cambio de condiciones solo se incorpora con la aceptación de ambas partes | EQ-09 | 009 | Planificada |
 
 El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en la integración continua.
@@ -52,7 +52,7 @@ El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en l
 | PR12 | **APROBADA** | `tecnologia/backend/test/architecture/solicitudes-cotizaciones.spec.ts` (11 pruebas, con sensibilidad) en la CI de 003. |
 | OP-301 a OP-304 | **APROBADAS en local** | Respaldo, restauración y conciliación con datos ficticios (T096 a T100). OP-307 (uso con datos reales): pendiente de aceptación del Product Owner. |
 
-- **Pendientes, separados de lo ejecutado.** Integración continua de las pruebas de 002; PR07 en celular físico; PR15 (004 a 006); PR11 para las transiciones de la 005; PR05 y PR08 (007); PR06 (003).
+- **Pendientes, separados de lo ejecutado.** Integración continua de las pruebas de 002; PR07 en celular físico; PR15 ya verificada en local con la 006 (sin CI de GitHub); PR11 para las transiciones de la 005; PR05 y PR08 (007); PR06 (003).
 
 ### Notas de la 004 (estado al 2 de diciembre de 2026)
 
@@ -62,7 +62,7 @@ El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en l
 | PR07 | **PARCIAL** | Automatizada: 72 de 72 en los nueve proyectos (Chromium, Firefox y WebKit a 360, 768 y 1366 px) con accesibilidad y teclado. Manual en celular real: PENDIENTE. **La CI no ejecuta Playwright.** |
 | PR09 a PR11 | **APROBADAS en local** | Ver arriba. |
 | PR12 | **APROBADA** | `test/architecture/contratacion.spec.ts` y las reglas de `dependency-cruiser`. |
-| PR15 | **PENDIENTE** | 006. |
+| PR15 | **VERIFICADA con la 006** | Ver la fila PR15 del catálogo y la sección de la 006. |
 | SC-407 | **CUMPLIDO en local** | p95 máximo 83 ms con 120 contrataciones, medido por HTTP real. |
 
 **Lo no verificado:** la CI de GitHub Actions de la 004 (flujo escrito, no ejecutado); el grupo opt-in `test:integration:002:infra` en local (lo ejecuta la CI de la 003); el recorrido manual de `quickstart.md`. Detalle en `specs/004-contratacion/implementation-status.md`.
@@ -75,7 +75,7 @@ El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en l
 | PR07 | **PARCIAL** | Automatizada: **126 de 126** (14 pruebas × 9 proyectos: Chromium, Firefox y WebKit a 360, 768 y 1366 px) con accesibilidad y teclado; regresión de la 003 y la 004 en Chromium a los tres anchos: 57 de 57. Manual en celular real: PENDIENTE. **La CI no ejecuta Playwright.** |
 | PR09 a PR11 | **APROBADAS en local** | Ver arriba. |
 | PR12 | **APROBADA** | `test/architecture/seguimiento.spec.ts` (7) y las reglas nuevas de `dependency-cruiser`. |
-| PR15 | **PENDIENTE** | 006: los avisos de la 005 solo se registran. |
+| PR15 | **VERIFICADA con la 006** | Los avisos de la 005 se entregan desde la 006 (outbox con recuperación EQ-08); ver la sección de la 006. |
 | SC-506 | **CUMPLIDO en local** | 120 contrataciones × 20 observaciones: p95 = 86 ms (máximo 149 ms) en la consulta del seguimiento y 20 ms en `cierresPendientes`. |
 
 **Ejecutado (local, PostgreSQL 18 real):** integración de la 005 en 14 suites (81 pruebas); unitarias, de contrato y de arquitectura de la 005, 57 pruebas; regresión de la 004 (15 suites) y de la 003 (26 suites) sobre las 28 migraciones, con **seis suites de integración anteriores actualizadas por D4** (ver `specs/005-finalizacion-conformidad/excepciones.md`); Vitest 285 de 285 y ESLint sin avisos.
@@ -89,7 +89,7 @@ El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en l
 | PR04 | **APROBADA en local** | `notificaciones/bandeja.spec.ts`: sin sesión, otra cuenta (404 idéntico al inexistente), origen y datos centinela; matriz en `specs/006-notificaciones/matriz-seguridad.md`. |
 | PR07 | **PARCIAL** | Automatizada: **63 de 63** (7 pruebas × 9 proyectos: Chromium, Firefox y WebKit a 360, 768 y 1366 px) con accesibilidad, teclado, 44 px y zoom al 200 %. En WebKit el indicador de foco de la campana no se comprueba porque ese navegador excluye los enlaces del orden de Tab. Manual en celular real: PENDIENTE. **La CI no ejecuta Playwright.** |
 | PR12 | **APROBADA** | `test/architecture/notificaciones.spec.ts` y la regla nueva `modulos-006-exponen-solo-api-publica` (con prueba de sensibilidad en `dependencias.spec.ts`). |
-| PR15 | **PARCIAL** | Integración (`pr15.spec.ts`, 3) y EQ-08 (`recuperacion-eq08.spec.ts`, 7) aprobadas. **Pendiente:** E2E de navegador con SMTP caído (T054). |
+| PR15 | **VERIFICADA en local** | Integración (`pr15.spec.ts`, 3), EQ-08 (`recuperacion-eq08.spec.ts`, 7) y E2E con SMTP detenido (`smtp-caido.spec.ts`, 1; Chromium 1366 px). Alcance: entorno local con Mailpit; sin ejecución en la CI de GitHub ni en Firefox y WebKit. |
 | SC-601 | **CUMPLIDO en local** | 50 000 avisos (1 000 por cuenta × 50): p95 de 423 ms en la lista, 326 ms en no leídos y 223 ms en el resumen (límite 500 ms). El margen de la lista es estrecho en este equipo. |
 | SC-603 | **CUMPLIDO en local** | Con reloj inyectado, el primer envío tras restablecerse el proveedor ocurre en ≤ 300 s y hay una sola sonda por intervalo. |
 
