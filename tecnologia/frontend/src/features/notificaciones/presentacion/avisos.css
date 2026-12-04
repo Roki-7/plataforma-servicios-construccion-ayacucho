@@ -28,7 +28,9 @@
 
 /* 360 px: botones a todo el ancho; la barra superior admite una segunda fila para no desbordar con texto ampliado al 200 % (marca, campana y botón Menú) */
 @media (max-width: 47.99rem) {
-  .app-lateral .app-marca { flex-wrap: wrap; row-gap: .5rem; }
+  /* La marca, la campana y el botón «Menú» caben en una fila a 360 px con el texto normal (el título cede hasta 6 rem); con el texto ampliado no caben y pasan a una segunda fila. */
+  .app-lateral .app-marca { flex-wrap: wrap; gap: .5rem; row-gap: .5rem; }
+  .app-lateral .app-marca .app-marca-texto { flex: 1 1 6rem; min-width: 0; }
   .app-lateral .app-marca h1 { min-width: 0; }
   .avi-acciones { flex-direction: column; align-items: stretch; }
   .avi-acciones .boton, .avi-mas .boton { width: 100%; }

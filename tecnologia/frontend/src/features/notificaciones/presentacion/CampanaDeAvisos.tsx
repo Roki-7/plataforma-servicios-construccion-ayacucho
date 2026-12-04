@@ -24,6 +24,7 @@ export function CampanaDeAvisos({ estado, alNavegar, actual }: { readonly estado
       </svg>
       {contador && <span className="app-campana-contador" aria-hidden="true">{contador}</span>}
     </a>
-    <span className="sol-solo-lectores" role="status" aria-live="polite">{anuncio}</span>
+    {/* Región en vivo sin `role="status"`: las pantallas de las funcionalidades 001 a 005 ya muestran su propio mensaje con ese rol y lo localizan como único de la página. */}
+    <span className="sol-solo-lectores" data-anuncio-avisos="" aria-live="polite" aria-atomic="true">{anuncio}</span>
   </>;
 }

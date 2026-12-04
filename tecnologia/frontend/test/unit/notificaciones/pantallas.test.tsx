@@ -126,7 +126,7 @@ test('un aviso nuevo se anuncia una sola vez sin mover el foco', async () => {
   render(<CampanaDeAvisos estado={estado} alNavegar={navegar} actual={false} />);
   estado.iniciar(); await waitFor(() => expect(screen.getByRole('link', { name: 'Avisos, ninguno sin leer' })).toBeInTheDocument());
   n = 2; await act(async () => { await estado.refrescar(); });
-  expect(screen.getByRole('status')).toHaveTextContent('Tienes 2 avisos nuevos.'); expect(document.activeElement).toBe(document.body); estado.detener();
+  const region = document.querySelector('[data-anuncio-avisos]'); expect(region).toHaveAttribute('aria-live', 'polite'); expect(region).not.toHaveAttribute('role'); expect(region).toHaveTextContent('Tienes 2 avisos nuevos.'); expect(document.activeElement).toBe(document.body); estado.detener();
 });
 
 test('un título con etiquetas se muestra como texto, sin crear elementos, y un destino ajeno o peligroso lleva a la bandeja (T048)', async () => {
