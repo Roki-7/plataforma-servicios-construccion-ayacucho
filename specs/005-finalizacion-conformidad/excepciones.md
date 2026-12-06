@@ -49,4 +49,4 @@ T071, PR15, D-01 y los demás pendientes de la 004 **no se modifican ni se decla
 
 ## Criterios no satisfechos
 
-Ninguno. Limitaciones declaradas (no son criterios incumplidos): la integración continua de la 005 está escrita pero no se ha ejecutado en GitHub Actions; Playwright no corre en CI; no hubo prueba manual en un celular físico; las suites de contrato e integración de la 001 y la 002 necesitan su propia infraestructura (puertos 54329, 54330 y 3910), que no estaba levantada, y no se ejecutaron; y la base de validación integrada (`ayacucho-003-validacion`) fue migrada a 28 migraciones (aditivas, con respaldo previo) y contiene datos de las pruebas de interfaz.
+T053 sigue pendiente de la revisión firmada de seguridad y accesibilidad. T055 espera el recorrido humano o la aceptación escrita de su equivalencia automática. La prueba en celular físico sigue pendiente. La evidencia local de la 005 corresponde al entorno de 28 migraciones y datos ficticios. T055 de la 006 registra las ejecuciones alojadas posteriores sobre `6995ca1`. [Estado de implementación](implementation-status.md).

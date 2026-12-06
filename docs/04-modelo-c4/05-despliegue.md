@@ -2,7 +2,7 @@
 
 > **Proyecto:** Plataforma web para la búsqueda y contratación de servicios de construcción civil en Ayacucho.  
 > **Modelo:** C4 · vista complementaria de despliegue.  
-> **Estado:** entorno de producción propuesto; el proveedor de nube se elegirá al implementar.
+> **Estado:** vista lógica del despliegue propuesto. El destino indicado es Azure con `wasimaki-ayacucho.com`. [Ruta de preparación y requisitos de publicación](../05-gestion/10-requisitos-previos-al-despliegue.md#4-ruta-de-preparación-para-azure).
 
 ## 1. Objetivo
 
@@ -20,7 +20,7 @@ Mostrar en qué nodos se ejecutan los contenedores del nivel 2 y cómo llega una
 |---|---|---|
 | Dispositivo del usuario | Navegador web en celular, tableta o computadora. | La aplicación es responsive (RC01). |
 | CDN · hosting estático | Archivos de la aplicación web generados por Vite. | Entrega rápida y económica de archivos que no cambian. |
-| Servidor en la nube · Docker | API de la plataforma y proceso de avisos, desde la misma imagen. | Un solo despliegue del monolito modular (ADR-001). La API puede tener varias réplicas detrás de un proxy HTTPS. |
+| Servidor en la nube · Docker | Monolito modular con API y proceso de avisos, desde la misma imagen. | La composición 006 arranca el proceso de avisos dentro de la API. El escalado se valida con los trabajos periódicos activos. |
 | Servicios gestionados | PostgreSQL, Redis y almacenamiento de objetos. | Respaldos y mantenimiento a cargo del proveedor. En la 002: PostgreSQL es la fuente de verdad y lleva la auditoría y la revisión durable; Redis es una caché de lectura con respaldo en PostgreSQL; el almacenamiento de objetos guarda las fotografías en un **bucket privado** de acceso exclusivo del backend. |
 | GitHub | Repositorio, GitHub Actions y registro de imágenes. | Cada cambio ejecuta las pruebas y construye la imagen antes de desplegarse. |
 
@@ -32,7 +32,7 @@ Mostrar en qué nodos se ejecutan los contenedores del nivel 2 y cómo llega una
 | Navegador | API | HTTPS con JSON | API REST (RC06). |
 | API | PostgreSQL · Redis · objetos | SQL · Redis · HTTPS | Red privada del proveedor. Redis tiene tiempo de espera acotado y, si falla, la API consulta PostgreSQL. |
 | API | IA y mapas | HTTPS | Tiempo límite de 8 s y alternativa manual (ADR-007). |
-| Proceso de avisos | Notificaciones | HTTPS | Reintentos a 1, 5, 15, 60 y 240 minutos (ADR-009). |
+| Proceso de avisos | Proveedor de correo | SMTP con TLS | La 006 envía y reintenta desde el monolito (ADR-009). |
 
 ### Entorno de validación local de la 002
 

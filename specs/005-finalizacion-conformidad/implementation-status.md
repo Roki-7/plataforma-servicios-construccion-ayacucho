@@ -1,6 +1,6 @@
 # Estado de implementación · 005 Finalización y conformidad
 
-Rama `005-finalizacion-conformidad` (local, sin publicar). **Todo el trabajo está en el árbol de trabajo, sin `add`, sin commit, sin push y sin Pull Request**: los hace la persona responsable del repositorio. Fecha de este informe: 2026-12-03. Evidencia bruta en `tecnologia/.local/evidencia/005/` (ignorada por Git).
+**Actualización del 5 de diciembre de 2026.** La 005 está fusionada en el PR #8 (`a96118a`). T055 de la 006 registra CI de 005 n.º 9 sobre `6995ca1`. Quedan pendientes T053 (lista firmada de seguridad y accesibilidad) y T055 (recorrido o aceptación escrita de su equivalencia). La evidencia de las secciones siguientes corresponde al corte de implementación del 3 de diciembre y está en `tecnologia/.local/evidencia/005/`. [Equivalencia del quickstart](evidencia/equivalencia-quickstart.md).
 
 ## 1. Línea base y resultado
 

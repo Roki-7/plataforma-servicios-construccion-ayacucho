@@ -34,7 +34,7 @@ Las funcionalidades 001 a 006 cubren los **24 requisitos del MVP**.
 | 3 | Base de SDD y acceso | Constitución y funcionalidad 001 | Terminado: 001 fusionada en `main` (su cierre llegó con el PR n.º 2) |
 | 4 | Oferta y demanda | Funcionalidades 002 y 003 | 002 fusionada (PR n.º 3, 4 y 5). 003 fusionada (PR n.º 6): RF13 y RF18 siguen **parciales** (E1 y E2) según su especificación; PR06 y PR07 manuales sin ejecutar (excepciones aprobadas el 2 de diciembre de 2026); sin datos reales hasta aceptar OP-307 |
 | 5 | Contratación | Funcionalidades 004 y 006 (integridad y avisos) | 004 fusionada (PR n.º 7); T071 sigue abierta y D-01 es un diferimiento funcional. 006 fusionada (PR n.º 9); PR15 verificada localmente y T067 cerrada por D-609 y D-610. [Acta de cierre de T067](../../specs/006-notificaciones/evidencia/cierre-t067.md). |
-| 6 | Cierre del MVP | Funcionalidad 005, pruebas de calidad (EQ-01, EQ-04, EQ-09) y exposición | 005 fusionada (PR n.º 8); T053 y T055 de la 005 siguen abiertos (firma del Product Owner y quickstart manual). **Ciclo de cierre y validación del MVP en curso** (rama `cierre-mvp-001-006`): ver §2.1 |
+| 6 | Cierre del MVP | Funcionalidad 005, pruebas de calidad y exposición | 005 fusionada (PR n.º 8). T053 y T055 esperan la firma y la revisión del quickstart o aceptación expresa de su equivalencia. El PR n.º 10 (`e71832e`) integró el ciclo descrito en §2.1. La publicación sigue pendiente de D1–D11. |
 
 ### 2.1 Ciclo de cierre y validación del MVP (001–006)
 
@@ -48,9 +48,9 @@ Autorizado por el Product Owner el 3 de diciembre de 2026, **sin funcionalidades
 | Intermitencia de `seguridad-navegador` (Firefox y WebKit) | **Causa medida:** al abrir el enlace la aplicación se recarga completa desde Vite sin empaquetar (113 peticiones; el formulario aparece a los 2,4–4,2 s y una vez a los 12 s, frente a 5 s de espera). Espera de 30 s solo en esa aserción; **15 de 15** repeticiones en `firefox-768`, `webkit-360` y `webkit-1366` | `frontend/test/e2e/usuarios-acceso/seguridad-navegador.spec.ts` |
 | Saturación de PostgreSQL | Pool y espera **configurables** (`DB_POOL_MAX`, `DB_CONNECT_TIMEOUT_MS`) con los mismos valores por defecto; 12 pruebas unitarias | `backend/src/compartido/infraestructura/postgres/data-source.ts`, `docs/05-gestion/10-requisitos-previos-al-despliegue.md` §2 |
 | T067 · Evidencia final de la 006 | **Cerrada por excepción.** 37 bases conservadas (D-609) y recuento R1 aceptado con reservas (D-610). R2 carece de línea base histórica. | [Inventario](12-inventario-bases-temporales-t067.md) · [Matriz R1](13-matriz-recuento-r1-t067.md) |
-| Requisitos previos al despliegue público | **Documentado** (D1–D11); nada desplegado | `docs/05-gestion/10-requisitos-previos-al-despliegue.md` |
+| Requisitos previos al despliegue público | Azure y `wasimaki-ayacucho.com` son el destino indicado. Región, servicios, DNS, ensayos y autorización siguen pendientes. | [Requisitos y ruta a Azure](10-requisitos-previos-al-despliegue.md) |
 | Cuentas administrativas | **Mecanismo aprobado como propuesta** (permiso RF39, firma Ed25519, separación firmante/ejecutor, auditoría). **No operativo:** las condiciones previas C1–C5 (dos responsables, custodia de la clave, segundo factor, máximo de dos titulares, revisión trimestral) siguen **pendientes de verificar** | `docs/02-arquitectura-software/cuentas-administrativas.md` |
-| Validaciones humanas (T050, T071, T055 de la 005, PR06/PR07, SC-04) | **Pendientes**: no se declaran aprobadas | `docs/05-gestion/09-guia-validaciones-humanas.md` |
+| Validaciones humanas | 002 SC-04 y 003 PR06/PR07 manual pendientes. 003 T116 requiere cerrar su revisión. 004 T071 tiene avance parcial. 005 T053 y T055 pendientes. 006 T050 conserva reservas y T058 requiere revisión y firma. | [Guía de validaciones](09-guia-validaciones-humanas.md) |
 
 Las fechas de cada sprint se ajustan al calendario del curso.
 

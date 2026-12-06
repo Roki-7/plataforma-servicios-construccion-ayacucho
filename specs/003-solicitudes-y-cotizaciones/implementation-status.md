@@ -1,6 +1,6 @@
 # Estado de implementación — 003 Solicitudes y cotizaciones
 
-Documento vivo de la funcionalidad 003. Se actualiza con cada fase. Datos ficticios; no contiene secretos.
+**Actualización del 5 de diciembre de 2026.** El historial local confirma la fusión del PR #6 en `ee21ef2`. T116 sigue abierta hasta documentar en conjunto la revisión independiente, la revisión del PR por el PO y los checks del SHA revisado. §29 recoge el resultado comunicado para `5d512fb`. T103/PR07 manual y PR06/SC-302 continúan diferidos por las excepciones aprobadas, con sus plazos. OP-307 es un requisito pendiente para datos reales. [Excepciones aprobadas](excepciones.md).
 
 ## 1. Línea base
 

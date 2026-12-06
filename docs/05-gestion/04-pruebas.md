@@ -52,7 +52,7 @@ El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en l
 | PR12 | **APROBADA** | `tecnologia/backend/test/architecture/solicitudes-cotizaciones.spec.ts` (11 pruebas, con sensibilidad) en la CI de 003. |
 | OP-301 a OP-304 | **APROBADAS en local** | Respaldo, restauración y conciliación con datos ficticios (T096 a T100). OP-307 (uso con datos reales): pendiente de aceptación del Product Owner. |
 
-- **Pendientes, separados de lo ejecutado.** Integración continua de las pruebas de 002; PR07 en celular físico; PR15 ya verificada en local con la 006 (sin CI de GitHub); PR11 para las transiciones de la 005; PR05 y PR08 (007); PR06 (003).
+- **Pendientes de 003.** PR06 (cinco participantes), PR07 manual en computadora y celular físico y T116. El resultado del respaldo local se revisa antes de aceptar OP-307 para datos reales. PR05 y PR08 pertenecen a 007.
 
 ### Notas de la 004 (estado al 2 de diciembre de 2026)
 
@@ -65,7 +65,7 @@ El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en l
 | PR15 | **VERIFICADA con la 006** | Ver la fila PR15 del catálogo y la sección de la 006. |
 | SC-407 | **CUMPLIDO en local** | p95 máximo 83 ms con 120 contrataciones, medido por HTTP real. |
 
-**Lo no verificado:** la CI de GitHub Actions de la 004 (flujo escrito, no ejecutado); el grupo opt-in `test:integration:002:infra` en local (lo ejecuta la CI de la 003); el recorrido manual de `quickstart.md`. Detalle en `specs/004-contratacion/implementation-status.md`.
+**Pendientes de 004.** T071 manual y el diferimiento D-01 de aceptación directa. T055 de la 006 registra CI de 004 n.º 11 en `6995ca1`. [Estado de 004](../../specs/004-contratacion/implementation-status.md).
 
 ### Notas de la 005 (estado al 3 de diciembre de 2026)
 
@@ -80,7 +80,7 @@ El estado cambia a **Ejecutada** cuando la prueba está automatizada y pasa en l
 
 **Ejecutado (local, PostgreSQL 18 real):** integración de la 005 en 14 suites (81 pruebas); unitarias, de contrato y de arquitectura de la 005, 57 pruebas; regresión de la 004 (15 suites) y de la 003 (26 suites) sobre las 28 migraciones, con **seis suites de integración anteriores actualizadas por D4** (ver `specs/005-finalizacion-conformidad/excepciones.md`); Vitest 285 de 285 y ESLint sin avisos.
 
-**Lo no verificado o con reservas:** la CI de GitHub Actions de la 005 (flujo escrito, no ejecutado); las suites de contrato e integración de la 001 y la 002, que necesitan su propia infraestructura y no se ejecutaron; el recorrido manual de `quickstart.md` y la prueba en celular real. En una pasada completa de las 14 suites de integración, una ronda de `concurrencia.spec.ts` recibió un error 5xx por no obtener conexión a la base de datos mientras la máquina estaba saturada; **repetida aislada, pasa 6 de 6, y con la configuración de la CI (`--maxWorkers=2`) las 14 suites de la 005 (81 pruebas) pasan**. Causa: agotamiento del pool de conexiones por saturación de PostgreSQL (503 reintentable y sin pérdida de integridad, comprobado con 600 peticiones bajo carga artificial). Detalle en `specs/005-finalizacion-conformidad/implementation-status.md`.
+**Pendientes y reservas de 005.** T053 (firma), T055 (recorrido o aceptación de equivalencia) y celular físico. En una pasada de integración, `concurrencia.spec.ts` recibió un 5xx al agotar el pool. La repetición aislada pasó 6/6 y las 14 suites con `--maxWorkers=2` pasaron 81/81. T055 de la 006 registra CI de 005 n.º 9 en `6995ca1`. [Estado de 005](../../specs/005-finalizacion-conformidad/implementation-status.md).
 
 ### Notas de la 006 (estado al 5 de diciembre de 2026)
 
