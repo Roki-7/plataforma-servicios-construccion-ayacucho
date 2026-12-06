@@ -49,7 +49,7 @@ Un valor fuera de rango o no entero **hace fallar el arranque** con un mensaje c
 
 ## 3. Lo que puede esperar mientras se desarrolla otro módulo
 
-T032 y T053 (006, cobertura parcial), T067 (80 bases temporales `ayacucho_003_test_*`, que decide el PO), T053 y T055 de la 005, T071 y D-01 de la 004, y los avisos históricos sin envío. Ninguno bloquea el desarrollo, pero **D8** sí debe cerrarse o aceptarse por escrito antes de usuarios reales.
+T032, T053, T054 y T057 de la 006 tienen evidencia local. T067 cerró por D-609 y D-610 con el recuento histórico R1 aceptado con reservas. T050 conserva reservas y T058 requiere firma. La entrega retroactiva de avisos históricos y la aceptación directa de D-01 en la 004 son diferimientos de alcance. [Estado de la 006](../../specs/006-notificaciones/implementation-status.md) · [Acta de T067](../../specs/006-notificaciones/evidencia/cierre-t067.md).
 
 ---
 

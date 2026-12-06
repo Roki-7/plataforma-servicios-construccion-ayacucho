@@ -14,7 +14,7 @@ Tiempo total estimado: **60–75 minutos**, en tres bloques que puede hacer por 
 
 ## Bloque A · Pantallas y campana de avisos (006, T050) — 20 minutos
 
-Qué se cierra: **T050** (revisión visual de la 006). El quickstart de referencia es `specs/006-notificaciones/quickstart.md`, secciones 2, 4 y 7.
+Qué se cierra: **T050** (revisión visual de la 006). *Estado al 5 de diciembre de 2026: el PO declaró una revisión visual a 390, 768 y 1366 px; T050 se cerró con reservas (sin 360 px humano ni celular físico; ver `implementation-status.md` §4). Este bloque sigue siendo el guion para ampliarla.* El quickstart de referencia es `specs/006-notificaciones/quickstart.md`, secciones 2, 4 y 7.
 
 | # | Como… | Hacer | Debe verse | ✔/✘ y nota |
 |---|---|---|---|---|
