@@ -26,10 +26,23 @@ describe('workflow de la 006', () => {
     expect(notificaciones).toContain('--testPathPatterns "notificaciones|seguimiento|contratacion|solicitudes-cotizaciones"');
     expect(notificaciones).toContain('npm --prefix tecnologia/backend run test:unit -- --testPathPatterns "notificaciones|seguimiento|contratacion"');
   });
-  test('levanta Mailpit con el proyecto Compose efímero y baja el proyecto una sola vez; no usa k6 ni Playwright', () => {
-    expect(notificaciones).toContain('up -d --wait postgres redis correo objetos');
-    expect([...notificaciones.matchAll(/down -v/g)]).toHaveLength(1);
-    expect(sinComentarios).not.toMatch(/\bk6\b|playwright test/);
+  test('mantiene la integración en su runner y ejecuta una sola suite de navegador en otro', () => {
+    const [integracion = '', t053 = ''] = sinComentarios.split(/^ {2}t053:$/m);
+    expect(integracion).toContain('up -d --wait postgres redis correo objetos');
+    expect([...integracion.matchAll(/down -v/g)]).toHaveLength(1);
+    expect(integracion).not.toMatch(/\bk6\b|playwright test|playwright\.003\.config\.ts/);
+    expect(t053).toContain('runs-on: ubuntu-24.04');
+    expect(t053).toContain('WASIMAKI_T053_CI');
+    expect(t053).toContain('ayacucho_003_test_t053_ci');
+    expect(t053).toContain('-p ayacucho-t053-ci');
+    expect(t053).toContain('compose.t053-ci.yaml');
+    expect(t053).toContain('playwright.003.config.ts');
+    expect(t053).toContain('--list --reporter=json test/e2e/notificaciones/notificaciones.spec.ts');
+    expect(t053.match(/npm run test:e2e/g)).toHaveLength(1);
+    expect(t053).toContain('verificar-t053-ci.mjs');
+    expect(t053).toContain('trace.zip');
+    expect(t053).not.toMatch(/down -v|smtp-caido\.spec\.ts/);
+    expect(t053).toMatch(/Retirar el proyecto efímero de T053\n\s+if: always\(\)/);
   });
   test('ejecuta Swagger por ruta exacta en calidad y exige 11 pruebas sin fallos', () => {
     expect(notificaciones).toContain('--runTestsByPath test/unit/documentacion-api.spec.ts');

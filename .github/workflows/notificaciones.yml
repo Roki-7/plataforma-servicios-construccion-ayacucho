@@ -9,8 +9,8 @@ name: 006 Notificaciones
 # Toda la evidencia va a tecnologia/.local/evidencia/006/ci. Ningún paso depende de archivos locales ignorados por Git: la configuración y los secretos se generan
 # en cada ejecución (aleatorios y enmascarados).
 #
-# Este flujo NO ejecuta k6 ni Playwright (las matrices de navegadores y de 360, 768 y 1366 px de la 006 son evidencia local), ni el ensayo de respaldo y restauración.
-# Esa evidencia es local o del entorno de demostración y así se declara. Un resultado verde de este flujo sobre un commit solo lo registra la persona responsable del repositorio.
+# T053 ejecuta la bandeja en nueve proyectos contra la base exclusiva ayacucho_003_test_t053_ci.
+# La 006 conserva por separado la evidencia local de accesibilidad, SMTP detenido y restauración.
 
 on:
   pull_request:
@@ -156,3 +156,102 @@ jobs:
         run: |
           compose003=(docker compose -p ayacucho-003-validacion --env-file tecnologia/.local/003/compose.env -f tecnologia/compose.yaml -f tecnologia/compose.003.yaml)
           "${compose003[@]}" down -v || true
+
+  t053:
+    name: T053 (bandeja de avisos en nueve proyectos)
+    needs: calidad
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      WASIMAKI_T053_CI: 'true'
+      API_DOCS: 'false'
+      E2E_EVIDENCIA: ${{ github.workspace }}/tecnologia/.local/evidencia/006/ci/t053
+      MAILPIT_API: http://127.0.0.1:8027
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.15.0'
+          cache: npm
+          cache-dependency-path: tecnologia/*/package-lock.json
+      - name: Instalar dependencias y comprobar la selección de 54 casos
+        shell: bash
+        run: |
+          npm --prefix tecnologia/backend ci
+          npm --prefix tecnologia/frontend ci
+          mkdir -p "$E2E_EVIDENCIA"
+          cd tecnologia/frontend
+          node node_modules/@playwright/test/cli.js test --config playwright.003.config.ts --list --reporter=json test/e2e/notificaciones/notificaciones.spec.ts > "$E2E_EVIDENCIA/seleccion.json"
+          node scripts/verificar-t053-ci.mjs "$E2E_EVIDENCIA/seleccion.json" --listado
+          node node_modules/@playwright/test/cli.js install --with-deps chromium firefox webkit
+          sudo apt-get install -y libnss3-tools
+      - name: Preparar PostgreSQL, Mailpit, Redis, objetos y TLS exclusivos
+        shell: bash
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          npm --prefix tecnologia/backend run dev:prepare:003 -- --validation
+          docker compose -p ayacucho-t053-ci --profile web --env-file tecnologia/.local/003/compose.env \
+            -f tecnologia/compose.yaml -f tecnologia/compose.003.yaml -f tecnologia/compose.t053-ci.yaml \
+            up -d --wait postgres redis correo objetos proxy
+          db=ayacucho_003_test_t053_ci
+          pg=(docker exec ayacucho-t053-ci-postgres-1 psql -X -v ON_ERROR_STOP=1 -U ayacucho_validacion_003 -d "$db" -At)
+          test "$("${pg[@]}" -c 'select current_database()')" = "$db"
+          test "$("${pg[@]}" -c "select count(*) from pg_database where datname = 'ayacucho_003_validacion'")" = 0
+          npm --prefix tecnologia/backend run db:migrate:003
+          test "$("${pg[@]}" -c 'select count(*) from migrations')" = 29
+          npm --prefix tecnologia/backend run storage:init:003
+          npm --prefix tecnologia/backend run test:seed:003
+      - name: Instalar la CA efímera para los tres navegadores
+        shell: bash
+        run: |
+          ca="$GITHUB_WORKSPACE/tecnologia/.local/003/tls/ca.crt"
+          sudo install -m 0644 "$ca" /usr/local/share/ca-certificates/wasimaki-t053.crt
+          sudo update-ca-certificates
+          nss="${XDG_DATA_HOME:-$HOME/.local/share}/pki/nssdb"
+          mkdir -p "$nss"
+          if [ ! -f "$nss/cert9.db" ]; then certutil -d "sql:$nss" -N --empty-password; fi
+          certutil -d "sql:$nss" -A -n wasimaki-t053 -t 'C,,' -i "$ca"
+          export NODE_EXTRA_CA_CERTS="$ca"
+          export PLAYWRIGHT_FIREFOX_POLICIES_JSON="$RUNNER_TEMP/wasimaki-t053-firefox.json"
+          node -e 'require("node:fs").writeFileSync(process.env.PLAYWRIGHT_FIREFOX_POLICIES_JSON, JSON.stringify({policies:{Certificates:{Install:[process.env.NODE_EXTRA_CA_CERTS]}}}));'
+          echo "NODE_EXTRA_CA_CERTS=$ca" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_FIREFOX_POLICIES_JSON=$PLAYWRIGHT_FIREFOX_POLICIES_JSON" >> "$GITHUB_ENV"
+      - name: Ejecutar T053 (54 casos de bandeja, sin duplicar suites)
+        shell: bash
+        timeout-minutes: 25
+        run: |
+          detener_procesos() {
+            kill %1 %2 2>/dev/null || true
+            wait || true
+          }
+          trap detener_procesos EXIT
+          (cd tecnologia/backend; exec node --import tsx scripts/iniciar-validacion-003.ts iniciar) > "$E2E_EVIDENCIA/api.log" 2>&1 &
+          (cd tecnologia/frontend; exec node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5177 --strictPort --mode validation) > "$E2E_EVIDENCIA/vite.log" 2>&1 &
+          for ruta in /api/v1/salud /; do
+            curl --fail --silent --show-error --cacert "$NODE_EXTRA_CA_CERTS" \
+              --retry 30 --retry-all-errors --retry-delay 2 --max-time 5 "https://localhost:8447$ruta" > /dev/null
+          done
+          cd tecnologia/frontend
+          npm run test:e2e -- --config playwright.003.config.ts test/e2e/notificaciones/notificaciones.spec.ts
+          node scripts/verificar-t053-ci.mjs "$E2E_EVIDENCIA/playwright.json"
+      - name: Retirar el proyecto efímero de T053
+        if: always()
+        shell: bash
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          if [ -f tecnologia/.local/003/compose.env ]; then
+            docker compose -p ayacucho-t053-ci --profile web --env-file tecnologia/.local/003/compose.env \
+              -f tecnologia/compose.yaml -f tecnologia/compose.003.yaml -f tecnologia/compose.t053-ci.yaml \
+              down
+          fi
+      - name: Conservar JUnit, resultados y trazas de T053
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: notificaciones-t053-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.E2E_EVIDENCIA }}/*.xml
+            ${{ env.E2E_EVIDENCIA }}/*.json
+            ${{ env.E2E_EVIDENCIA }}/playwright-results/**/trace.zip
+          if-no-files-found: warn
+          include-hidden-files: true

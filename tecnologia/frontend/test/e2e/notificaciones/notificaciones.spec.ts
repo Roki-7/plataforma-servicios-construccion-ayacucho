@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { conMenu } from '../../soporte/menu-principal.js';
+import { cuenta } from '../solicitudes-cotizaciones/apoyo.js';
 import { captura, comprobarAncho, confirmadaPorApi, entrar, marcaDe, mensajesDe, seleccionadaPorApi, textoDeMensaje } from './apoyo.js';
 
 // US1 a US5 · Bandeja de avisos con la aplicación real (API, PostgreSQL, proceso de envío y Mailpit): campana con contador, aviso que requiere respuesta, marcado de lectura,
@@ -95,4 +97,60 @@ test('Estados de la bandeja: error con reintento, vacío y «Cargar más» con c
   await page.getByRole('button', { name: /^Sin leer/ }).click();
   await expect(page.getByText('Todo al día')).toBeVisible(); await expect(page.getByText('No tienes avisos sin leer.')).toBeVisible();
   await captura(page, info, 'bandeja-vacia'); await comprobarAncho(page);
+});
+
+// T053 · Errores y permisos con la API real: las respuestas 401 y 404 las produce el servidor; la prueba solo cambia lo que el navegador le envía.
+
+test('Sesión vencida: la API responde 401, la aplicación retira campana, bandeja y avisos, pide iniciar sesión y la bandeja vuelve a cargar al entrar de nuevo', async ({ page }, info) => {
+  await entrar(page, 'clienteDos', '/avisos', /^Avisos$/);
+  await expect(page.getByRole('link', { name: /^Avisos/ }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Avisos$/ })).toBeVisible();
+  // El servidor deja de reconocer la sesión: cada petición de avisos viaja con un token que ninguna sesión posee (el 401 es el de la API, no una respuesta simulada).
+  await page.route('**/api/v1/avisos**', ruta => ruta.continue({ headers: { ...ruta.request().headers(), authorization: `Bearer ${'x'.repeat(43)}` } }));
+  const rechazo = page.waitForResponse(r => /\/api\/v1\/avisos/.test(r.url()) && r.status() === 401);
+  await page.getByRole('button', { name: /^Sin leer/ }).click();
+  const respuesta = await rechazo;
+  expect(typeof (await respuesta.json() as { codigo?: unknown }).codigo).toBe('string');
+  // La sesión se invalida: aparece el acceso, sin campana ni avisos de la persona en pantalla.
+  await expect(page.getByLabel('Correo', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Contraseña', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Avisos/ })).toHaveCount(0);
+  await expect(page.getByRole('article')).toHaveCount(0);
+  await expect(page.getByText(/[0-9]+ sin leer/)).toHaveCount(0);
+  await captura(page, info, 'sesion-vencida-acceso'); await comprobarAncho(page);
+  // Con el formulario que ya está en pantalla se vuelve a entrar y la bandeja funciona. (No se recarga la página: una recarga restauraría la sesión con la cookie de renovación, que sigue vigente.)
+  await page.unroute('**/api/v1/avisos**');
+  const c = await cuenta('clienteDos');
+  await page.getByLabel('Correo', { exact: true }).fill(c.correo); await page.getByLabel('Contraseña', { exact: true }).fill(c.contrasena);
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+  await expect(page.getByRole('heading', { name: /^Avisos$/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Avisos/ }).first()).toBeVisible();
+});
+
+test('Destino que ya no está disponible: el aviso lleva a una pantalla que aplica su propia regla (404), explica el problema con calma y la bandeja sigue funcionando', async ({ page, request }, info) => {
+  const s = await seleccionadaPorApi(request, marcaDe(info));
+  await entrar(page, 'beto', '/avisos', /^Avisos$/);
+  const bloque = page.getByRole('region', { name: 'Requieren tu respuesta' });
+  const nuestro = bloque.locator(`article:has(a[href="/contrataciones/${s.contratacionId}"])`);
+  await expect(nuestro).toBeVisible(); await expect(nuestro.getByText('Nuevo')).toBeVisible();
+  // La persona ya no tiene acceso al destino: la API responde su 404 real `RECURSO_NO_DISPONIBLE`, pidiendo una contratación que no existe.
+  const destino = new RegExp(`/api/v1/contrataciones/${s.contratacionId}(/|\\?|$)`);
+  await page.route(destino, ruta => ruta.continue({ url: ruta.request().url().replace(s.contratacionId, randomUUID()) }));
+  const noDisponible = page.waitForResponse(r => r.status() === 404 && /\/api\/v1\/contrataciones\//.test(r.url()));
+  await nuestro.getByRole('link', { name: /^Responder/ }).click();
+  expect((await (await noDisponible).json() as { codigo: string }).codigo).toBe('RECURSO_NO_DISPONIBLE');
+  await expect(page.getByRole('heading', { name: 'Contratación no disponible' })).toBeVisible();
+  const alerta = page.getByRole('alert').filter({ hasText: 'no está disponible' });
+  await expect(alerta).toContainText('Esta contratación o cotización no está disponible. Puede haber cambiado o no corresponderte.');
+  await expect(alerta.getByRole('button', { name: 'Reintentar' })).toBeVisible();
+  // La pantalla no muestra datos del recurso (la API tampoco los entregó) y ofrece una salida.
+  await expect(page.getByText('Tu cotización fue elegida')).toHaveCount(0); await expect(page.getByText(/S\/\s?[0-9]/)).toHaveCount(0);
+  await captura(page, info, 'destino-no-disponible'); await comprobarAncho(page);
+  // Volver a la bandeja: sigue cargando, y el aviso quedó leído al abrirlo aunque el destino fallara.
+  await page.unroute(destino);
+  await page.getByRole('link', { name: /^Avisos/ }).first().click();
+  await expect(page.getByRole('heading', { name: /^Avisos$/ })).toBeVisible();
+  await expect(page.getByRole('article').first()).toBeVisible();
+  await expect(page.locator(`article:has(a[href="/contrataciones/${s.contratacionId}"])`).first().getByText('Nuevo')).toHaveCount(0);
+  await comprobarAncho(page);
 });

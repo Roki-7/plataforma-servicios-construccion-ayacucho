@@ -29,7 +29,7 @@ Documentos de origen: [HU](01-analisis-de-sistema/02-historias-de-usuario.md) ·
 | HU19 | RF31, RF32 | AC09 / EQ-09 | DA04 | ADR-005 | Seguimiento; Contrataciones | PR11 | 005 |
 | HU20 | RF33 | AC09 / EQ-09 | DA04 | ADR-012 | Contrataciones y acuerdos | PR11 | 011 |
 | HU21 | RF34 | AC04 / EQ-04 | DA03 | ADR-006 | Calificaciones | PR04 | 011 |
-| HU22 | RF35 | AC08 / EQ-08 | DA05 | ADR-009 | Notificaciones | PR15 (`pr15.spec.ts`, `recuperacion-eq08.spec.ts`, `e2e/notificaciones/smtp-caido.spec.ts`), PR04, PR07, PR12; respaldo y restauración (`respaldo-restauracion-006.spec.ts`) | 006 |
+| HU22 | RF35 | AC08 / EQ-08 | DA05 | ADR-009 | Notificaciones | PR15 (`pr15.spec.ts`, `recuperacion-eq08.spec.ts`, `e2e/notificaciones/smtp-caido.spec.ts`), PR04, PR07, PR12; respaldo y restauración (`respaldo-restauracion-006.spec.ts`); correo real por tipo (`correo-por-tipo.spec.ts`, T032); errores y permisos en el navegador, sesión vencida y destino no disponible (`e2e/notificaciones/notificaciones.spec.ts`, T053) | 006 |
 | HU23 | RF36 | AC01, AC04 / EQ-01, EQ-04 | DA02, DA11 | ADR-010 | Varios módulos (consulta) | PR01, PR04 | 011 |
 | HU24 | RF37, RF38 | AC04 / EQ-04 | DA11 | ADR-012 | Administración e incidencias | PR04 | 012 |
 | HU25 | RF39 | AC05 / EQ-05 | DA08 | ADR-002 | Catálogo; Administración | PR12 | 002 |

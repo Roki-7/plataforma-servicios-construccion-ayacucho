@@ -6,7 +6,7 @@ import { relative, resolve } from 'node:path';
 import { parse } from 'dotenv';
 import { local, tecnologia } from './entorno.js';
 import { comprobarRuntime } from '../src/composicion/runtime.js';
-import { base003, exigirBase003, local003, origen003, puertos003, recursos003, usuario003 } from './entorno-003.js';
+import { baseDeValidacion003, exigirBase003, local003, origen003, puertos003, recursosDeValidacion003, t053EnCI, usuario003 } from './entorno-003.js';
 
 // Prepara la configuración local, el TLS, el catálogo ficticio y el proxy del entorno aislado de la 003 (T004).
 // Reutiliza el procedimiento de `preparar-validacion-002.ts` sin modificarlo: ese archivo ejecuta su preparación al importarse y no
@@ -38,15 +38,15 @@ async function prepararConfiguracion(): Promise<void> {
   const aleatorio = () => randomBytes(24).toString('hex');
   const clave = () => JSON.stringify({ v1: randomBytes(32).toString('base64') });
   const valores = anterior ?? {
-    ...recursos003, NODE_ENV: 'validation',
-    DATABASE_URL: `postgresql://${usuario003}:${aleatorio()}@127.0.0.1:${puertos003.postgres}/${base003}`,
+    ...recursosDeValidacion003, NODE_ENV: 'validation',
+    DATABASE_URL: `postgresql://${usuario003}:${aleatorio()}@127.0.0.1:${puertos003.postgres}/${baseDeValidacion003}`,
     HMAC_KEY_ID: 'v1', HMAC_KEYS_JSON: clave(), AEAD_KEY_ID: 'v1', AEAD_KEYS_JSON: clave(),
     SMTP_FROM: 'seguridad@example.invalid', GARAGE_RPC_SECRET: randomBytes(32).toString('hex'),
   };
   const secretoGarage = valores['GARAGE_RPC_SECRET'];
   if (valores['NODE_ENV'] !== 'validation' || !secretoGarage || !/^[a-f0-9]{64}$/.test(secretoGarage) ||
-      Object.entries(recursos003).some(([k, v]) => valores[k] !== v)) throw new Error('Configuración local incompatible con validación 003.');
-  const db = exigirBase003(valores['DATABASE_URL']);
+      Object.entries(recursosDeValidacion003).some(([k, v]) => valores[k] !== v)) throw new Error('Configuración local incompatible con validación 003.');
+  const db = exigirBase003(valores['DATABASE_URL'], baseDeValidacion003);
   if (!/^[a-f0-9]{48}$/.test(db.password)) throw new Error('Credencial de PostgreSQL local incompatible con validación 003.');
   if (!existe) await guardar(ruta, comoEnv(valores));
   await guardar(resolve(local003, 'compose.env'), comoEnv({
@@ -126,7 +126,10 @@ async function prepararProxy(): Promise<void> {
       !proxy.includes(`host.docker.internal:${puertos003.api}`) || !proxy.includes(`host.docker.internal:${puertos003.web}`)) {
     throw new Error('La plantilla de Caddy no coincide con la configuración esperada de la 003.');
   }
-  await guardar(resolve(local003, 'Caddyfile'), proxy);
+  // Caddy comparte la red del runner Linux y alcanza los procesos que escuchan en loopback.
+  const proxyEfectivo = t053EnCI ? proxy.replaceAll('host.docker.internal:', '127.0.0.1:')
+    .replace(`${origen003} {`, `${origen003} {\n  bind 127.0.0.1 [::1]`) : proxy;
+  await guardar(resolve(local003, 'Caddyfile'), proxyEfectivo);
 }
 
 comprobarRuntime();

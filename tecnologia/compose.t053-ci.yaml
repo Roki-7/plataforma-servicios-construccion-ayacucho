@@ -1,0 +1,19 @@
+# Capa exclusiva del runner de T053. Usa la infraestructura de 003 con datos en memoria.
+name: ayacucho-t053-ci
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: ayacucho_003_test_t053_ci
+    volumes: !reset []
+    tmpfs: ["/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+  objetos:
+    volumes: !override
+      - ./infra/garage.toml:/etc/garage.toml:ro
+    tmpfs: ["/var/lib/garage/meta", "/var/lib/garage/data"]
+  proxy:
+    network_mode: host
+    ports: !reset []
+    extra_hosts: !reset []
+    tmpfs: ["/data", "/config"]

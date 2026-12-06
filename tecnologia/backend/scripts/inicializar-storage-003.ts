@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { S3Client, HeadBucketCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
-import { local003, proyecto003, puertos003, recursos003 } from './entorno-003.js';
+import { leerConfiguracion003, local003, proyectoDeValidacion003, puertos003, recursosDeValidacion003, t053EnCI } from './entorno-003.js';
 import { SolicitudesS3 } from '../src/modulos/solicitudes/infraestructura/archivos/solicitudes-s3.js';
 
 // `storage:init:003` (T041). Prepara y comprueba el almacenamiento de la Garage AISLADA de la 003, que arranca sin bucket ni clave.
@@ -16,10 +16,10 @@ import { SolicitudesS3 } from '../src/modulos/solicitudes/infraestructura/archiv
 //    sobre el contenedor Garage del proyecto de validación 003. No crea un bucket ni una identidad adicionales para `solicitudes/`.
 //  - Después comprueba (1) el acceso con la identidad al prefijo `solicitudes/` mediante el adaptador real de solicitudes y (2) la ausencia de acceso anónimo.
 // Reutiliza el procedimiento de `inicializar-storage-002.ts` sin modificarlo: sus constantes y su estado son de la 002, así que no es importable.
-const contenedor = `${proyecto003}-objetos-1`;
-const bucket = recursos003.S3_BUCKET;
+const contenedor = `${proyectoDeValidacion003}-objetos-1`;
+const bucket = recursosDeValidacion003.S3_BUCKET;
 const marcador = 'sin-bucket-inicial-003';
-const endpoint = recursos003.S3_ENDPOINT;
+const endpoint = recursosDeValidacion003.S3_ENDPOINT;
 
 function garage(...args: string[]): { ok: boolean; salida: string } {
   const r = spawnSync('docker', ['exec', contenedor, '/garage', ...args], { encoding: 'utf8' });
@@ -50,6 +50,7 @@ async function anonimoRechazado(metodo: 'GET' | 'PUT' | 'DELETE', ruta: string):
 
 try {
   if (process.env['NODE_ENV'] === 'production') throw new Error('No disponible en producción.');
+  if (t053EnCI) await leerConfiguracion003();
   const archivo = resolve(local003, 'backend.env');
   const { id, secreto } = await credenciales(archivo);
   if (id === marcador) throw new Error('Credenciales de marcador.');
