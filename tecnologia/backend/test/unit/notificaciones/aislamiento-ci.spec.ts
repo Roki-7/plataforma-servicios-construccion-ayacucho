@@ -31,6 +31,11 @@ describe('workflow de la 006', () => {
     expect([...notificaciones.matchAll(/down -v/g)]).toHaveLength(1);
     expect(sinComentarios).not.toMatch(/\bk6\b|playwright test/);
   });
+  test('ejecuta Swagger por ruta exacta en calidad y exige 11 pruebas sin fallos', () => {
+    expect(notificaciones).toContain('--runTestsByPath test/unit/documentacion-api.spec.ts');
+    expect(notificaciones).toContain('r.numTotalTests !== 11 || r.numPassedTests !== 11');
+    expect(notificaciones).toContain("SCARF_ANALYTICS: 'false'");
+  });
   test('las otras CI esperan el mismo número de migraciones que aplica el árbol', () => {
     expect(leer('.github/workflows/contratacion.yml')).toContain('[ "$total" -eq 29 ]');
     expect(leer('.github/workflows/finalizacion.yml')).toContain('[ "$total" -eq 29 ]');

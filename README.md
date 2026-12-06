@@ -104,6 +104,7 @@ El orden sigue el proceso del curso: _primero se analizan las necesidades, luego
 | Adopción y capacitación | [08-adopcion-y-capacitacion.md](docs/05-gestion/08-adopcion-y-capacitacion.md) |
 | Guía de validaciones humanas del MVP | [09-guia-validaciones-humanas.md](docs/05-gestion/09-guia-validaciones-humanas.md) |
 | Requisitos previos al despliegue público | [10-requisitos-previos-al-despliegue.md](docs/05-gestion/10-requisitos-previos-al-despliegue.md) |
+| Documentación interactiva de la API (Swagger UI) | [11-documentacion-api-swagger.md](docs/05-gestion/11-documentacion-api-swagger.md) |
 | **Trazabilidad** HU → RF → AC/EQ → DA → ADR → módulo → prueba | [trazabilidad.md](docs/trazabilidad.md) |
 
 ## 🧱 3. Estructura del proyecto
@@ -161,7 +162,8 @@ plataforma-construccion-ayacucho/
 │   │   ├── 07-guion-exposicion-y-defensa.md
 │   │   ├── 08-adopcion-y-capacitacion.md
 │   │   ├── 09-guia-validaciones-humanas.md
-│   │   └── 10-requisitos-previos-al-despliegue.md
+│   │   ├── 10-requisitos-previos-al-despliegue.md
+│   │   └── 11-documentacion-api-swagger.md
 │   │
 │   └── trazabilidad.md                         matriz que une todo lo anterior
 │

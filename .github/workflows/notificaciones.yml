@@ -1,8 +1,8 @@
 name: 006 Notificaciones
 
 # CI propia de la funcionalidad 006 (T071). No reemplaza ni modifica usuarios-acceso.yml, prestadores-catalogo.yml, solicitudes-cotizaciones.yml, contratacion.yml ni finalizacion.yml.
-# Dos trabajos, cada uno en su propio ejecutor efímero (nunca comparten anfitrión, Compose, puertos ni evidencias):
-#   calidad       lint, typecheck, build del backend y del frontend, y pruebas unitarias del frontend.
+# Cada trabajo usa su propio ejecutor efímero y sus propias evidencias:
+#   calidad       lint, typecheck, build, unitarias del frontend y prueba explícita de Swagger.
 #   validar-006   proyecto Compose del entorno integrado (ayacucho-003-validacion; puertos 54331, 63801, 1027 y 3911, panel de Mailpit en 8027) con PostgreSQL, Garage y Mailpit reales:
 #                 las 29 migraciones, bucket y semilla; después las pruebas unitarias, de contrato, de arquitectura e integración de la 006 y la regresión de la 003, la 004 y la 005.
 # La regresión de 001 y 002 la ejecuta .github/workflows/solicitudes-cotizaciones.yml, que ya se activa con cualquier cambio bajo tecnologia/**.
@@ -29,6 +29,7 @@ concurrency:
 
 env:
   EVIDENCIA_006: ${{ github.workspace }}/tecnologia/.local/evidencia/006/ci
+  SCARF_ANALYTICS: 'false'
 
 jobs:
   calidad:
@@ -56,12 +57,22 @@ jobs:
         run: |
           mkdir -p "$EVIDENCIA_006/frontend"
           npm --prefix tecnologia/frontend run test:unit -- --reporter=default --reporter=junit --outputFile.junit="$EVIDENCIA_006/frontend/frontend-unit-junit.xml"
+      - name: Swagger (11 pruebas unitarias)
+        shell: bash
+        run: |
+          export EVIDENCIA_JEST="$EVIDENCIA_006/swagger"
+          mkdir -p "$EVIDENCIA_JEST"
+          npm --prefix tecnologia/backend run test:unit -- --runTestsByPath test/unit/documentacion-api.spec.ts --json --outputFile="$EVIDENCIA_JEST/resultado.json"
+          node -e 'const r = require(process.argv[1]); if (r.numTotalTests !== 11 || r.numPassedTests !== 11) process.exit(1); console.log("Swagger: 11/11");' "$EVIDENCIA_JEST/resultado.json"
       - name: Conservar evidencia de calidad
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: notificaciones-006-calidad-${{ github.sha }}-${{ github.run_attempt }}
-          path: tecnologia/.local/evidencia/006/ci/frontend/**/*.xml
+          path: |
+            tecnologia/.local/evidencia/006/ci/frontend/**/*.xml
+            tecnologia/.local/evidencia/006/ci/swagger/*.xml
+            tecnologia/.local/evidencia/006/ci/swagger/resultado.json
           if-no-files-found: warn
           include-hidden-files: true
 
