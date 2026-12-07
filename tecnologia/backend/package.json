@@ -2,6 +2,9 @@
   "name": "@ayacucho/backend",
   "version": "0.1.0",
   "private": true,
+  "scarfSettings": {
+    "enabled": false
+  },
   "type": "module",
   "engines": {
     "node": ">=24.15.0 <25"
@@ -21,6 +24,7 @@
     "restore:portafolio:002": "tsx scripts/restaurar-portafolio-002.ts",
     "test:seed:002": "tsx scripts/iniciar-validacion-002.ts seed",
     "start:validation:003": "tsx scripts/iniciar-validacion-003.ts iniciar",
+    "start:validation:003:docs": "cross-env API_DOCS=true tsx scripts/iniciar-validacion-003.ts iniciar",
     "dev:prepare:003": "tsx scripts/preparar-validacion-003.ts",
     "db:migrate:003": "tsx scripts/iniciar-validacion-003.ts migrar",
     "storage:init:003": "tsx scripts/iniciar-validacion-003.ts storage",
@@ -91,6 +95,7 @@
     "jest": "30.5.2",
     "jest-junit": "16.0.0",
     "supertest": "7.3.2",
+    "swagger-ui-dist": "5.36.0",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.73.0"

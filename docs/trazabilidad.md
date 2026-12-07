@@ -20,7 +20,7 @@ Documentos de origen: [HU](01-analisis-de-sistema/02-historias-de-usuario.md) ·
 | HU10 | RF17, RF18 | AC09 / EQ-09 | DA04 | ADR-005, ADR-012 | Cotizaciones | Integridad de cotizaciones de la 003 (CP-309): `ciclo-cotizaciones.spec.ts`, `concurrencia.spec.ts` y `errores-concurrencia.spec.ts` | 003 |
 | HU11 | RF18, RF19 | AC01 / EQ-01 | DA02 | ADR-010 | Cotizaciones | PR01 | 003 |
 | HU12 | RF20, RF21 | AC09 / EQ-09 | DA04 | ADR-001, ADR-005 | Contrataciones y acuerdos | PR09, PR10, PR11 | 004 |
-| HU13 | RF22 | AC08 / EQ-08 | DA05 | ADR-009 | Contrataciones y acuerdos, Notificaciones | PR15 | 004 |
+| HU13 | RF22 | AC08 / EQ-08 | DA05 | ADR-009 | Contrataciones y acuerdos, Notificaciones | PR15 verificada con la 006 mediante integración, recuperación EQ-08 y el E2E local T054 | 004, 006 |
 | HU14 | RF23, RF24 | AC04, AC09 / EQ-04, EQ-09 | DA11 | ADR-011, ADR-012 | Contrataciones y acuerdos | PR04, PR16 | 009 |
 | HU15 | RF25 | AC09 / EQ-09 | DA04 | ADR-012 | Contrataciones y acuerdos | PR16 | 009 |
 | HU16 | RF26, RF27 | AC09 / EQ-09 | DA09, DA11 | ADR-004, ADR-012 | Contrataciones; Seguimiento y pagos | PR11 | 004, 010 |
@@ -29,7 +29,7 @@ Documentos de origen: [HU](01-analisis-de-sistema/02-historias-de-usuario.md) ·
 | HU19 | RF31, RF32 | AC09 / EQ-09 | DA04 | ADR-005 | Seguimiento; Contrataciones | PR11 | 005 |
 | HU20 | RF33 | AC09 / EQ-09 | DA04 | ADR-012 | Contrataciones y acuerdos | PR11 | 011 |
 | HU21 | RF34 | AC04 / EQ-04 | DA03 | ADR-006 | Calificaciones | PR04 | 011 |
-| HU22 | RF35 | AC08 / EQ-08 | DA05 | ADR-009 | Notificaciones | PR15 (`pr15.spec.ts`, `recuperacion-eq08.spec.ts`, `e2e/notificaciones/smtp-caido.spec.ts`), PR04, PR07, PR12; respaldo y restauración (`respaldo-restauracion-006.spec.ts`) | 006 |
+| HU22 | RF35 | AC08 / EQ-08 | DA05 | ADR-009 | Notificaciones | PR15 (`pr15.spec.ts`, `recuperacion-eq08.spec.ts`, `e2e/notificaciones/smtp-caido.spec.ts`), PR04, PR07, PR12; respaldo y restauración (`respaldo-restauracion-006.spec.ts`); correo real por tipo (`correo-por-tipo.spec.ts`, T032); errores y permisos en el navegador, sesión vencida y destino no disponible (`e2e/notificaciones/notificaciones.spec.ts`, T053) | 006 |
 | HU23 | RF36 | AC01, AC04 / EQ-01, EQ-04 | DA02, DA11 | ADR-010 | Varios módulos (consulta) | PR01, PR04 | 011 |
 | HU24 | RF37, RF38 | AC04 / EQ-04 | DA11 | ADR-012 | Administración e incidencias | PR04 | 012 |
 | HU25 | RF39 | AC05 / EQ-05 | DA08 | ADR-002 | Catálogo; Administración | PR12 | 002 |

@@ -4,14 +4,14 @@ import { crearAplicacionCompleta002 } from '../src/composicion/aplicacion-002.js
 import { cargarConfiguracion003 } from '../src/composicion/configuracion-003.js';
 import { almacenEnMemoria003 } from '../test/soporte/solicitudes-cotizaciones/entorno.js';
 import { marcadorDeSiembra003, sembrarDatos003 } from '../test/soporte/solicitudes-cotizaciones/datos.js';
-import { exigirBase003, leerConfiguracion003, local003 } from './entorno-003.js';
+import { baseDeValidacion003, exigirBase003, leerConfiguracion003, local003 } from './entorno-003.js';
 
-// `test:seed:003`. Datos ficticios deterministas para la validación local de la 003. Solo actúa sobre la base dedicada `ayacucho_003_validacion`: nunca sobre la
-// de la 002 ni la de la 001. Requiere haber ejecutado antes dev:prepare:003, el arranque de Compose, db:migrate:003 y storage:init:003 (pasos separados).
+// Datos ficticios para la base dedicada al perfil de validación activo.
+// Requiere preparar el perfil, arrancar Compose, migrar y preparar los objetos.
 // Es idempotente: si el catálogo ficticio ya existe, no hace nada. Las credenciales ficticias quedan solo en `tecnologia/.local/003/` (ignorado por Git).
 try {
   const env = await leerConfiguracion003();
-  exigirBase003(env['DATABASE_URL']);
+  exigirBase003(env['DATABASE_URL'], baseDeValidacion003);
   const config = cargarConfiguracion003(env);
   const app = await crearAplicacionCompleta002(config, { prestadores: { almacen: almacenEnMemoria003() }, worker: false });
   try {

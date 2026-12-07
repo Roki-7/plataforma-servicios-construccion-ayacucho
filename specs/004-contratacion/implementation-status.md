@@ -1,6 +1,6 @@
 # Estado de implementación · 004 Contratación
 
-Rama `004-contratacion` (local, sin publicar). **Todo el trabajo está en el árbol de trabajo, sin commit, sin push y sin Pull Request**: los hace la persona responsable del repositorio. Fecha de la revisión: 2026-12-02; cierre técnico: 2026-12-03.
+**Actualización del 5 de diciembre de 2026.** La 004 está fusionada en el PR #7 (`03985d4`). T055 de la 006 registra CI de 004 n.º 11 sobre `6995ca1`. PR15 tiene evidencia local con la 006. T071 (recorrido manual) permanece abierto con avance parcial y D-01 (aceptación directa) sigue diferido. Las secciones de implementación conservan el corte local del 2–3 de diciembre. [PR15 en el catálogo de pruebas](../../docs/05-gestion/04-pruebas.md).
 
 ## 1. Línea base (T001)
 

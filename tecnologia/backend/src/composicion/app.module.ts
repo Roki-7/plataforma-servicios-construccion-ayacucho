@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import type { Configuracion } from './configuracion.js';
 import { persistencia002, persistencia003, persistenciaFundacional, type RegistroPersistencia002 } from './persistencia.js';
 import { componerExtensiones, inventarioOpenApi, type DocumentoOpenApi } from './componer-openapi.js';
+import { documentacionHabilitada, documentoDeLaApi, montarDocumentacionApi } from './documentacion-api.js';
 import { GuardIdentidad002 } from './identidad-002.js';
 import { RevisionDeOfertaPostgres } from '../modulos/catalogo/infraestructura/persistencia/revision-de-oferta.js';
 import { ProyeccionPublicaPostgres } from '../modulos/catalogo/infraestructura/persistencia/proyeccion-publica.js';
@@ -97,6 +98,7 @@ async function contratoDeOferta(contrato001: string, registros: readonly [Compos
   const base: DocumentoOpenApi = JSON.parse(await readFile(contrato001, 'utf8'));
   if (inventarioOpenApi(base).length !== 17) throw new Error('Inventario de los activos OpenAPI incompatible.');
   const documentos: DocumentoOpenApi[] = []; const propias = new Set<string>(); const ids = new Set<string>();
+  const funcionalidades = new Map<string, string>(inventarioOpenApi(base).map(({ operacion }) => [operacion.operationId, '001'] as const));
   for (const [indice, extension] of extensionesDeContrato.entries()) {
     const registro = registros[indice];
     if (!registro) continue;
@@ -108,7 +110,7 @@ async function contratoDeOferta(contrato001: string, registros: readonly [Compos
     const elegidas = new Set(seleccionadas);
     if (!elegidas.size || elegidas.size !== seleccionadas.length || seleccionadas.some(id => !propios.has(id))) throw new Error(`Subconjunto ${extension.etiqueta} vacío, duplicado o desconocido.`);
     documentos.push(documento);
-    for (const id of propios) propias.add(id);
+    for (const id of propios) { propias.add(id); funcionalidades.set(id, extension.etiqueta); }
     for (const id of elegidas) ids.add(id);
   }
   const contrato = componerExtensiones(base, documentos);
@@ -117,7 +119,7 @@ async function contratoDeOferta(contrato001: string, registros: readonly [Compos
     if (propias.has(operacion.operationId) && !ids.has(operacion.operationId)) continue;
     paths.set(ruta, { ...paths.get(ruta), [metodo]: operacion });
   }
-  return { contrato: { ...contrato, paths: Object.fromEntries(paths) }, ids };
+  return { contrato: { ...contrato, paths: Object.fromEntries(paths) }, ids, funcionalidades };
 }
 
 function verificarRouter(app: INestApplication, contrato: DocumentoOpenApi): void {
@@ -217,6 +219,7 @@ export async function crearAplicacion(config: Configuracion, opciones: Opciones 
   const app = await (async () => {
     try {
       creada = await NestFactory.create(AppModule, { logger: false, bodyParser: false, abortOnError: false });
+      if (documentacionHabilitada(process.env)) await montarDocumentacionApi(creada, await documentoDeLaApi(oferta?.contrato ?? config.contrato, oferta?.funcionalidades));
       await configurarApi(creada, { origen: config.origen, contrato: oferta?.contrato ?? config.contrato,
         ...(oferta ? { operaciones002: oferta.ids } : {}), ...(opciones.registrar ? { registrar: opciones.registrar } : {}),
         ...(opciones.registrarDiagnostico ? { registrarDiagnostico: opciones.registrarDiagnostico } : {}) });

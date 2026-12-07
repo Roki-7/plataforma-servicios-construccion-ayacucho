@@ -2,7 +2,7 @@
 
 Para el Product Owner. Reúne en un solo lugar lo que **solo una persona puede comprobar**. Ninguna de estas pruebas se declara aprobada hasta que usted devuelva su resultado: **este documento no es evidencia de que se hayan hecho**. Todo se hace con datos ficticios.
 
-Tiempo total estimado: **60–75 minutos**, en tres bloques que puede hacer por separado.
+Reserve 60–75 minutos para la preparación y los recorridos individuales. Coordine por separado la sesión con participantes y la revisión firmada.
 
 ## Preparación común (10 minutos, una sola vez)
 
@@ -14,7 +14,7 @@ Tiempo total estimado: **60–75 minutos**, en tres bloques que puede hacer por 
 
 ## Bloque A · Pantallas y campana de avisos (006, T050) — 20 minutos
 
-Qué se cierra: **T050** (revisión visual de la 006). El quickstart de referencia es `specs/006-notificaciones/quickstart.md`, secciones 2, 4 y 7.
+Qué se cierra: **T050** (revisión visual de la 006). *Estado al 5 de diciembre de 2026: el PO declaró una revisión visual a 390, 768 y 1366 px; T050 se cerró con reservas (sin 360 px humano ni celular físico; ver `implementation-status.md` §4). Este bloque sigue siendo el guion para ampliarla.* El quickstart de referencia es `specs/006-notificaciones/quickstart.md`, secciones 2, 4 y 7.
 
 | # | Como… | Hacer | Debe verse | ✔/✘ y nota |
 |---|---|---|---|---|
@@ -37,12 +37,17 @@ Qué se cierra: **T071** (004) y la verificación manual de **T055** (005).
 2. **005:** siga `specs/005-finalizacion-conformidad/quickstart.md`, «Recorrido principal (20 minutos)» y «Comprobaciones adicionales». Compruebe en particular que **solo la conformidad del cliente finaliza** la contratación y que **no hay cierre automático por silencio**.
 3. Si prefiere no hacerlas, puede **aprobar por escrito la equivalencia automática** de `specs/005-finalizacion-conformidad/evidencia/equivalencia-quickstart.md`. Eso es una decisión suya, no una comprobación realizada.
 
-## Bloque C · Sesión con personas y celular (003 y 002) — a coordinar
+## Bloque C · Sesión con participantes y recorridos en celular
 
-Qué se cierra: **PR06 / PR07** (003) y **SC-04** (002). **No pueden hacerse sin participantes y un celular físico.**
+- **003, PR06 / SC-302.** Reclute cinco personas nuevas con perfil de cliente. Cronometre desde el inicio de la búsqueda hasta la confirmación del envío y registre si terminan sin ayuda y en cinco minutos o menos. La meta es 4 de 5. [Protocolo PR06](../../specs/003-solicitudes-y-cotizaciones/evidencia/protocolo-pr06.md).
+- **003, T103 / PR07.** Ejecute los recorridos manuales de solicitudes y cotizaciones en computadora y celular físico. Guarde las capturas y el resultado de cada recorrido. [Registro manual](../../specs/003-solicitudes-y-cotizaciones/evidencia/registro-manual-pr07.md).
+- **002, SC-04.** Complete los recorridos de catálogo y perfil en los dispositivos del criterio, con atención a la verificación pendiente en celular físico. [Registro manual de T080](../../specs/002-prestadores-y-catalogo/evidencia/t080/registro-manual-t080.md).
 
-- Pida a 2–3 personas ajenas al proyecto que publiquen una solicitud y comparen cotizaciones **sin ayuda**, desde un celular. Anote el tiempo y los puntos donde dudan.
-- Si no es posible ahora, ambos puntos quedan **pendientes y declarados**; no bloquean continuar el desarrollo, pero sí deben revisarse antes de usuarios reales.
+## Bloque D · Revisiones y firmas
+
+- **003, T116.** Registre la revisión independiente y la revisión del PO contra la especificación y la constitución. Vincule el PR #6 fusionado (`ee21ef2`), la evidencia de CI sobre el SHA revisado y las excepciones aprobadas. Antes de usar datos reales, resuelva OP-307 con el responsable operativo y el ensayo de respaldo en el entorno de despliegue. [Estado de la 003](../../specs/003-solicitudes-y-cotizaciones/implementation-status.md).
+- **005, T053.** Revise seguridad, permisos y accesibilidad con la matriz. Firme la lista de comprobación y documente cómo se resolvió o aceptó cada hallazgo. [Trazabilidad de la 005](../../specs/005-finalizacion-conformidad/evidencia/trazabilidad.md).
+- **006, T058.** Una persona distinta de quien implementó revisa la matriz y el PO registra su firma. [Matriz de seguridad](../../specs/006-notificaciones/matriz-seguridad.md).
 
 ## Cómo devolver los resultados
 
