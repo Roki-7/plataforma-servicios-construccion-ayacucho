@@ -10,7 +10,7 @@ import { inventarioOpenApi, type DocumentoOpenApi } from './componer-openapi.js'
  *
  * - Está APAGADA por omisión. Solo se enciende con `API_DOCS=true` y nunca en producción (`NODE_ENV=production` hace fallar el arranque).
  * - Muestra el MISMO contrato con el que la API valida las peticiones: no define operaciones propias ni modifica el contrato. Solo cambia la etiqueta de cada
- *   operación por la de su funcionalidad (001 a 006), para que la interfaz presente seis grupos; la etiqueta original queda en `x-etiquetas-originales`.
+ *   operación por la de su funcionalidad (001 a 006, y 007 en `oferta-007`), para que la interfaz presente un grupo por funcionalidad; la etiqueta original queda en `x-etiquetas-originales`.
  * - Las rutas viven bajo `/api/v1/`, el único prefijo que el proxy HTTPS de validación reenvía a la API (`/api/v1/docs` y `/api/v1/openapi.json`).
  * - Los recursos de Swagger UI salen de `swagger-ui-dist` (dependencia de desarrollo), sin CDN y sin scripts en línea, con una CSP estricta.
  * - No persiste credenciales: el token del botón «Authorize» vive solo en la memoria de la pestaña.
@@ -25,6 +25,7 @@ export const funcionalidadesDocumentadas = [
   { id: '004', nombre: 'Contratación', detalle: 'Elección de la cotización, confirmación del prestador y vencimiento. RF20–RF22, RF26 (HU12, HU13).' },
   { id: '005', nombre: 'Finalización y conformidad', detalle: 'Cierre del trabajo y conformidad del cliente. RF30–RF32 (HU18, HU19).' },
   { id: '006', nombre: 'Notificaciones', detalle: 'Bandeja de avisos, resumen de la campana y marca de lectura. RF35 (HU22).' },
+  { id: '007', nombre: 'Asistente de búsqueda', detalle: 'Interpretación asistida de la necesidad y confirmación de criterios del catálogo. RF11 (HU06). Solo en la composición oferta-007.' },
 ] as const;
 
 const etiquetaDe = (id: string) => {
@@ -40,8 +41,8 @@ export function documentacionHabilitada(env: NodeJS.ProcessEnv): boolean {
   return true;
 }
 
-const descripcion = (operaciones: number) => [
-  `Documentación **interactiva** de las ${operaciones} operaciones REST de la composición en ejecución (funcionalidades 001 a 006 de WasiMaki). Es una herramienta de desarrollo y de demostración académica: use solo datos ficticios.`,
+const descripcion = (operaciones: number, alcance: string) => [
+  `Documentación **interactiva** de las ${operaciones} operaciones REST de la composición en ejecución (funcionalidades ${alcance} de WasiMaki). Es una herramienta de desarrollo y de demostración académica: use solo datos ficticios.`,
   '',
   '**Cómo probar una operación protegida.** 1) Ejecute `POST /sesiones` (001) con una cuenta ficticia de validación. 2) Copie el valor de `tokenAcceso` de la respuesta. 3) Pulse **Authorize**, pegue el token en `bearerAuth` y confirme. Las operaciones con candado ya llevarán el encabezado `Authorization: Bearer …`.',
   '',
@@ -68,7 +69,9 @@ export function prepararDocumentoSwagger(contrato: DocumentoOpenApi, funcionalid
     usadas.add(funcionalidad);
   }
   documento.tags = funcionalidadesDocumentadas.filter(f => usadas.has(f.id)).map(f => ({ name: etiquetaDe(f.id), description: f.detalle }));
-  documento.info = { title: 'WasiMaki · API REST (funcionalidades 001 a 006)', version: 'MVP', description: descripcion(inventarioOpenApi(documento).length) };
+  // El alcance es el de la composición: 001 a 006 sin la 007 (como antes) y 001 a 007 con `oferta-007`.
+  const alcance = usadas.has('007') ? '001 a 007' : '001 a 006';
+  documento.info = { title: `WasiMaki · API REST (funcionalidades ${alcance})`, version: 'MVP', description: descripcion(inventarioOpenApi(documento).length, alcance) };
   documento.servers = [{ url: '/api/v1', description: 'Mismo origen HTTPS de la aplicación.' }];
   return documento;
 }

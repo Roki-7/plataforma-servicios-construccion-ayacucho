@@ -1,0 +1,55 @@
+/*
+ * Panel de asistencia de la búsqueda (007). Reutiliza los tokens y componentes de `estilos-002.css` (campos, chips, botones, mensajes) y solo añade
+ * la composición del panel y del criterio aplicado. Todas las reglas cuelgan de `.superficie .p002`, como el resto de la búsqueda.
+ */
+.superficie .p002 .p007-asistente {
+  display: grid;
+  gap: .9rem;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--p-borde);
+  border-left: 5px solid var(--p-primario);
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #f4f9fa 0%, #fff 9rem);
+  box-shadow: var(--p-sombra);
+}
+.superficie .p002 .p007-asistente-cerrado { gap: .5rem; background: #fff; border-left-color: var(--p-campo); }
+.superficie .p002 .p007-asistente a { color: var(--p-primario); font-weight: 700; text-underline-offset: .2em; }
+.superficie .p002 .p007-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+.superficie .p002 .p007-opcional { padding: .15rem .6rem; border: 1px solid #b9d3db; border-radius: 999px; background: var(--p-primario-suave); color: var(--p-primario-osc); font-size: .8rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+.superficie .p002 .p007-formulario { gap: .8rem; }
+.superficie .p002 .p007-formulario textarea { min-height: 5.5rem; }
+.superficie .p002 .p007-contador { color: var(--p-suave); font-size: .85rem; text-align: right; }
+.superficie .p002 .p007-aviso-envio { padding: .6rem .85rem; border-radius: .6rem; background: #f1ece4; color: #3b3a36; font-size: .9rem; line-height: 1.45; }
+.superficie .p002 .p007-acciones { display: flex; flex-wrap: wrap; gap: .6rem .75rem; }
+/* En espera el botón conserva el foco (aria-disabled, no disabled) y se muestra inactivo con el mismo aspecto que un botón deshabilitado. */
+.superficie .p002 .p007-acciones .boton[aria-disabled='true'] { border-color: #cfc8bc; background: #eee9e1; color: #55626a; cursor: progress; box-shadow: none; }
+.superficie .p002 .p007-estado:empty { display: none; }
+.superficie .p002 .p007-nota { padding: .75rem 1rem; border: 1px solid #ecd49a; border-left-width: 5px; border-radius: .7rem; background: #fdf8ea; color: #4d3500; font-weight: 600; line-height: 1.45; }
+.superficie .p002 .p007-anuncio { color: var(--p-primario-osc); font-weight: 700; }
+.superficie .p002 .p007-aviso { border-color: #b7791f; background: #fdf1d8; color: #4d3500; }
+/* Guía de corrección de privacidad (T035): categorías de dato a retirar, sin valores; el texto se ajusta sin desbordar a 360 px. */
+.superficie .p002 .p007-guia { display: grid; gap: .45rem; line-height: 1.45; overflow-wrap: anywhere; }
+.superficie .p002 .p007-guia p { margin: 0; }
+.superficie .p002 .p007-guia-titulo { font-weight: 700; }
+.superficie .p002 .p007-guia-lista { display: grid; gap: .2rem; margin: 0; padding-left: 1.25rem; }
+.superficie .p002 .p007-propuesta { display: grid; gap: .8rem; padding-top: .9rem; border-top: 1px solid var(--p-borde); }
+.superficie .p002 .p007-alternativas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .6rem; }
+.superficie .p002 .p007-alternativa { align-items: flex-start; min-height: 3.25rem; }
+.superficie .p002 .p007-alternativa input { margin-top: .15rem; }
+.superficie .p002 .p007-alternativa-texto { display: grid; gap: .15rem; min-width: 0; }
+.superficie .p002 .p007-alternativa-nombre { font-weight: 700; overflow-wrap: anywhere; }
+.superficie .p002 .p007-alternativa-tipo { color: var(--p-suave); font-size: .85rem; font-weight: 600; }
+.superficie .p002 .p007-resumen { color: var(--p-suave); font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
+
+/* Criterio sugerido ya aplicado, dentro de los filtros */
+.superficie .p002 .p007-aplicado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding: .7rem .9rem; border: 1.5px solid var(--p-primario); border-radius: .75rem; background: var(--p-primario-suave); }
+.superficie .p002 .p007-aplicado p { color: var(--p-primario-osc); overflow-wrap: anywhere; }
+.superficie .p002 .p007-aplicado-ayuda { display: block; margin-top: .15rem; color: var(--p-suave); font-size: .88rem; font-weight: 400; }
+.superficie .p002 .p007-aplicado-caducado { border-color: var(--p-peligro); background: var(--p-peligro-suave); }
+.superficie .p002 .p007-aplicado-caducado p { color: #5f1317; }
+
+@media (max-width: 480px) {
+  .superficie .p002 .p007-acciones .boton, .superficie .p002 .p007-aplicado .boton { flex: 1 1 100%; }
+  .superficie .p002 .p007-contador { text-align: left; }
+}

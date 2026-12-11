@@ -3,16 +3,29 @@ import type { FormEvent } from 'react';
 import './estilos-002.css';
 import { hayFiltros, mensajeBusqueda, sinFiltros, totalPaginas, type BusquedaWeb } from '../aplicacion/busqueda.js';
 import { distritos, tiposPrestador, type Distrito, type FiltrosBusqueda, type PaginaPublica, type PrestadorResumen, type ServicioPublico, type TipoResultado } from '../modelos/contratos.js';
+import { esCriterioNoVigente, mensajeConfirmacion, nombreAlternativa, tipoAlternativa, type AsistenciaWeb } from '../aplicacion/asistencia.js';
+import type { Alternativa007 } from '../modelos/asistencia-007.js';
+import { AsistenteBusqueda, type AccesoAsistencia } from './AsistenteBusqueda.js';
 
 export interface OpcionClasificacion { readonly id: string; readonly nombre: string }
+/**
+ * Asistencia opcional (007). `vinculo` identifica la sesión vigente (cuenta y generación): cuando cambia, se descartan la propuesta, la selección,
+ * el borrador y el criterio aplicado, y cualquier respuesta asistida en curso deja de aplicarse.
+ */
+export interface AsistenteOpcional {
+  readonly asistencia: AsistenciaWeb; readonly acceso: AccesoAsistencia; readonly vinculo: string;
+  /** Plazo desde el gesto hasta la alternativa manual; por omisión el de NFR-706. */
+  readonly plazoMs?: number;
+}
 const etiquetaTipo = (v: string) => tiposPrestador.find(t => t.valor === v)?.etiqueta ?? v;
 const etiquetaDistrito = (v: string) => distritos.find(d => d.codigo === v)?.etiqueta ?? v;
 const separador = ' › ';
 
 /** Búsqueda pública base. Funciona sin sesión y no muestra puntuaciones, insignias ni estados de verificación. */
-export function BuscarOferta({ busqueda, categorias = [], alVerPrestador, alVerServicio }: {
+export function BuscarOferta({ busqueda, categorias = [], alVerPrestador, alVerServicio, asistente }: {
   readonly busqueda: BusquedaWeb; readonly categorias?: readonly OpcionClasificacion[];
   readonly alVerPrestador: (id: string) => void; readonly alVerServicio?: (id: string) => void;
+  readonly asistente?: AsistenteOpcional;
 }) {
   const [tipo, setTipo] = useState<TipoResultado>('servicios');
   const [filtros, setFiltros] = useState<FiltrosBusqueda>(sinFiltros);
@@ -22,42 +35,108 @@ export function BuscarOferta({ busqueda, categorias = [], alVerPrestador, alVerS
   const [tipoResultado, setTipoResultado] = useState<TipoResultado>('servicios');
   const [error, setError] = useState(''); const [cargando, setCargando] = useState(false);
   const peticion = useRef(0);
+  // Criterio sugerido que la persona confirmó (007). Mientras está aplicado, la consulta pasa por la confirmación del servidor, que revalida la
+  // clasificación en cada página; sin él, la búsqueda es la manual de 002.
+  const [asistido, setAsistido] = useState<Alternativa007>();
+  const [caducado, setCaducado] = useState(false);
+  const vinculo = asistente?.vinculo;
+  const vinculoRef = useRef(vinculo); const asistidoRef = useRef(asistido);
+  useEffect(() => { asistidoRef.current = asistido; }, [asistido]);
+  const formulario = useRef<HTMLFormElement>(null);
+  const asistidaEnVuelo = useRef<AbortController | undefined>(undefined);
   // Los nombres de las categorías vienen de la consulta pública de categorías: «Raíz» o «Raíz › Subcategoría». Un identificador desconocido no se muestra.
   const nombreCategoria = (id: string) => categorias.find(c => c.id === id)?.nombre;
+  const asistencia = asistente?.asistencia;
 
-  const consultar = useCallback(async (t: TipoResultado, f: FiltrosBusqueda) => {
-    const mia = ++peticion.current;
+  const consultar = useCallback(async (t: TipoResultado, f: FiltrosBusqueda, a: Alternativa007 | undefined) => {
+    const mia = ++peticion.current; const sesion = vinculoRef.current;
+    // La búsqueda manual es pública y no depende de la sesión; una respuesta asistida solo vale para la sesión que la pidió.
+    const vigente = () => mia === peticion.current && (!a || sesion === vinculoRef.current);
     setCargando(true); setError('');
+    // Una consulta asistida anterior (otra página, otro tipo u otra sesión) se cancela: su respuesta ya no se aplicaría.
+    asistidaEnVuelo.current?.abort(); asistidaEnVuelo.current = undefined;
     try {
-      const r = t === 'servicios' ? await busqueda.buscar('servicios', f) : await busqueda.buscar('prestadores', f);
-      if (mia === peticion.current) { setResultado(r); setTipoResultado(t); }
-    } catch (e) { if (mia === peticion.current) setError(mensajeBusqueda(e)); }
-    finally { if (mia === peticion.current) setCargando(false); }
-  }, [busqueda]);
-  useEffect(() => { void consultar(tipo, filtros); }, [consultar, tipo, filtros]);
+      if (a && asistencia) {
+        const control = new AbortController(); asistidaEnVuelo.current = control;
+        const r = await asistencia.confirmar({ tipo: t, criterio: { filtro: a.filtro, clasificacionId: a.clasificacionId },
+          ...(f.distrito ? { distrito: f.distrito } : {}), ...(f.disponibilidad !== undefined ? { disponibilidad: f.disponibilidad } : {}), pagina: f.pagina, tamano: f.tamano }, control.signal);
+        if (vigente()) { setResultado(r.resultados); setTipoResultado(r.tipo); }
+      } else {
+        const r = t === 'servicios' ? await busqueda.buscar('servicios', f) : await busqueda.buscar('prestadores', f);
+        if (vigente()) { setResultado(r); setTipoResultado(t); }
+      }
+    } catch (e) {
+      if (!vigente()) return;
+      if (!a) { setError(mensajeBusqueda(e)); return; }
+      // Un criterio que dejó de estar vigente no se ejecuta ni se sustituye por una búsqueda más amplia (CA-IA-06).
+      if (esCriterioNoVigente(e)) { setResultado(undefined); setCaducado(true); }
+      setError(mensajeConfirmacion(e));
+    }
+    finally { if (vigente()) setCargando(false); }
+  }, [busqueda, asistencia]);
+  useEffect(() => { void consultar(tipo, filtros, asistido); }, [consultar, tipo, filtros, asistido]);
+
+  // Cierre de sesión o cambio de cuenta: el criterio asistido y su respuesta en curso dejan de aplicarse; continúa la búsqueda manual.
+  useEffect(() => {
+    if (vinculoRef.current === vinculo) return;
+    vinculoRef.current = vinculo;
+    if (asistidoRef.current) { peticion.current++; asistidaEnVuelo.current?.abort(); setCargando(false); setCaducado(false); setAsistido(undefined); }
+  }, [vinculo]);
+  useEffect(() => () => asistidaEnVuelo.current?.abort(), []);
 
   function aplicar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    // Elegir una categoría manual sustituye al criterio sugerido; sin ella, el criterio sugerido se conserva con la nueva zona y disponibilidad.
+    if (borrador.categoria) { setAsistido(undefined); setCaducado(false); }
     setFiltros({ pagina: 1, tamano: sinFiltros.tamano,
       ...(borrador.categoria ? { categoria: borrador.categoria } : {}), ...(borrador.distrito ? { distrito: borrador.distrito as Distrito } : {}),
       ...(borrador.disponibilidad ? { disponibilidad: borrador.disponibilidad === 'true' } : {}) });
   }
-  function quitar() { setBorrador({ categoria: '', distrito: '', disponibilidad: '' }); setFiltros(sinFiltros); }
+  function quitar() { setAsistido(undefined); setCaducado(false); setBorrador({ categoria: '', distrito: '', disponibilidad: '' }); setFiltros(sinFiltros); }
   const irA = (pagina: number) => setFiltros({ ...filtros, pagina });
+
+  /** Confirmación explícita de una alternativa: se combina con la zona y la disponibilidad elegidas a mano, desde la primera página. */
+  function aplicarSugerencia(a: Alternativa007) {
+    setAsistido(a); setCaducado(false);
+    setBorrador({ ...borrador, categoria: '' });
+    setFiltros({ pagina: 1, tamano: sinFiltros.tamano, ...(borrador.distrito ? { distrito: borrador.distrito as Distrito } : {}),
+      ...(borrador.disponibilidad ? { disponibilidad: borrador.disponibilidad === 'true' } : {}) });
+  }
+  /** Quitar el criterio sugerido vuelve a la búsqueda manual con la zona y la disponibilidad aplicadas. */
+  function quitarSugerencia() {
+    setAsistido(undefined); setCaducado(false);
+    setFiltros({ pagina: 1, tamano: sinFiltros.tamano, ...(filtros.distrito ? { distrito: filtros.distrito } : {}), ...(filtros.disponibilidad !== undefined ? { disponibilidad: filtros.disponibilidad } : {}) });
+  }
+  const enfocarFiltros = () => formulario.current?.querySelector<HTMLElement>('select:not(:disabled)')?.focus();
+  const resumenCriterios = [
+    tipo === 'servicios' ? 'servicios' : 'prestadores',
+    `zona: ${borrador.distrito ? etiquetaDistrito(borrador.distrito) : 'todas'}`,
+    `disponibilidad declarada: ${borrador.disponibilidad === 'true' ? 'disponible' : borrador.disponibilidad === 'false' ? 'no disponible' : 'cualquiera'}`,
+  ].join(' · ');
 
   return <section className="p002 p002-busqueda" aria-labelledby="titulo-busqueda">
     <div className="p002-encabezado">
       <h2 id="titulo-busqueda">Buscar servicios y prestadores</h2>
       <p className="p002-ayuda">Los datos de cada resultado son declarados por el prestador. La disponibilidad no constituye una reserva ni una confirmación.</p>
     </div>
-    <form noValidate aria-label="Filtros de búsqueda" aria-busy={cargando} className="p002-filtros" onSubmit={aplicar}>
+    {asistente && <AsistenteBusqueda key={asistente.vinculo} asistencia={asistente.asistencia} acceso={asistente.acceso} resumenCriterios={resumenCriterios}
+      alAplicar={aplicarSugerencia} alUsarFiltros={enfocarFiltros} {...(asistente.plazoMs ? { plazoMs: asistente.plazoMs } : {})} />}
+    <form ref={formulario} noValidate aria-label="Filtros de búsqueda" aria-busy={cargando} className="p002-filtros" onSubmit={aplicar}>
       <fieldset className="p002-segmentos"><legend>Buscar</legend>
         <label className="p002-segmento"><input type="radio" name="tipo" checked={tipo === 'servicios'} onChange={() => { setTipo('servicios'); setFiltros({ ...filtros, pagina: 1 }); }} />Servicios</label>
         <label className="p002-segmento"><input type="radio" name="tipo" checked={tipo === 'prestadores'} onChange={() => { setTipo('prestadores'); setFiltros({ ...filtros, pagina: 1 }); }} />Prestadores</label>
       </fieldset>
+      {asistido && <div className={`p007-aplicado${caducado ? ' p007-aplicado-caducado' : ''}`} role="group" aria-label="Criterio sugerido aplicado">
+        <p>{caducado ? 'Criterio sugerido no disponible' : 'Criterio sugerido'}: <strong>{nombreAlternativa(asistido)}</strong> ({tipoAlternativa(asistido).toLowerCase()})
+          {!caducado && <span id="ayuda-categoria-asistida" className="p007-aplicado-ayuda">Para elegir otra categoría, quite el criterio sugerido.</span>}</p>
+        <button type="button" className="boton boton-secundario boton-compacto" onClick={quitarSugerencia}>Quitar criterio sugerido</button>
+      </div>}
       <div className="p002-campos">
-        {categorias.length > 0 && <label className="p002-campo">Categoría<select value={borrador.categoria} onChange={e => setBorrador({ ...borrador, categoria: e.target.value })}>
-          <option value="">Todas</option>{categorias.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>}
+        {categorias.length > 0 && (asistido && !caducado
+          ? <label className="p002-campo">Categoría<select value="" disabled aria-describedby="ayuda-categoria-asistida">
+            <option value="">Según el criterio sugerido</option></select></label>
+          : <label className="p002-campo">Categoría<select value={borrador.categoria} onChange={e => setBorrador({ ...borrador, categoria: e.target.value })}>
+            <option value="">Todas</option>{categorias.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>)}
         <label className="p002-campo">Zona de atención<select value={borrador.distrito} onChange={e => setBorrador({ ...borrador, distrito: e.target.value })}>
           <option value="">Todas</option>{distritos.map(d => <option key={d.codigo} value={d.codigo}>{d.etiqueta}</option>)}</select></label>
         <label className="p002-campo">Disponibilidad declarada<select value={borrador.disponibilidad} onChange={e => setBorrador({ ...borrador, disponibilidad: e.target.value })}>
@@ -69,7 +148,7 @@ export function BuscarOferta({ busqueda, categorias = [], alVerPrestador, alVerS
     {cargando && !resultado && <p className="p002-cargando">Buscando…</p>}
     {resultado && resultado.total === 0 && !error && <div role="status" className="p002-vacio">
       <p>No hay coincidencias para esos criterios. Ajuste los filtros e intente de nuevo.</p>
-      {hayFiltros(filtros) && <button type="button" className="boton boton-secundario" onClick={quitar}>Quitar filtros</button>}
+      {(hayFiltros(filtros) || asistido) && <button type="button" className="boton boton-secundario" onClick={quitar}>Quitar filtros</button>}
     </div>}
     {resultado && resultado.elementos.length > 0 && <>
       <p className="p002-total">{resultado.total} {resultado.total === 1 ? 'resultado' : 'resultados'}</p>

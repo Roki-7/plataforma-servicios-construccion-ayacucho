@@ -240,6 +240,7 @@ Al cierre de US7 quedaban pendientes T110–T119, el incidente 503, los abortos 
 | 004 | Contratación | HU12, HU13, HU16 (parcial: estado) | Implementada en su rama con evidencia local; HU13 y HU16 parciales (D-02, D-03); D-01 no satisfecho | `specs/004-contratacion/` (`evidencia/trazabilidad.md`) |
 | 005 | Finalización y conformidad | HU18, HU19 | Implementada en su rama con evidencia local (sin commit ni CI ejecutada); HU18 y HU19 en su alcance de la 005 | `specs/005-finalizacion-conformidad/` (`evidencia/trazabilidad.md`, `implementation-status.md`) |
 | 006 | Notificaciones | HU22 | Planificada | `specs/006-…` |
+| 007 | Asistente de búsqueda con IA | HU06 | Implementada en su rama con intérprete **simulado** (sin commit, sin CI ejecutada en GitHub y sin Gemini). D-705 con Gemini pendiente de autorización; T037 cerrada por la excepción EXC-007-01 | `specs/007-asistente-ia/` (`tasks.md`, `evidencia/`) y [apartado 007](#asistente-de-búsqueda-con-ia-007--hu06) |
 
 Al implementar cada funcionalidad se agrega aquí la lista de componentes construidos y los archivos de prueba que la verifican.
 
@@ -368,6 +369,22 @@ El [informe de implementación 003](../specs/003-solicitudes-y-cotizaciones/impl
 | HU07 a HU11 · recorridos web | AC07/EQ-07 · DA10 · ADR-004 | `us1` a `us4` y `accesibilidad.spec.ts` en Chromium, Firefox y WebKit a 360, 768 y 1366 px. PR07 manual en celular real: pendiente. |
 | E1 y E2 | AC08, AC09 · ADR-009 | `diferimientos-e1-e2.spec.ts` y `frontera-004.spec.ts`: sin afirmaciones de entrega de avisos y sin selección ni contratación. |
 | Respaldo y restauración (OP-301 a OP-304) | AC08/EQ-08 · DA05 · ADR-005 y ADR-011 | `respaldo-solicitudes.spec.ts` y `restauracion-solicitudes.spec.ts`; procedimiento en `specs/003-solicitudes-y-cotizaciones/operacion.md`. |
+
+### Asistente de búsqueda con IA 007 · HU06
+
+Adición de la 007. No cambia el estado de las decisiones ni de las pruebas pendientes de 001–006. Los resultados son locales, del 2026-12-08, con intérprete simulado y datos ficticios. La evidencia está en `tecnologia/.local/evidencia/007/`.
+
+| HU y requisitos | Atributo y decisiones | Componente y verificación (resultado real) |
+|---|---|---|
+| HU06 · RF11 · CA-IA-01 a CA-IA-08 | AC05/EQ-05 · DA06 · ADR-007 y ADR-008 | `interpretar-busqueda.ts` y `confirmar-busqueda-asistida.ts` en Catálogo, con el puerto `asistencia-ia.ts`. **Contrato** `interpretacion` y `confirmacion`: 12/12. **Integración** `catalogo-y-confirmacion` sobre PostgreSQL real aislado: misma página que la búsqueda manual de la 002 y cero llamadas al confirmar. **Unitarias** 59/59. **Navegador** `confirmacion.spec.ts`: 63/63 en 9 proyectos. Evidencia: `us1.md`. |
+| HU06 · RF11 · CA-IA-09 a CA-IA-12 · **PR08** | AC08/EQ-08 · DA05 · ADR-007 y ADR-008 | Plazos de 5 s externos y ≤8 s percibidos, cuotas de D-704 en PostgreSQL, pausa y recuperación. **Contrato** `degradacion`: 7/7. **Integración** `cuotas-y-circuito`: 22/22. **Navegador** `degradacion.spec.ts`: 63/63, con mediciones por proyecto. Evidencia: `us2-pr08.md`. |
+| HU06 · RF11 · CA-IA-13, CA-IA-14, CA-IA-16 y CA-IA-17 | AC04/EQ-04, privacidad · DA03 y DA10 · ADR-004, ADR-006 y ADR-008 | Validación de entrada, bloqueo de datos personales sin llamar al proveedor, salida no confiable rechazada, errores sin credenciales ni textos. **Integración** `privacidad-y-salida`: 29/29. **Navegador**: aviso previo, bloqueo, corrección y nuevo gesto en las 9 combinaciones. **Reportes seguros** (T036): 6/6. Evidencia: `us3-pr05.md`. |
+| HU06 · RF11 · **CA-IA-18 → PR04/EQ-04** | AC04/EQ-04 · DA03 · ADR-006 | Matriz de cinco actores sobre los dos POST (**T031**). `POST /api/v1/busquedas/interpretacion` y `POST /api/v1/busquedas/confirmacion` responden 401 a visitante y a sesión vencida, 403 sin perfil cliente y 200 a cliente y doble perfil. Cero llamadas al intérprete y cero consultas asistidas para los no autorizados. `privacidad-y-salida.spec.ts`. Evidencia: `us3-pr05.md`, sección «C-01». |
+| HU06 · RF11 · CA-IA-15 · SC-705 | AC07/EQ-07 · DA10 · ADR-004 | `accesibilidad.spec.ts`: 27/27 en Chromium, Firefox y WebKit a 360, 768 y 1366 px. Observación humana favorable con NVDA + Chrome. **T037 cerrada por la excepción EXC-007-01**: **no se realizaron** las seis observaciones humanas de la guía ni el desglose P1–P9. Riesgo residual a resolver antes de T054. Evidencia: `t037-observacion-lector.md` y `specs/007-asistente-ia/evidencia/excepcion-t037.md`. |
+| HU06 · RF11 · CA-IA-19 · SC-706 · **PR05** | AC05/EQ-05 · DA06 · ADR-007 y ADR-008 | Dos adaptadores simulados, inyectados solo por composición. **Búsqueda** `sustitucion-adaptador`: 12/12. **Contratación** de la 004 con cada adaptador (`contratacion-por-adaptador`, T033): 1/1 en T040, fase A. Evidencia: `us3-pr05.md` y `regresion-001-006.md`. |
+| HU06 · composición y contratos | AC05/EQ-05 · DA08 · ADR-001 y ADR-002 | **T039:** los 7 contratos son idénticos byte a byte a sus espejos, con inventarios 17/40/58/65/71/74/76 y sin colisiones (16/16). Arquitectura de la 007 con dependency-cruiser: 11/11. Evidencia: `t039-composicion-arquitectura.md`. |
+| HU06 · regresión de 001–006 (T040) | AC05/EQ-05 · ADR-002 | Las fases A, B y C se autorizaron y aprobaron: 001 64 + 121, 002 34, 003 por suite, 004 63, 005 26, 006 55, composición 006 sin la asistencia y 007 degradada 6/6. La evidencia histórica de 001–006 quedó idéntica. Evidencia: `regresion-001-006.md`. |
+| HU06 · D-705 · **SC-707** | Precisión de la interpretación · ADR-008 | **Corpus** `corpus-d705.json`: 30 casos (20 claros y 10 de tratamiento), verificados contra el catálogo aprobado y validados con 17 pruebas unitarias, incluida la puntuación con simulador (T041, `t041-corpus-d705.md`). **Controles obligatorios en CI** (T038): `.github/workflows/asistente-ia.yml` y `verificar-ci-007.mjs`, con los 4 controles al 100 % en la validación local. **Pendientes:** la primera ejecución en GitHub y **las dos ejecuciones reales con Gemini, sin autorizar**. Evidencia: `t038-ci-simulada.md`. |
 
 ## 5. Diagramas y su evidencia
 

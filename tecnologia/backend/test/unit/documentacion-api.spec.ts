@@ -49,7 +49,8 @@ describe('Documento OpenAPI unificado para Swagger UI', () => {
       '001 · Usuarios y acceso': 17, '002 · Prestadores y catálogo': 23, '003 · Solicitudes y cotizaciones': 18,
       '004 · Contratación': 7, '005 · Finalización y conformidad': 6, '006 · Notificaciones': 3,
     });
-    expect((documento.tags ?? []).map(t => t.name)).toEqual(funcionalidadesDocumentadas.map(f => `${f.id} · ${f.nombre}`));
+    // La composición 006 no incluye la 007: sus grupos son exactamente los seis de 001 a 006.
+    expect((documento.tags ?? []).map(t => t.name)).toEqual(funcionalidadesDocumentadas.filter(f => f.id !== '007').map(f => `${f.id} · ${f.nombre}`));
   });
 
   test('no cambia el contrato: mismos esquemas, seguridad y respuestas; la etiqueta original queda registrada', () => {

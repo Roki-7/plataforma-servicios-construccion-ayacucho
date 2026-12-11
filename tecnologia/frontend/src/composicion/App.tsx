@@ -13,7 +13,8 @@ import { PerfilProfesional } from '../features/prestadores-catalogo/presentacion
 import { ServiciosPropios } from '../features/prestadores-catalogo/presentacion/ServiciosPropios.js';
 import { BuscarOferta } from '../features/prestadores-catalogo/presentacion/BuscarOferta.js';
 import { DetallePrestador, DetalleServicio } from '../features/prestadores-catalogo/presentacion/DetallePrestador.js';
-import { busquedaWeb, categoriasWeb, portafolioWeb, serviciosWeb } from './prestadores-catalogo.js';
+import { asistenciaWeb, busquedaWeb, categoriasWeb, portafolioWeb, serviciosWeb } from './prestadores-catalogo.js';
+import type { AccesoAsistencia } from '../features/prestadores-catalogo/presentacion/AsistenteBusqueda.js';
 import { mensajeDeError } from '../features/prestadores-catalogo/aplicacion/portafolio.js';
 import type { OpcionCategoria } from '../features/prestadores-catalogo/aplicacion/categorias.js';
 import { usuarios, sesion, recuperacion, perfilWeb, correoWeb, prepararCambioContrasena } from './usuarios-acceso.js';
@@ -116,7 +117,7 @@ export function App() {
   const cotizarRuta = cotizarSolicitud.exec(ruta)?.[1]; const cotizacionRuta = detalleCotizacion.exec(ruta)?.[1]; const actualizarRuta = actualizarCotizacion.exec(ruta)?.[1];
   const borradorGuardado = Boolean(solicitudRuta && mensaje === 'Borrador guardado.');
   if (cargando && ruta !== '/buscar' && !prestadorRuta && !servicioRuta) contenido = <p>Comprobando sesión…</p>;
-  else if (ruta === '/buscar') contenido = <PantallaBusqueda alVerPrestador={id => ir('/prestadores/' + id)} alVerServicio={id => ir('/servicios/' + id)} />;
+  else if (ruta === '/buscar') contenido = <PantallaBusqueda sesionActiva={estado.autenticada && !estado.cerrando} alVerPrestador={id => ir('/prestadores/' + id)} alVerServicio={id => ir('/servicios/' + id)} />;
   else if (prestadorRuta) contenido = <DetallePrestador key={prestadorRuta} busqueda={busquedaWeb} prestadorId={prestadorRuta} alVerServicio={id => ir('/servicios/' + id)} />;
   else if (servicioRuta) contenido = <DetalleServicio key={servicioRuta} busqueda={busquedaWeb} servicioId={servicioRuta} alVerPrestador={id => ir('/prestadores/' + id)} />;
   else if (ruta === '/recuperar') contenido = pantallaRecuperacion;
@@ -193,9 +194,38 @@ function useCategorias(): EstadoCategorias & { readonly reintentar: () => void }
 }
 
 /** La búsqueda pública no requiere sesión ni categorías: si estas no cargan, se busca sin el filtro de categoría. */
-function PantallaBusqueda({ alVerPrestador, alVerServicio }: { readonly alVerPrestador: (id: string) => void; readonly alVerServicio: (id: string) => void }) {
+function PantallaBusqueda({ sesionActiva, alVerPrestador, alVerServicio }: { readonly sesionActiva: boolean; readonly alVerPrestador: (id: string) => void; readonly alVerServicio: (id: string) => void }) {
   const { opciones } = useCategorias();
-  return <BuscarOferta busqueda={busquedaWeb} categorias={opciones ?? []} alVerPrestador={alVerPrestador} alVerServicio={alVerServicio} />;
+  const { acceso, vinculo } = useAccesoAsistencia(sesionActiva);
+  return <BuscarOferta busqueda={busquedaWeb} categorias={opciones ?? []} alVerPrestador={alVerPrestador} alVerServicio={alVerServicio}
+    {...(asistenciaOfrecida ? { asistente: { asistencia: asistenciaWeb, acceso, vinculo } } : {})} />;
+}
+
+/**
+ * D-706B · El panel de la 007 solo se construye en el despliegue que la ofrece (`VITE_ASISTENCIA_007=true`, junto a `COMPOSICION=oferta-007`). Si la marca
+ * quedara desincronizada con el servidor, la respuesta del servidor (no ofrecida) retira el panel en la primera solicitud. La búsqueda manual no depende de ella.
+ */
+const asistenciaOfrecida = import.meta.env.VITE_ASISTENCIA_007 === 'true';
+
+/**
+ * Perfil cliente y vínculo de sesión para la asistencia (007). Cada inicio, cierre o cambio de cuenta produce un vínculo nuevo: el panel se reinicia
+ * y las respuestas asistidas anteriores se descartan. El servidor vuelve a comprobar sesión y perfil en cada operación.
+ */
+function useAccesoAsistencia(sesionActiva: boolean): { readonly acceso: AccesoAsistencia; readonly vinculo: string } {
+  const [marca, setMarca] = useState({ activa: sesionActiva, generacion: 0 });
+  if (marca.activa !== sesionActiva) setMarca({ activa: sesionActiva, generacion: marca.generacion + 1 });
+  const generacion = marca.activa === sesionActiva ? marca.generacion : marca.generacion + 1;
+  const [perfil, setPerfil] = useState<{ readonly generacion: number; readonly cuentaId?: string; readonly cliente?: boolean; readonly error?: true }>();
+  useEffect(() => {
+    if (!sesionActiva) return;
+    let activo = true;
+    perfilWeb.consultar().then(p => { if (activo) setPerfil({ generacion, cuentaId: p.cuentaId, cliente: p.perfiles.includes('cliente') }); })
+      .catch(() => { if (activo) setPerfil({ generacion, error: true }); });
+    return () => { activo = false; };
+  }, [sesionActiva, generacion]);
+  const actual = sesionActiva && perfil?.generacion === generacion ? perfil : undefined;
+  const acceso: AccesoAsistencia = !sesionActiva ? 'sin-sesion' : !actual ? 'comprobando' : actual.error ? 'error-perfil' : actual.cliente ? 'cliente' : 'sin-perfil';
+  return { acceso, vinculo: `${generacion}:${actual?.cuentaId ?? ''}` };
 }
 
 /** Las pantallas profesionales requieren las categorías: sin ellas no se puede elegir una especialidad ni una categoría de servicio. */

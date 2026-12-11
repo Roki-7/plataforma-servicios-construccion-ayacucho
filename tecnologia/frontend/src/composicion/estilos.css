@@ -137,7 +137,7 @@ input:focus, select:focus { border-color: var(--petroleo); box-shadow: 0 0 0 3px
 input:disabled, select:disabled { background: #f0eeea; color: #5d6b71; cursor: not-allowed; }
 input[type='file'] { font-size: .95rem; }
 input[aria-invalid='true'] { border-color: var(--error); }
-:where(a, input, select, summary, button):focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; }
+:where(a, input, select, textarea, summary, button):focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; }
 
 .confirmacion { display: flex; align-items: flex-start; gap: .65rem; font-weight: 400; }
 .confirmacion input { width: 24px; min-height: 24px; flex-shrink: 0; margin-top: .15rem; accent-color: var(--petroleo); }

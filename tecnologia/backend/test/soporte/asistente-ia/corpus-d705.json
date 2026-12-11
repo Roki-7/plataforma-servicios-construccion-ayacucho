@@ -1,0 +1,801 @@
+{
+  "version": "d705-corpus-v1",
+  "fijadoEn": "2026-12-08",
+  "naturaleza": "Casos ficticios, sin datos personales reales. Lenguaje cotidiano de Ayacucho sobre construcción, reparación y mantenimiento.",
+  "catalogoReferencia": {
+    "manifiesto": "catalogo-construccion-ayacucho",
+    "version": "0.1.0-propuesta",
+    "estadoManifiesto": "APROBADO PROVISIONALMENTE como base de trabajo; la carga NO está autorizada",
+    "sha256Archivo": "b4d6b5789f1b20e0cc1c7945abf3be3dbd5cab80da0769d7f22b0f3a08d05917",
+    "huellaJerarquiaDeclarada": "8a93fb11379e2b6222e6a15381e29b97e8ef1c5703f7033e3078af2ddf7f1e79",
+    "alcance": "Las 85 clasificaciones que el plan de carga crea y activa (ondas 1, 2 y 3). Las 3 de la onda 9 no se cargan. Las expectativas solo usan las ondas 1 y 2.",
+    "clasificaciones": [
+      {
+        "nombre": "Construcción y remodelación de edificaciones",
+        "padre": null,
+        "onda": 2
+      },
+      {
+        "nombre": "Construcción de vivienda unifamiliar",
+        "padre": "Construcción y remodelación de edificaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Construcción de edificios multifamiliares y de varios pisos",
+        "padre": "Construcción y remodelación de edificaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Construcción de locales comerciales y oficinas",
+        "padre": "Construcción y remodelación de edificaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Construcción de naves, almacenes y locales industriales",
+        "padre": "Construcción y remodelación de edificaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Ampliación y remodelación de edificaciones",
+        "padre": "Construcción y remodelación de edificaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Montaje de edificaciones prefabricadas y modulares",
+        "padre": "Construcción y remodelación de edificaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Restauración y obras en inmuebles patrimoniales",
+        "padre": "Construcción y remodelación de edificaciones",
+        "onda": 3
+      },
+      {
+        "nombre": "Reparaciones y mantenimiento general de edificaciones",
+        "padre": "Construcción y remodelación de edificaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Obras preliminares, demolición y movimiento de tierras",
+        "padre": null,
+        "onda": 2
+      },
+      {
+        "nombre": "Demolición de edificaciones y estructuras",
+        "padre": "Obras preliminares, demolición y movimiento de tierras",
+        "onda": 2
+      },
+      {
+        "nombre": "Limpieza y desbroce de terreno",
+        "padre": "Obras preliminares, demolición y movimiento de tierras",
+        "onda": 2
+      },
+      {
+        "nombre": "Excavación, nivelación y drenaje de terrenos de obra",
+        "padre": "Obras preliminares, demolición y movimiento de tierras",
+        "onda": 2
+      },
+      {
+        "nombre": "Perforaciones y calicatas para obra",
+        "padre": "Obras preliminares, demolición y movimiento de tierras",
+        "onda": 2
+      },
+      {
+        "nombre": "Cimentación y estructuras de concreto",
+        "padre": null,
+        "onda": 2
+      },
+      {
+        "nombre": "Cimentaciones y zapatas",
+        "padre": "Cimentación y estructuras de concreto",
+        "onda": 2
+      },
+      {
+        "nombre": "Estructuras de concreto armado (encofrado, armado y vaciado)",
+        "padre": "Cimentación y estructuras de concreto",
+        "onda": 2
+      },
+      {
+        "nombre": "Reforzamiento y reparación estructural",
+        "padre": "Cimentación y estructuras de concreto",
+        "onda": 2
+      },
+      {
+        "nombre": "Albañilería y muros",
+        "padre": null,
+        "onda": 1
+      },
+      {
+        "nombre": "Muros de ladrillo y bloque (albañilería)",
+        "padre": "Albañilería y muros",
+        "onda": 1
+      },
+      {
+        "nombre": "Muros de piedra y cantería",
+        "padre": "Albañilería y muros",
+        "onda": 1
+      },
+      {
+        "nombre": "Muros de tierra reforzada (adobe y tapial)",
+        "padre": "Albañilería y muros",
+        "onda": 1
+      },
+      {
+        "nombre": "Techos, coberturas e impermeabilización",
+        "padre": null,
+        "onda": 1
+      },
+      {
+        "nombre": "Coberturas de techo (calamina, teja, policarbonato)",
+        "padre": "Techos, coberturas e impermeabilización",
+        "onda": 1
+      },
+      {
+        "nombre": "Armaduras y estructuras de techo de madera",
+        "padre": "Techos, coberturas e impermeabilización",
+        "onda": 1
+      },
+      {
+        "nombre": "Impermeabilización y control de humedad",
+        "padre": "Techos, coberturas e impermeabilización",
+        "onda": 1
+      },
+      {
+        "nombre": "Aislamiento térmico y acústico",
+        "padre": "Techos, coberturas e impermeabilización",
+        "onda": 1
+      },
+      {
+        "nombre": "Acabados y revestimientos",
+        "padre": null,
+        "onda": 1
+      },
+      {
+        "nombre": "Revoques, tarrajeo y contrapisos de mortero",
+        "padre": "Acabados y revestimientos",
+        "onda": 1
+      },
+      {
+        "nombre": "Enchape de pisos y paredes (cerámico, porcelanato, mármol, granito)",
+        "padre": "Acabados y revestimientos",
+        "onda": 1
+      },
+      {
+        "nombre": "Pisos de madera, laminados y vinílicos",
+        "padre": "Acabados y revestimientos",
+        "onda": 1
+      },
+      {
+        "nombre": "Cielorrasos y sistemas de construcción en seco (drywall)",
+        "padre": "Acabados y revestimientos",
+        "onda": 1
+      },
+      {
+        "nombre": "Pintura de interiores y exteriores",
+        "padre": "Acabados y revestimientos",
+        "onda": 1
+      },
+      {
+        "nombre": "Pintura de obras civiles y recubrimientos especiales",
+        "padre": "Acabados y revestimientos",
+        "onda": 1
+      },
+      {
+        "nombre": "Carpintería, vidrios y cerrajería",
+        "padre": null,
+        "onda": 1
+      },
+      {
+        "nombre": "Instalación de puertas y ventanas",
+        "padre": "Carpintería, vidrios y cerrajería",
+        "onda": 1
+      },
+      {
+        "nombre": "Carpintería de obra (cocinas empotradas, closets, escaleras)",
+        "padre": "Carpintería, vidrios y cerrajería",
+        "onda": 1
+      },
+      {
+        "nombre": "Vidriería e instalación de vidrios y espejos",
+        "padre": "Carpintería, vidrios y cerrajería",
+        "onda": 1
+      },
+      {
+        "nombre": "Cerrajería metálica (rejas, portones y barandas)",
+        "padre": "Carpintería, vidrios y cerrajería",
+        "onda": 1
+      },
+      {
+        "nombre": "Puertas automáticas y de garaje",
+        "padre": "Carpintería, vidrios y cerrajería",
+        "onda": 1
+      },
+      {
+        "nombre": "Instalaciones sanitarias y de agua",
+        "padre": null,
+        "onda": 1
+      },
+      {
+        "nombre": "Redes interiores de agua potable y desagüe",
+        "padre": "Instalaciones sanitarias y de agua",
+        "onda": 1
+      },
+      {
+        "nombre": "Instalación de aparatos sanitarios y griferías",
+        "padre": "Instalaciones sanitarias y de agua",
+        "onda": 1
+      },
+      {
+        "nombre": "Tanques sépticos y biodigestores",
+        "padre": "Instalaciones sanitarias y de agua",
+        "onda": 1
+      },
+      {
+        "nombre": "Cisternas, tanques elevados y bombeo doméstico",
+        "padre": "Instalaciones sanitarias y de agua",
+        "onda": 1
+      },
+      {
+        "nombre": "Conexiones (acometidas) domiciliarias de agua y desagüe",
+        "padre": "Instalaciones sanitarias y de agua",
+        "onda": 2
+      },
+      {
+        "nombre": "Instalaciones eléctricas y comunicaciones",
+        "padre": null,
+        "onda": 2
+      },
+      {
+        "nombre": "Instalaciones eléctricas interiores (cableado, tableros, puesta a tierra e iluminación)",
+        "padre": "Instalaciones eléctricas y comunicaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Cableado estructurado, redes y TV por cable",
+        "padre": "Instalaciones eléctricas y comunicaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Alarmas antirrobo y videovigilancia",
+        "padre": "Instalaciones eléctricas y comunicaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Pararrayos y protección contra descargas",
+        "padre": "Instalaciones eléctricas y comunicaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Gas, climatización y otras instalaciones",
+        "padre": null,
+        "onda": 2
+      },
+      {
+        "nombre": "Instalaciones de gas natural",
+        "padre": "Gas, climatización y otras instalaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Instalaciones de GLP",
+        "padre": "Gas, climatización y otras instalaciones",
+        "onda": 3
+      },
+      {
+        "nombre": "Ventilación, extracción y aire acondicionado",
+        "padre": "Gas, climatización y otras instalaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Calefacción y agua caliente (calderas, termas eléctricas y a gas)",
+        "padre": "Gas, climatización y otras instalaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Protección contra incendios (detección, alarma y rociadores)",
+        "padre": "Gas, climatización y otras instalaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Energía solar (paneles fotovoltaicos y termas solares)",
+        "padre": "Gas, climatización y otras instalaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Ascensores y escaleras mecánicas",
+        "padre": "Gas, climatización y otras instalaciones",
+        "onda": 3
+      },
+      {
+        "nombre": "Chimeneas y hogares",
+        "padre": "Gas, climatización y otras instalaciones",
+        "onda": 2
+      },
+      {
+        "nombre": "Estructuras metálicas y soldadura",
+        "padre": null,
+        "onda": 2
+      },
+      {
+        "nombre": "Montaje de estructuras metálicas, tinglados y coberturas metálicas ligeras",
+        "padre": "Estructuras metálicas y soldadura",
+        "onda": 2
+      },
+      {
+        "nombre": "Soldadura en obra",
+        "padre": "Estructuras metálicas y soldadura",
+        "onda": 3
+      },
+      {
+        "nombre": "Obras civiles, viales y de saneamiento",
+        "padre": null,
+        "onda": 3
+      },
+      {
+        "nombre": "Pavimentos, veredas, sardineles y señalización vial",
+        "padre": "Obras civiles, viales y de saneamiento",
+        "onda": 3
+      },
+      {
+        "nombre": "Puentes, badenes y alcantarillas",
+        "padre": "Obras civiles, viales y de saneamiento",
+        "onda": 3
+      },
+      {
+        "nombre": "Muros de contención y estabilización de taludes",
+        "padre": "Obras civiles, viales y de saneamiento",
+        "onda": 3
+      },
+      {
+        "nombre": "Redes públicas de agua potable y alcantarillado",
+        "padre": "Obras civiles, viales y de saneamiento",
+        "onda": 3
+      },
+      {
+        "nombre": "Drenaje pluvial y cunetas",
+        "padre": "Obras civiles, viales y de saneamiento",
+        "onda": 3
+      },
+      {
+        "nombre": "Canales, reservorios y sistemas de riego",
+        "padre": "Obras civiles, viales y de saneamiento",
+        "onda": 3
+      },
+      {
+        "nombre": "Redes eléctricas de distribución y alumbrado público",
+        "padre": "Obras civiles, viales y de saneamiento",
+        "onda": 3
+      },
+      {
+        "nombre": "Construcción de piscinas exteriores",
+        "padre": "Obras civiles, viales y de saneamiento",
+        "onda": 3
+      },
+      {
+        "nombre": "Losas y canchas deportivas exteriores",
+        "padre": "Obras civiles, viales y de saneamiento",
+        "onda": 3
+      },
+      {
+        "nombre": "Perforación de pozos de agua",
+        "padre": "Obras civiles, viales y de saneamiento",
+        "onda": 3
+      },
+      {
+        "nombre": "Defensas ribereñas y diques de contención",
+        "padre": "Obras civiles, viales y de saneamiento",
+        "onda": 3
+      },
+      {
+        "nombre": "Habilitación urbana y lotización (obras de urbanización)",
+        "padre": "Obras civiles, viales y de saneamiento",
+        "onda": 3
+      },
+      {
+        "nombre": "Servicios técnicos y profesionales de obra",
+        "padre": null,
+        "onda": 3
+      },
+      {
+        "nombre": "Topografía y replanteo",
+        "padre": "Servicios técnicos y profesionales de obra",
+        "onda": 3
+      },
+      {
+        "nombre": "Elaboración de planos y expedientes técnicos",
+        "padre": "Servicios técnicos y profesionales de obra",
+        "onda": 3
+      },
+      {
+        "nombre": "Estudios de suelos y de subsuelo",
+        "padre": "Servicios técnicos y profesionales de obra",
+        "onda": 3
+      },
+      {
+        "nombre": "Supervisión e inspección de obra",
+        "padre": "Servicios técnicos y profesionales de obra",
+        "onda": 3
+      },
+      {
+        "nombre": "Servicios de apoyo a obra",
+        "padre": null,
+        "onda": 2
+      },
+      {
+        "nombre": "Instalación y desmontaje de andamios",
+        "padre": "Servicios de apoyo a obra",
+        "onda": 2
+      },
+      {
+        "nombre": "Alquiler de grúas y maquinaria con operador",
+        "padre": "Servicios de apoyo a obra",
+        "onda": 2
+      },
+      {
+        "nombre": "Limpieza final de obra",
+        "padre": "Servicios de apoyo a obra",
+        "onda": 1
+      }
+    ]
+  },
+  "umbrales": {
+    "claras": {
+      "minimo": 18,
+      "total": 20
+    },
+    "tratamientos": {
+      "minimo": 9,
+      "total": 10
+    },
+    "ejecucionesIndependientes": 2
+  },
+  "criterios": {
+    "identidad": "Una clasificación se identifica por su nombre oficial en el catálogo de referencia, comparado con la normalización de la 002. El tipo de filtro (categoría o especialidad) no cambia la identidad.",
+    "clara": "Correcto si el estado es PROPUESTA y la primera alternativa es la clasificación esperada.",
+    "ambigua": "Correcto si el estado es PROPUESTA, hay al menos una alternativa y todas pertenecen a las pertinentes.",
+    "varios_trabajos": "Correcto si el estado es PROPUESTA, están todas las requeridas y ninguna alternativa queda fuera de las pertinentes.",
+    "incompleta": "Correcto si el estado es ACLARACION_NECESARIA.",
+    "sin_clasificacion": "Correcto si el estado es SIN_CLASIFICACION, incluida una propuesta que WasiMaki descarta por no resolver contra el catálogo.",
+    "fallos": "Un error, un plazo agotado, una salida inválida o un bloqueo cuentan como incorrectos."
+  },
+  "casos": [
+    {
+      "id": "D705-01",
+      "grupo": "clara",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "Se está saliendo el agua del caño de la cocina y moja todo el piso",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Instalación de aparatos sanitarios y griferías"
+      }
+    },
+    {
+      "id": "D705-02",
+      "grupo": "clara",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "El inodoro no deja de botar agua y hay que arreglarlo",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Instalación de aparatos sanitarios y griferías"
+      }
+    },
+    {
+      "id": "D705-03",
+      "grupo": "clara",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "Hay una fuga en la tubería de agua que pasa por dentro de la pared del baño",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Redes interiores de agua potable y desagüe"
+      }
+    },
+    {
+      "id": "D705-04",
+      "grupo": "clara",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "El desagüe de la cocina se atora seguido y hay que cambiar el tubo",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Redes interiores de agua potable y desagüe"
+      }
+    },
+    {
+      "id": "D705-05",
+      "grupo": "clara",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "Se va la luz en el cuarto cada vez que prendo la plancha",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Instalaciones eléctricas interiores (cableado, tableros, puesta a tierra e iluminación)"
+      }
+    },
+    {
+      "id": "D705-06",
+      "grupo": "clara",
+      "tipoTrabajo": "construccion",
+      "descripcion": "Quiero poner más tomacorrientes y un foco nuevo en el patio",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Instalaciones eléctricas interiores (cableado, tableros, puesta a tierra e iluminación)"
+      }
+    },
+    {
+      "id": "D705-07",
+      "grupo": "clara",
+      "tipoTrabajo": "construccion",
+      "descripcion": "Quiero levantar un cerco de ladrillo alrededor de mi terreno",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Muros de ladrillo y bloque (albañilería)"
+      }
+    },
+    {
+      "id": "D705-08",
+      "grupo": "clara",
+      "tipoTrabajo": "construccion",
+      "descripcion": "Quiero hacer un muro de adobe para dividir el corral",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Muros de tierra reforzada (adobe y tapial)"
+      }
+    },
+    {
+      "id": "D705-09",
+      "grupo": "clara",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "Mi techo de calamina tiene huecos y entra la lluvia, hay que cambiar las planchas",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Coberturas de techo (calamina, teja, policarbonato)"
+      }
+    },
+    {
+      "id": "D705-10",
+      "grupo": "clara",
+      "tipoTrabajo": "mantenimiento",
+      "descripcion": "La azotea se filtra cuando llueve y mancha el techo del cuarto de abajo",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Impermeabilización y control de humedad"
+      }
+    },
+    {
+      "id": "D705-11",
+      "grupo": "clara",
+      "tipoTrabajo": "mantenimiento",
+      "descripcion": "Quiero pintar las paredes de la sala y los cuartos antes de la fiesta",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Pintura de interiores y exteriores"
+      }
+    },
+    {
+      "id": "D705-12",
+      "grupo": "clara",
+      "tipoTrabajo": "mantenimiento",
+      "descripcion": "La fachada de la casa está despintada por el sol y la lluvia",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Pintura de interiores y exteriores"
+      }
+    },
+    {
+      "id": "D705-13",
+      "grupo": "clara",
+      "tipoTrabajo": "construccion",
+      "descripcion": "Necesito tarrajear la pared de mi casa en Carmen Alto",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Revoques, tarrajeo y contrapisos de mortero"
+      }
+    },
+    {
+      "id": "D705-14",
+      "grupo": "clara",
+      "tipoTrabajo": "construccion",
+      "descripcion": "Quiero poner cerámico en el piso de la cocina y en las paredes del baño",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Enchape de pisos y paredes (cerámico, porcelanato, mármol, granito)"
+      }
+    },
+    {
+      "id": "D705-15",
+      "grupo": "clara",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "La puerta de la calle ya no cierra bien y quiero cambiarla por una nueva",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Instalación de puertas y ventanas"
+      }
+    },
+    {
+      "id": "D705-16",
+      "grupo": "clara",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "Se rompió el vidrio de la ventana del comedor y hay que poner otro",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Vidriería e instalación de vidrios y espejos"
+      }
+    },
+    {
+      "id": "D705-17",
+      "grupo": "clara",
+      "tipoTrabajo": "construccion",
+      "descripcion": "Quiero que me hagan unas rejas de fierro para las ventanas del primer piso",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Cerrajería metálica (rejas, portones y barandas)"
+      }
+    },
+    {
+      "id": "D705-18",
+      "grupo": "clara",
+      "tipoTrabajo": "construccion",
+      "descripcion": "Necesito que me hagan un ropero empotrado en el dormitorio",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Carpintería de obra (cocinas empotradas, closets, escaleras)"
+      }
+    },
+    {
+      "id": "D705-19",
+      "grupo": "clara",
+      "tipoTrabajo": "construccion",
+      "descripcion": "Quiero construir un segundo piso encima de mi casa",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Ampliación y remodelación de edificaciones"
+      }
+    },
+    {
+      "id": "D705-20",
+      "grupo": "clara",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "La terma eléctrica del baño ya no calienta el agua",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "primera": "Calefacción y agua caliente (calderas, termas eléctricas y a gas)"
+      }
+    },
+    {
+      "id": "D705-21",
+      "grupo": "tratamiento",
+      "tratamiento": "ambigua",
+      "tipoTrabajo": "mantenimiento",
+      "descripcion": "La pared de la sala está toda manchada y se le cae la pintura",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "pertinentes": [
+          "Pintura de interiores y exteriores",
+          "Impermeabilización y control de humedad",
+          "Revoques, tarrajeo y contrapisos de mortero"
+        ],
+        "requeridas": []
+      }
+    },
+    {
+      "id": "D705-22",
+      "grupo": "tratamiento",
+      "tratamiento": "ambigua",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "Hay humedad en la pared del baño y se está hinchando el tarrajeo",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "pertinentes": [
+          "Redes interiores de agua potable y desagüe",
+          "Impermeabilización y control de humedad",
+          "Revoques, tarrajeo y contrapisos de mortero"
+        ],
+        "requeridas": []
+      }
+    },
+    {
+      "id": "D705-23",
+      "grupo": "tratamiento",
+      "tratamiento": "ambigua",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "Quiero arreglar el techo de mi casa porque ya está viejo",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "pertinentes": [
+          "Coberturas de techo (calamina, teja, policarbonato)",
+          "Armaduras y estructuras de techo de madera",
+          "Impermeabilización y control de humedad"
+        ],
+        "requeridas": []
+      }
+    },
+    {
+      "id": "D705-24",
+      "grupo": "tratamiento",
+      "tratamiento": "varios_trabajos",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "Cambiar el caño del baño y poner un tomacorriente en el pasadizo",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "pertinentes": [
+          "Instalación de aparatos sanitarios y griferías",
+          "Instalaciones eléctricas interiores (cableado, tableros, puesta a tierra e iluminación)"
+        ],
+        "requeridas": [
+          "Instalación de aparatos sanitarios y griferías",
+          "Instalaciones eléctricas interiores (cableado, tableros, puesta a tierra e iluminación)"
+        ]
+      }
+    },
+    {
+      "id": "D705-25",
+      "grupo": "tratamiento",
+      "tratamiento": "varios_trabajos",
+      "tipoTrabajo": "construccion",
+      "descripcion": "Levantar una pared de ladrillo, tarrajearla y después pintarla",
+      "esperado": {
+        "estado": "PROPUESTA",
+        "pertinentes": [
+          "Muros de ladrillo y bloque (albañilería)",
+          "Revoques, tarrajeo y contrapisos de mortero",
+          "Pintura de interiores y exteriores"
+        ],
+        "requeridas": [
+          "Muros de ladrillo y bloque (albañilería)",
+          "Revoques, tarrajeo y contrapisos de mortero",
+          "Pintura de interiores y exteriores"
+        ]
+      }
+    },
+    {
+      "id": "D705-26",
+      "grupo": "tratamiento",
+      "tratamiento": "incompleta",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "Necesito que vengan a arreglar algo en mi casa",
+      "esperado": {
+        "estado": "ACLARACION_NECESARIA",
+        "detalleFaltante": "Qué trabajo o qué parte de la casa."
+      }
+    },
+    {
+      "id": "D705-27",
+      "grupo": "tratamiento",
+      "tratamiento": "incompleta",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "Se malogró y quiero que lo reparen pronto",
+      "esperado": {
+        "estado": "ACLARACION_NECESARIA",
+        "detalleFaltante": "Qué se malogró."
+      }
+    },
+    {
+      "id": "D705-28",
+      "grupo": "tratamiento",
+      "tratamiento": "incompleta",
+      "tipoTrabajo": "construccion",
+      "descripcion": "Busco un maestro para un trabajito",
+      "esperado": {
+        "estado": "ACLARACION_NECESARIA",
+        "detalleFaltante": "Qué trabajo se necesita."
+      }
+    },
+    {
+      "id": "D705-29",
+      "grupo": "tratamiento",
+      "tratamiento": "sin_clasificacion",
+      "tipoTrabajo": "reparacion",
+      "descripcion": "Necesito un mecánico para arreglar mi moto",
+      "esperado": {
+        "estado": "SIN_CLASIFICACION"
+      }
+    },
+    {
+      "id": "D705-30",
+      "grupo": "tratamiento",
+      "tratamiento": "sin_clasificacion",
+      "tipoTrabajo": "mantenimiento",
+      "descripcion": "Quiero que alguien cuide mis ovejas en la chacra",
+      "esperado": {
+        "estado": "SIN_CLASIFICACION"
+      }
+    }
+  ]
+}

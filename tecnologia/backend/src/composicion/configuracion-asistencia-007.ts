@@ -1,0 +1,17 @@
+import type { InterpreteNecesidad007 } from '../modulos/catalogo/aplicacion/puertos/asistencia-ia.js';
+import type { LimitesAsistencia007 } from '../modulos/catalogo/infraestructura/persistencia/admision-asistencia-007.js';
+
+export type ConfiguracionAsistencia007 =
+  | { readonly modo: 'deshabilitada' }
+  | {
+    readonly modo: 'simulada';
+    readonly demostracion: string;
+    readonly interprete: InterpreteNecesidad007;
+    readonly limites?: LimitesAsistencia007;
+  };
+
+export function configurarAsistencia007(valor: string | undefined, simulador?: Omit<Extract<ConfiguracionAsistencia007, { modo: 'simulada' }>, 'modo'>): ConfiguracionAsistencia007 {
+  if (valor === undefined || valor === 'deshabilitada') return { modo: 'deshabilitada' };
+  if (valor === 'simulada' && simulador) return { modo: 'simulada', ...simulador };
+  throw new Error('La asistencia 007 requiere modo deshabilitado o un simulador inyectado en validación.');
+}

@@ -7,6 +7,11 @@ import { anchos002, navegadores002, origen002 } from './scripts/independencia-00
 // El contexto automático de fallos puede copiar valores de campos privados.
 process.env['PLAYWRIGHT_NO_COPY_PROMPT'] = '1';
 
+// Aislamiento de evidencias (INC-007-03): en el contexto 007 este ejecutor no se carga, ni siquiera para --list, porque sus reporteros escriben la evidencia de la 002.
+if (process.env['WASIMAKI_ESPECIFICACION'] === '007' || process.argv.some(a => a.includes('asistente-ia'))) {
+  throw new Error('Contexto 007: use playwright.007.config.ts. Esta configuración escribe la evidencia de la 002.');
+}
+
 const local = resolve(dirname(fileURLToPath(import.meta.url)), '../.local');
 const raizEvidencia = resolve(local, 'evidencia/002');
 const evidencia = resolve(process.env['E2E_EVIDENCIA'] ?? raizEvidencia);
