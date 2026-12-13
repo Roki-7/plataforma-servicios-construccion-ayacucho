@@ -134,7 +134,7 @@ Al terminar, cierre la consola y, si procede, revoque o rote la clave.
 
 | Ejecución | Claras | Tratamientos | Umbrales | Completa | Envíos | Máx/min | Evidencia (`tecnologia/.local/evidencia/007/evaluacion-d705/`) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **20/20** | **9/10** | **Cumplidos** | Sí | 30 | 9 | `d705-e1-2026-12-13T01-39-07-233Z.json` (inicio 2026-12-13T01:39:07Z, es decir, 2026-12-12 20:39 en Perú) |
+| 1 | **20/20** | **9/10** | **Cumplidos** | Sí | 30 | 9 | `d705-e1-2026-12-13T01-39-07-233Z.json` (sello del reloj local; véase la nota de §6.7) |
 | 2 | **19/20** | **9/10** | **Cumplidos** | Sí | 30 | 9 | `d705-e2-2026-12-13T01-52-36-643Z.json` (inicio 2026-12-13T01:52:36Z) |
 | **T053** | | | **ACEPTADA** | | **60/60** | | `aceptacion-2026-12-13T01-58-18-907Z.json` |
 
@@ -237,3 +237,19 @@ Entre ejecuciones, las alternativas cambiaron en 11 de 30 casos, pero **la prime
   - repetir la ejecución 1 o la 2 se rechaza («ya se inició con esta configuración»);
   - con cualquier configuración nueva: «Cupo agotado: 60 de 60».
   - Cualquier llamada adicional exigiría cambiar el código y una autorización nueva del PO.
+
+### 6.7 Versionado, CI y reloj del equipo
+
+- **Commit `2cfedd2`** (push del PO a `007-asistente-ia`): incluye los 30 archivos de la 007 y ninguno de la 001, de `.local` ni `.env`. Las evidencias JSON de las 60 llamadas siguen solo en `.local`, que Git ignora.
+- **GitHub Actions [49050106584](https://github.com/Roki-7/plataforma-servicios-construccion-ayacucho/actions/runs/49050106584)** (n.º 2, 9 min 47 s): **success**. Verificado con la API pública.
+  - Los 4 trabajos terminaron en `success`, sin pasos fallidos.
+  - El paso que bloquea al proveedor y comprueba que no hay credenciales terminó en `success` en los 3 trabajos con pruebas.
+  - Artefactos, conservados hasta el 2027-03-13:
+    - `calidad` (sha256:fccaf6f9…);
+    - `validacion` (sha256:445b97e1…);
+    - `t033` (sha256:fc730882…).
+- **Reloj:** los sellos de la evidencia usan el UTC del reloj del equipo, que el 2026-12-12 **iba unos 57 min por delante** del de GitHub.
+  - Comparado en la misma orden: GitHub `01:27:39Z` y equipo `02:24:51Z`.
+  - La zona horaria del equipo está en UTC−6; Perú está en UTC−5.
+  - Afecta a la hora absoluta de los sellos (la ejecución 1 empezó hacia las 19:40 de Perú), **no** a su orden, a las duraciones ni a los resultados. Las evidencias no se modifican.
+  - Recomendación: corregir la zona horaria del equipo antes de cualquier evidencia futura con hora.

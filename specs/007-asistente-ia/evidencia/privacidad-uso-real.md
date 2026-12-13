@@ -72,6 +72,18 @@ Según el modelo de datos y la migración `control-asistencia-007`:
 
 **T054 no se cierra** y no se emite dictamen favorable para uso real mientras quede una casilla sin marcar. Hasta entonces la asistencia solo funciona con simuladores o en modo deshabilitado, y Gemini solo con el corpus ficticio y una autorización expresa.
 
+## 4 bis. Estado en el cierre académico (D-706, 2026-12-12)
+
+**T054 queda DIFERIDA para uso real. No se cierra.**
+
+| Implementado y probado | Pendiente para personas reales |
+| --- | --- |
+| D-703: bloqueo de datos personales antes del envío y aviso previo (C5) | D3: confirmación jurídica de la finalidad |
+| D4: retención de 24 h y 48 h, retención por demostración y supresión por cuenta disponible | C1: nivel de pago o aceptación expresa |
+| Registros y métricas sin cuenta, texto ni claves (T034 y T036) | C2: mecanismo de mayoría de edad (T067, solo diseñado) |
+| C4: región; C6: CI y D-705 aceptadas | C7: las seis observaciones de accesibilidad |
+| D1: Gemini solo con el corpus ficticio, ya agotado | Los 90 días en el colector de Azure y la fecha de borrado de la demostración (180 días sin aprobar). T068. |
+
 ## 5. Finalidad (D3): pendiente de confirmación
 
 **Declaración del PO (2026-12-12).** La finalidad del proyecto es desarrollar y validar académicamente un prototipo de plataforma de intermediación de servicios de construcción, con una aplicación profesional o comercial prevista.

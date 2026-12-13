@@ -120,6 +120,11 @@ Las fases 1 a 6 se diseñan para ejecutarse con simuladores en entornos aislados
       - Su descarga exige autenticación, así que los **recuentos exactos por suite no se han leído**; el veredicto se apoya en el éxito del verificador. Se recomienda descargarlos a `.local` antes de esa fecha.
     - `fundacion.spec.ts` (001) sigue **sin verificar**: no forma parte de este flujo.
     - Detalle en `tecnologia/.local/evidencia/007/t038-ci-simulada.md`.
+  - *Segunda ejecución, 2026-12-12:* commit `2cfedd2` (push del PO; 30 archivos de la 007 y ninguno de la 001). GitHub Actions [49050106584](https://github.com/Roki-7/plataforma-servicios-construccion-ayacucho/actions/runs/49050106584), n.º 2, 9 min 47 s: **success**.
+    - Los 4 trabajos sin pasos fallidos. El bloqueo del proveedor, en verde en los 3 trabajos con pruebas.
+    - 3 artefactos (sha256 `fccaf6f9…`, `445b97e1…` y `fc730882…`), conservados hasta el 2027-03-13.
+    - Verificado con la API pública. Detalle en `evidencia/evaluacion-d705.md` §6.7.
+    - Comprobación del mismo día: las 63 tareas cerradas citan evidencia, y sus 158 referencias a archivos existen.
 - [x] T039 [P] Verificar composición y arquitectura en `tecnologia/backend/test/contract/asistente-ia/composicion-contratos.spec.ts` y `tecnologia/backend/test/architecture/asistente-ia.spec.ts`. Comparar los seis contratos byte a byte con sus espejos, validar inventarios 17/40/58/65/71/74/76, ausencia de colisiones y dependencias permitidas de los puertos. Dep. T020, T033. *Cerrada 2026-12-08:* composición 16/16 y arquitectura 11/11; dependencia T033 aprobada. Evidencia: `tecnologia/.local/evidencia/007/t039-composicion-arquitectura.md`.
 - [x] T040 [P] Ejecutar regresiones dirigidas de 001–006 en el entorno descartable y conservar evidencia en `tecnologia/.local/evidencia/007/regresion-001-006.md`. Comprobar 001 sesión y perfiles, 002 búsqueda y visibilidad, 003 elegibilidad, 004 unicidad y aceptación, 005 finalización atómica y 006 avisos desacoplados. Verificar composición 006 con la asistencia ausente y 007 degradada. Dep. T022, T030, T037. *Cerrada 2026-12-08:* fases A, B y C autorizadas y aprobadas (001 64 + 121, 002 34, 003 PASS por suite, 004 63, 005 26, 006 55, 007 composición 6/6, T033 1/1); evidencia 001–006 idéntica; incidencias de entorno y limitaciones registradas. Evidencia: `tecnologia/.local/evidencia/007/regresion-001-006.md`.
 - [x] T041 [P] Preparar y revisar el corpus versionado en `tecnologia/backend/test/soporte/asistente-ia/corpus-d705.json`. Fijar 30 casos ficticios de construcción, reparación y mantenimiento en lenguaje cotidiano de Ayacucho. Documentar 20 claros y 10 ambiguos, incompletos, con varios trabajos o sin clasificación, resultados esperados y la referencia compatible con el catálogo vigente. Conservar expectativas sin cambios retroactivos. Dep. T015, T022.
@@ -176,6 +181,7 @@ Estas comprobaciones preparan el dictamen del modo real. La parte documental pue
   - El nivel gratuito usa los datos para mejorar productos y admite revisión humana: solo es apto para el corpus sintético.
   - `store:false` no anula esas condiciones. Las decisiones sobre usuarios reales pasan a T054.
 - [ ] T049 Emitir el dictamen previo de integración en `specs/007-asistente-ia/evidencia/preintegracion/dictamen.md`. Verificar el cierre demostrable de cuotas, revisión, clave, tokens y condiciones. Registrar cualquier impedimento y mantener deshabilitado Gemini mientras una comprobación o la autorización correspondiente siga pendiente. Dep. T044, T045, T046, T047, T048. *Estado 2026-12-10:* dictamen provisional **NO HABILITABLE** en `evidencia/preintegracion/dictamen.md`, con los impedimentos I-1 a I-6.
+  - **Cierre académico (D-706, 2026-12-12): DIFERIDA para uso real, no completada.** Dictamen general emitido como NO HABILITABLE y dictamen limitado aprobado y agotado. El dictamen de cierre académico está en `evidencia/cierre-academico.md` §6. **Diferido:** el dictamen favorable para personas reales.
   - I-4 **resuelto el 2026-12-10**: el PO aprobó la opción A (lista cerrada, enmienda D-704a), implementada en T055–T058.
   - Será definitivo cuando cierren T044, T045 y T047. Los criterios de cierre están en `evidencia/preintegracion/decision-i4.md` §5.
   - 2026-12-11: T044, T045, T046, T047 y T048 cerradas; I-1, I-2, I-3, I-4 e I-6 resueltos.
@@ -198,6 +204,7 @@ La integración del adaptador y la evaluación real quedan como trabajo futuro s
   - Evidencia: `tecnologia/.local/evidencia/007/t044-t054-preintegracion-20261210.md`.
   - La ruta `v1` y los campos proceden de la comprobación documental de T045. Si la confirmación en el proyecto cambia algún campo, estas pruebas se actualizan.
 - [ ] T051 Tras autorizar la integración y con el dictamen favorable, implementar el adaptador en `tecnologia/backend/src/modulos/catalogo/infraestructura/asistente-ia/gemini-interactions-007.ts` y conectarlo desde `tecnologia/backend/src/composicion/aplicacion-007.ts`. Pasar el contrato simulado y PR05, comprobar cotas antes de cada despacho y conservar el modo real deshabilitado hasta autorizar las llamadas. Dep. T043, T049, T050. *Estado 2026-12-10:*
+  - **Cierre académico (D-706, 2026-12-12): DIFERIDA para uso real, no completada.** La integración del adaptador real está verificada solo en la composición aislada (`evaluacion-aislada-007.ts`; D-705 aceptada). **Diferido:** conectarla desde `aplicacion-007.ts` para el público. `configurarAsistencia007('gemini')` sigue rechazado.
   - Adaptador preparado en `gemini-interactions-007.ts`: pasa el contrato simulado y la arquitectura.
   - **No está conectado** a `aplicacion-007.ts` ni seleccionable: `configurarAsistencia007('gemini')` sigue lanzando un error.
   - Faltan el dictamen favorable y la autorización de integración.
@@ -251,6 +258,7 @@ La integración del adaptador y la evaluación real quedan como trabajo futuro s
     - Misma configuración, mismo modelo y corpus aprobado. Las 4 familias simuladas al 100 % (T038).
     - **Ámbito:** aceptación de Gemini para la evaluación académica con datos ficticios. **No habilita a personas reales:** siguen pendientes T049 (dictamen general), T054, T067, T068 y C7.
 - [ ] T054 [P] Revisar privacidad y someter a aprobación el plazo de retención de metadatos antes de atender usuarios reales en `specs/007-asistente-ia/evidencia/privacidad-uso-real.md`. Documentar condiciones, finalidad, región, audiencia elegible y política de ciclo de vida para contadores y resultados idempotentes, preservando el presupuesto acumulado y los registros sin información personal. La decisión y la activación quedan pendientes hasta su aprobación. Dep. T043, T048. *Estado 2026-12-10:* propuesta en `evidencia/privacidad-uso-real.md`, **sin aprobar**.
+  - **Cierre académico (D-706, 2026-12-12): DIFERIDA para uso real, no completada.** D1, D2 (requisito) y D4 aprobadas; D4 y D-703 implementadas; C4, C5 y C6 cumplidas. **Diferidos:** D3, C1, C2 (T067), C7, los 90 días en Azure y la fecha de borrado de la demostración.
   - Condiciones C1–C7: nivel de pago o aceptación expresa, mayoría de edad, finalidad, región, D-703, D-705 y CI, y las 6 observaciones de EXC-007-01.
   - Inventario de datos conservados y ciclo de vida propuesto (48 h, 24 h, demostración y 90 días).
   - *Decisiones del PO del 2026-12-11:*
@@ -372,6 +380,7 @@ Decisión del PO del 2026-12-10: modelo `gemini-3.5-flash-lite` y fase 1 de cali
 ## Fase 11 — Requisitos de T054 para personas reales (decisiones del PO del 2026-12-11)
 
 - [ ] T067 Diseñar el control de acceso al asistente que impida usar Gemini a personas menores de edad (D2), sin modificar la 001 sin autorización. Documentar que una declaración de mayoría de edad no es, por sí sola, una verificación efectiva, y proponer al PO el mecanismo de cumplimiento. Durante la evaluación solo se usan cuentas ficticias. Dep. T054. **Abierta.**
+  - **Cierre académico (D-706, 2026-12-12): DIFERIDA para uso real, no completada.** Solo **diseño** (`evidencia/control-mayoria-edad.md`). **No implementado** para personas reales. La restricción a cuentas ficticias existe únicamente en la evaluación aislada.
   - *2026-12-12 · diseño propuesto* en `evidencia/control-mayoria-edad.md`.
     - Verificado: la 001 no guarda edad, documento ni declaración, y no tiene rol de administrador.
     - Distingue la declaración (no impide el acceso) de la verificación (fuente independiente, con método, fecha y responsable).
@@ -381,6 +390,15 @@ Decisión del PO del 2026-12-10: modelo `gemini-3.5-flash-lite` y fase 1 de cali
     - Ya implementado para la evaluación: la admisión aislada rechaza cualquier cuenta no ficticia (mutación M3 detectada).
   - **Sigue abierta** hasta que el PO elija el mecanismo. No hay código para personas reales.
 - [ ] T068 Conectar `RetencionAsistencia007.suprimirCuenta` con la eliminación de cuentas cuando la 001 la ofrezca o el PO autorice el cambio. La operación ya existe y está probada en la integración `retencion` (punto 6). Mientras tanto, el plazo de 48 h es el límite. Dep. T054. **Abierta.**
+  - **Cierre académico (D-706, 2026-12-12): DIFERIDA para uso real, no completada.** `suprimirCuenta` implementada y probada. **Diferido:** conectarla a la eliminación de cuentas, que depende de un cambio en la 001 no autorizado. Mientras tanto rige el límite de 48 h.
+
+## Fase 12 — Cierre académico (D-706)
+
+Decisión del PO del 2026-12-12: cerrar la 007 con alcance académico. Las funcionalidades con simuladores y la integración con Gemini están verificadas en un entorno aislado, y D-705 está aceptada. La atención a personas reales queda diferida. Evidencia: `specs/007-asistente-ia/evidencia/cierre-academico.md`.
+
+- **Estado:** 63 tareas cerradas con evidencia (158 referencias comprobadas). 5 **diferidas para uso real**: T049, T051, T054, T067 y T068. Ninguna de ellas se marca como completada.
+- **Accesibilidad:** las seis observaciones de EXC-007-01 no son obligatorias para el cierre académico, porque la excepción cubre la demostración. **No se realizaron** y son requisito previo de cualquier uso real (C7). El procedimiento está en `cierre-academico.md` §5.
+- **Reapertura:** cualquier paso hacia personas reales reabre las 5 tareas en el orden de `cierre-academico.md` §7, con autorizaciones nuevas.
 
 ## Dependencias y orden de ejecución
 

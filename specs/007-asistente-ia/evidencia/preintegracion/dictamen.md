@@ -11,6 +11,12 @@ Para poder emitir un dictamen favorable falta:
 
 **2026-12-12 · Dictamen limitado aparte.** Para la evaluación académica D-705 con datos ficticios hay una propuesta de dictamen separada, **pendiente de firma del PO**: [dictamen-evaluacion-academica.md](dictamen-evaluacion-academica.md). No cambia este dictamen, que sigue en **NO HABILITABLE para usuarios reales** mientras I-5 siga abierto.
 
+**2026-12-12 · Cierre académico (D-706).**
+
+- La 007 se cierra con alcance académico, con un dictamen propio en [cierre-academico.md](../cierre-academico.md) §6.
+- **Este dictamen general sigue siendo el de uso real y sigue en NO HABILITABLE.**
+- T049 queda diferida para uso real.
+
 **2026-12-12 · D-705 completada.** El PO aprobó el dictamen limitado. T052 y T053 están cerradas: ejecución 1 con 20/20 y 9/10, ejecución 2 con 19/20 y 9/10, **aceptada** ([evaluacion-d705.md](../evaluacion-d705.md)).
 
 Esto acredita la **calidad técnica** del candidato con el corpus ficticio. **No cambia este dictamen**, que sigue en **NO HABILITABLE** para personas reales. Siguen abiertos:

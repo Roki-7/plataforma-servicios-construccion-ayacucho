@@ -1,6 +1,6 @@
 # Plan de implementación — 007 Asistente de Inteligencia Artificial
 
-**Rama** · `007-asistente-ia` · **Fecha** · 2026-12-07
+**Rama** · `007-asistente-ia` · **Fecha** · 2026-12-07 · **Estado (2026-12-12)** · Cierre académico D-706. La activación para personas reales queda diferida ([cierre académico](evidencia/cierre-academico.md)).
 
 **Entrada** · [Especificación y decisiones aprobadas D-701 a D-705](spec.md) · [Lista de calidad](checklists/requirements.md)
 

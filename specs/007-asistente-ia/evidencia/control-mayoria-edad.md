@@ -1,6 +1,6 @@
 # T067 · Control de mayoría de edad para la asistencia con Gemini (D2)
 
-**Fecha** · 2026-12-12 · **Estado** · **DISEÑO PROPUESTO, pendiente de decisión del PO.** No se ha implementado ningún mecanismo para personas reales, y **el uso público de Gemini sigue bloqueado**.
+**Fecha** · 2026-12-12 · **Estado** · **TRABAJO FUTURO (D-706, cierre académico).** Es un diseño conservado y **no implementado**. Con el cierre académico rige la **opción A**: no hay Gemini para el público. No se ha implementado ningún mecanismo para personas reales, y **el uso público de Gemini sigue bloqueado**. Las decisiones del §6 se toman solo si se reabre el uso real.
 
 **Base.**
 

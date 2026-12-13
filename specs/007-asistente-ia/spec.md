@@ -2,7 +2,7 @@
 
 **Feature Branch**: `007-asistente-ia`  
 **Created**: 2026-12-07  
-**Status**: Decisiones de producto aclaradas. Integración y evaluación pendientes de autorización.  
+**Status**: **Cierre académico (D-706)**, aprobado por el PO el 2026-12-12. Alcance académico terminado: simuladores, Gemini verificado en un entorno aislado y SC-707 cumplido. La activación para personas reales queda diferida y **no está habilitada**.  
 **Input**: El cliente describe en palabras cotidianas el trabajo que necesita, revisa los criterios sugeridos y decide cuándo aplicarlos a la búsqueda de WasiMaki (HU06, RF11).
 
 La 007 es una funcionalidad posterior al MVP con prioridad «Debería» en el backlog. Dentro de Catálogo y búsqueda, atiende necesidades de construcción, reparación y mantenimiento en Ayacucho. La asistencia termina al proponer criterios revisables. Al confirmarlos, WasiMaki busca servicios y prestadores registrados según las reglas de la 002. El cliente puede usar directamente la búsqueda tradicional en cualquier momento. [Backlog](../../docs/05-gestion/02-backlog-y-sprints.md) · [MVP y evolución](../../docs/05-gestion/06-mvp-y-evolucion.md)
@@ -40,6 +40,11 @@ La 007 es una funcionalidad posterior al MVP con prioridad «Debería» en el ba
   - El PO autorizó la fase 1 de calibración: hasta 90 solicitudes a `countTokens`, con datos ficticios y sin cargos. **No** autorizó interacciones reales.
   - Evidencia: [modelo y calibración](evidencia/preintegracion/modelo-y-calibracion.md).
 - Q: ¿Son compatibles los límites con las cuotas del proyecto? → A: El PO verificó en AI Studio (`Default Gemini Project`, nivel gratuito, sin facturación) las cuotas de `gemini-3.5-flash-lite`: **15 RPM, 250 000 TPM y 500 RPD**. Se añade un **tope global de 10 solicitudes por minuto**. Se mantienen 3/min y 15/24 h por cuenta y 150/24 h globales. Evidencia: [cuotas](evidencia/preintegracion/cuotas.md).
+
+### Session 2026-12-12
+
+- Q: ¿Se acepta Gemini con D-705? → A: Sí, para la demostración. El PO autorizó 60 interacciones con datos ficticios en un entorno local aislado. Resultados: 20/20 y 9/10, y 19/20 y 9/10. SC-707 está cumplido (T052–T053, [evaluación D-705](evidencia/evaluacion-d705.md)).
+- Q: ¿Cómo se cierra la 007? → A: **D-706, cierre académico.** Se da por terminado el alcance académico: simuladores, más Gemini verificado solo en el entorno aislado. La atención a personas reales con Gemini queda **diferida**: T049 para el uso real, T051 pública, T054, T067 y T068. Ninguna se marca como implementada. Detalle en el [cierre académico](evidencia/cierre-academico.md).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -175,6 +180,16 @@ Estas verificaciones están previstas para la 007. La sustitución del adaptador
 - Google advierte que los servicios gratuitos pueden usar las entradas y salidas para mejorar sus productos y restringe el envío de información personal a esa modalidad. Los servicios de pago tienen condiciones distintas y contemplan el registro por un periodo limitado. WasiMaki exige excluir datos personales del envío en cualquier modalidad. La consulta documental no confirma la cuota del proyecto ni aprueba un tratamiento de datos reales. [Condiciones de Gemini API](https://aistudio.google.com/docs/terms) · [Seguridad y privacidad del proyecto](../../docs/02-arquitectura-software/seguridad-y-privacidad.md)
 - Para activar la asistencia con usuarios reales siguen pendientes la verificación y la aprobación de las condiciones de tratamiento aplicables al proyecto. También queda por definir el plazo de retención de los metadatos mínimos del diagnóstico, sujeto a NFR-704 y RC14.
 - D-705 aprueba únicamente los criterios de evaluación. Las llamadas a Gemini, los gastos, la instalación de dependencias y la implementación requieren autorización aparte.
+
+## Cierre académico (D-706)
+
+| Categoría | Contenido |
+| --- | --- |
+| **Terminado** | US1, US2 y US3 con simuladores. Catálogo y lista cerrada, confirmación explícita, búsqueda manual, privacidad D-703, cuotas y presupuesto D-704/D-704a, retención D4, adaptador sustituible, accesibilidad (CA-IA-15 mediante EXC-007-01), integración real con Gemini en el entorno aislado y SC-707. |
+| **Diferido para uso real** (no implementado ni habilitado) | Conexión de Gemini en la aplicación (T051 pública). Mecanismo de mayoría de edad (T067, solo diseñado). Supresión al eliminar cuentas (T068, depende de la 001). D3, C1, fecha de borrado de la demostración, 90 días de métricas en Azure y las seis observaciones de C7 (T054). Dictamen favorable (T049). |
+| **Fuera del alcance académico** | Cualquier uso de Gemini por personas reales, la facturación y los cambios en Azure. |
+
+Evidencia y criterios: [cierre académico](evidencia/cierre-academico.md).
 
 ## Fuera de alcance
 
