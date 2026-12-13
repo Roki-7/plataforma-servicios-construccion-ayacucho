@@ -67,7 +67,8 @@ describe('T051 limitada · entorno aislado y uso público bloqueado', () => {
     const todos = archivos(fileURLToPath(src));
     const importan = (patron: RegExp) => todos.filter(f => patron.test(readFileSync(f, 'utf8'))).map(f => f.replace(/\\/g, '/').replace(/^.*\/src\//, 'src/')).sort();
     expect(importan(/from '[^']*evaluacion-aislada-007\.js'/)).toEqual([]);
-    expect(importan(/from '[^']*asistente-ia\/gemini-interactions-007\.js'/)).toEqual(['src/composicion/evaluacion-aislada-007.ts']);
+    // 2026-12-13: la demostración privada (`gemini-demo-privada`) es la única pieza de la aplicación que conecta el adaptador real.
+    expect(importan(/from '[^']*asistente-ia\/gemini-interactions-007\.js'/)).toEqual(['src/composicion/asistencia-gemini-privada-007.ts', 'src/composicion/evaluacion-aislada-007.ts']);
   });
 });
 

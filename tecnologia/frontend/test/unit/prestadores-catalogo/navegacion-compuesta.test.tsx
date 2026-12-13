@@ -51,7 +51,10 @@ test('la búsqueda pública funciona sin sesión: sin credenciales ni Authorizat
   const filtro = await screen.findByLabelText('Categoría');
   expect(within(filtro).getAllByRole('option').map(o => o.textContent)).toEqual(['Todas', 'Construcción', 'Construcción › Albañilería', 'Acabados']);
   await waitFor(() => expect(llamadas.some(l => l.ruta.startsWith('/servicios?'))).toBe(true));
-  for (const l of llamadas.filter(x => x.ruta === '/categorias' || x.ruta.startsWith('/servicios?') || x.ruta.startsWith('/prestadores?'))) { expect(l.autorizacion).toBeNull(); expect(l.credenciales).toBe('omit'); expect(l.metodo).toBe('GET'); }
+  // Sin Authorization en ninguna consulta pública. La búsqueda usa solo cookies del mismo origen (proxy del despliegue); las categorías, ninguna.
+  for (const l of llamadas.filter(x => x.ruta === '/categorias' || x.ruta.startsWith('/servicios?') || x.ruta.startsWith('/prestadores?'))) {
+    expect(l.autorizacion).toBeNull(); expect(l.credenciales).toBe(l.ruta === '/categorias' ? 'omit' : 'same-origin'); expect(l.metodo).toBe('GET');
+  }
   expect(screen.queryByRole('heading', { name: 'Iniciar sesión' })).toBeNull();
   expect(enlaces()).toEqual(['Buscar servicios', 'Crear cuenta', 'Acceder']);
 });
@@ -68,7 +71,7 @@ test('con sesión, las consultas públicas siguen siendo anónimas y la navegaci
   await screen.findByRole('heading', { name: 'Buscar servicios y prestadores' });
   await waitFor(() => expect(enlaces()).toEqual(expect.arrayContaining(['Buscar servicios', 'Mi cuenta', 'Mi perfil profesional', 'Mis servicios'])));
   await waitFor(() => expect(llamadas.some(l => l.ruta === '/categorias')).toBe(true));
-  for (const l of llamadas.filter(x => x.ruta === '/categorias' || x.ruta.startsWith('/servicios?'))) { expect(l.autorizacion).toBeNull(); expect(l.credenciales).toBe('omit'); }
+  for (const l of llamadas.filter(x => x.ruta === '/categorias' || x.ruta.startsWith('/servicios?'))) { expect(l.autorizacion).toBeNull(); expect(l.credenciales).toBe(l.ruta === '/categorias' ? 'omit' : 'same-origin'); }
 });
 
 test('un visitante en una pantalla profesional ve el acceso y, tras iniciar sesión, vuelve a esa misma pantalla', async () => {

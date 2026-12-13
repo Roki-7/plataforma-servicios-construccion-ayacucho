@@ -144,13 +144,13 @@ test('el detalle de un servicio no visible se presenta como no disponible y sin 
   expect(await screen.findByRole('alert')).toHaveTextContent('El contenido solicitado no está disponible.');
 });
 
-test('el cliente HTTP es anónimo: sin credenciales ni cabecera de autorización y con filtros codificados', async () => {
+test('el cliente HTTP es anónimo: sin cabecera de autorización, solo cookies del mismo origen y con filtros codificados', async () => {
   const solicitar = vi.fn(async () => new Response(JSON.stringify(pagina([servicio(1)])), { status: 200, headers: { 'Content-Type': 'application/json' } }));
   const http = new ApiBusquedaHttp(solicitar as unknown as typeof fetch);
   await http.buscarServicios({ categoria: uuid(500), distrito: 'ayacucho', disponibilidad: false, pagina: 2, tamano: 20 });
   const [url, init] = solicitar.mock.calls[0] as unknown as [string, RequestInit];
   expect(url).toBe(`/api/v1/servicios?categoria=${uuid(500)}&distrito=ayacucho&disponibilidad=false&pagina=2&tamano=20`);
-  expect(init.credentials).toBe('omit');
+  expect(init.credentials).toBe('same-origin');
   expect(JSON.stringify(init.headers)).not.toMatch(/authorization|csrf|idempotency/i);
   await expect(http.obtenerImagen('/api/v1/usuarios/otra/ruta')).rejects.toMatchObject({ http: 400 });
   expect(() => new ApiBusquedaHttp(solicitar as unknown as typeof fetch, 'https://otro.example/api')).toThrow();

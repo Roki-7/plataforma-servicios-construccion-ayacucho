@@ -8,6 +8,17 @@ export type ConfiguracionAsistencia007 =
     readonly demostracion: string;
     readonly interprete: InterpreteNecesidad007;
     readonly limites?: LimitesAsistencia007;
+  }
+  /**
+   * Demostración privada con Gemini real (`asistencia-gemini-privada-007.ts`). Solo la construye `configurarAsistenciaDesdeEntorno007` a partir de
+   * variables explícitas, y solo atiende a las cuentas de `cuentasPermitidas`. No es el modo público `gemini`, que sigue rechazado.
+   */
+  | {
+    readonly modo: 'gemini-demo-privada';
+    readonly demostracion: string;
+    readonly interprete: InterpreteNecesidad007;
+    readonly limites: LimitesAsistencia007;
+    readonly cuentasPermitidas: ReadonlySet<string>;
   };
 
 export function configurarAsistencia007(valor: string | undefined, simulador?: Omit<Extract<ConfiguracionAsistencia007, { modo: 'simulada' }>, 'modo'>): ConfiguracionAsistencia007 {

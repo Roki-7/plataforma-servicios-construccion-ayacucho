@@ -13,15 +13,20 @@ import { MetricasAsistenciaEnMemoria } from '../modulos/catalogo/infraestructura
 import { evaluarPrivacidad } from '../modulos/catalogo/infraestructura/privacidad-descripcion.js';
 import { ASISTENCIA_007, BusquedasAsistidasController, USUARIOS_ASISTENCIA_007, type ServiciosAsistencia007 } from '../modulos/catalogo/presentacion/busquedas-asistidas.controller.js';
 import { CLASIFICACIONES_EFECTIVAS_002, REVISION_OFERTA_002, UNIDAD_DE_TRABAJO_002, USUARIOS_ACCESO_002 } from './app.module.js';
+import { AdmisionRestringida007, cuentaAdmitida007 } from './asistencia-gemini-privada-007.js';
 import type { ConfiguracionAsistencia007 } from './configuracion-asistencia-007.js';
 import type { RegistroPersistencia002 } from './persistencia.js';
 
-/** Intérprete y admisión duradera de la 007. En modo deshabilitado no hay intérprete ni se toca la cuota. El adaptador real no es seleccionable. */
+/**
+ * Intérprete y admisión duradera de la 007. En modo deshabilitado no hay intérprete ni se toca la cuota. El adaptador real solo se conecta en la
+ * demostración privada (`gemini-demo-privada`), con la admisión restringida a sus cuentas permitidas; el modo público `gemini` no es seleccionable.
+ */
 export function conectarAsistencia007(config: ConfiguracionAsistencia007, uow: UnidadDeTrabajoPostgres, llave: Buffer) {
   if (config.modo === 'deshabilitada') return undefined;
+  const duradera = new AdmisionAsistenciaPostgres(uow, config.demostracion, llave, config.limites);
   return {
     interprete: config.interprete,
-    admision: new AdmisionAsistenciaPostgres(uow, config.demostracion, llave, config.limites),
+    admision: config.modo === 'gemini-demo-privada' ? new AdmisionRestringida007(duradera, config.cuentasPermitidas) : duradera,
   };
 }
 
@@ -55,7 +60,8 @@ export function registroOferta007(asistencia: ConfiguracionAsistencia007, llave:
         // Métricas seguras (T034) hacia el mismo colector de eventos de petición, si existe.
         const metricas = new MetricasAsistenciaEnMemoria(registrar);
         // Vocabulario cerrado del catálogo vigente (decisión I-4, opción A).
-        return { confirmar, ...(conectada ? { interpretar: new InterpretarBusqueda({ ...conectada, resolver, privacidad: evaluarPrivacidad, metricas, vocabulario: catalogo }) } : {}) };
+        return { confirmar, cuentaAdmitida: (cuentaId: string) => cuentaAdmitida007(asistencia, cuentaId),
+          ...(conectada ? { interpretar: new InterpretarBusqueda({ ...conectada, resolver, privacidad: evaluarPrivacidad, metricas, vocabulario: catalogo }) } : {}) };
       } },
   ];
   return { controladores: [BusquedasAsistidasController], proveedores, persistencia: [], operaciones: operacionesAsistencia007 };

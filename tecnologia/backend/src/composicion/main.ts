@@ -13,7 +13,8 @@ import { crearAplicacionCompleta004 } from './aplicacion-004.js';
 import { crearAplicacionCompleta005 } from './aplicacion-005.js';
 import { crearAplicacionCompleta006 } from './aplicacion-006.js';
 import { crearAplicacionCompleta007 } from './aplicacion-007.js';
-import { configurarAsistencia007, type ConfiguracionAsistencia007 } from './configuracion-asistencia-007.js';
+import { configurarAsistenciaDesdeEntorno007 } from './asistencia-gemini-privada-007.js';
+import type { ConfiguracionAsistencia007 } from './configuracion-asistencia-007.js';
 import { iniciarRetencion007 } from './oferta-007.js';
 import { CONTRATACIONES_004 } from './contrataciones-004.js';
 import { leerLimiteDeAbiertas005 } from './seguimiento-005.js';
@@ -224,10 +225,11 @@ export const iniciarValidacion006 = iniciarOferta006;
  * La asistencia se configura con `ASISTENCIA_IA_MODO` (ausente o `deshabilitada`, valor seguro): con ella deshabilitada la interpretación responde 503 y la búsqueda
  * manual y la confirmación siguen disponibles. El modo `simulada` solo se admite con un simulador inyectado por la validación; el adaptador real no es seleccionable.
  * Se selecciona solo con `COMPOSICION=oferta-007` explícito; las composiciones 001–006 no cambian. La migración aditiva se aplica aparte (`aplicarMigracion007`).
- * El modo `gemini` sigue rechazado por `configurarAsistencia007` hasta cumplir los requisitos de integración.
+ * El modo `gemini` sigue rechazado por `configurarAsistencia007` hasta cumplir los requisitos de integración. La única conexión real es la demostración
+ * privada `gemini-demo-privada` (`asistencia-gemini-privada-007.ts`): explícita, con cuentas permitidas, tope de intentos y clave por entorno.
  */
 export async function iniciarOferta007(entorno: NodeJS.ProcessEnv = process.env, asistencia?: ConfiguracionAsistencia007): Promise<{ readonly cerrar: () => Promise<void> }> {
-  const configuracionAsistencia = asistencia ?? configurarAsistencia007(entorno['ASISTENCIA_IA_MODO']);
+  const configuracionAsistencia = asistencia ?? configurarAsistenciaDesdeEntorno007(entorno);
   const inicial = cargarConfiguracion003(entorno);
   const env = await entornoTrasRestauracion003(inicial.databaseUrl, entorno);
   const config = cargarConfiguracion003(env);
