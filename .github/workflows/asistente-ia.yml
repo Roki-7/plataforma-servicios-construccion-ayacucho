@@ -1,0 +1,236 @@
+name: 007 Asistente IA (verificación simulada)
+
+# CI propia de la funcionalidad 007 (T038). No reemplaza ni modifica los flujos de 001–006.
+# Todo se ejecuta con intérpretes simulados: sin credenciales de Gemini y con la salida al proveedor bloqueada y comprobada en cada trabajo que ejecuta pruebas.
+#   calidad        lint, typecheck y build; unitarias 007 del backend y del frontend; arquitectura 007.
+#   validar-007    PostgreSQL desechable de la 007 (loopback, tmpfs, cluster_name=wasimaki007-aislado): contrato e integración 007,
+#                  navegador 007 en 9 proyectos (Chromium, Firefox y WebKit a 360, 768 y 1366 px) y verificación del 100 % de los
+#                  cuatro controles obligatorios de SC-707 (privacidad, validación del catálogo, confirmación explícita y continuidad manual).
+#   regresion-t033 entorno integrado de la 003 (PostgreSQL y Garage reales) para la regresión de contratación de la 004 con los dos adaptadores (T033, SC-706).
+# La evaluación D-705 con Gemini (SC-707, dos ejecuciones reales) queda FUERA de CI, pendiente de autorización.
+# Toda la evidencia va a tecnologia/.local/evidencia/007/ci; los destinos de 001–006 están protegidos por jest.config.mjs, vitest.config.ts y playwright.007.config.ts.
+
+on:
+  pull_request:
+    paths: ['tecnologia/**', 'specs/007-asistente-ia/**', '.github/workflows/asistente-ia.yml']
+  push:
+    branches: [main, 007-asistente-ia]
+    paths: ['tecnologia/**', 'specs/007-asistente-ia/**', '.github/workflows/asistente-ia.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asistente-ia-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EVIDENCIA_007: ${{ github.workspace }}/tecnologia/.local/evidencia/007/ci
+  WASIMAKI_ESPECIFICACION: '007'
+  SCARF_ANALYTICS: 'false'
+  # Hosts del proveedor que deben quedar inalcanzables durante las pruebas (tecnologia/scripts/bloquear-proveedor-ci.sh).
+  HOSTS_PROVEEDOR: generativelanguage.googleapis.com aiplatform.googleapis.com
+
+jobs:
+  calidad:
+    name: Calidad y unitarias 007
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.15.0'
+          cache: npm
+          cache-dependency-path: tecnologia/*/package-lock.json
+      - name: Instalar, comprobar y compilar con los lockfiles
+        shell: bash
+        run: |
+          for app in backend frontend; do
+            npm --prefix "tecnologia/$app" ci
+            npm --prefix "tecnologia/$app" run lint
+            npm --prefix "tecnologia/$app" run typecheck
+            npm --prefix "tecnologia/$app" run build
+          done
+      - name: Bloquear la salida al proveedor y comprobar que no hay credenciales
+        run: bash tecnologia/scripts/bloquear-proveedor-ci.sh
+      - name: Unitarias 007 del backend (incluye corpus D-705 puntuado con simulador)
+        run: npm --prefix tecnologia/backend run test:unit -- --testPathPatterns asistente-ia --json --outputFile="$EVIDENCIA_007/backend-unit.json"
+        env:
+          EVIDENCIA_JEST: ${{ env.EVIDENCIA_007 }}/backend-unit
+      - name: Arquitectura 007
+        run: npm --prefix tecnologia/backend run test:architecture -- --testPathPatterns asistente-ia --json --outputFile="$EVIDENCIA_007/backend-architecture.json"
+        env:
+          EVIDENCIA_JEST: ${{ env.EVIDENCIA_007 }}/backend-architecture
+      - name: Unitarias 007 del frontend
+        run: npm --prefix tecnologia/frontend run test:unit -- test/unit/asistente-ia --outputFile.junit="$EVIDENCIA_007/frontend-unit-junit.xml"
+      - name: Conservar evidencia de calidad
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: asistente-ia-007-calidad-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            tecnologia/.local/evidencia/007/ci/**/*.xml
+            tecnologia/.local/evidencia/007/ci/*.json
+          if-no-files-found: warn
+          include-hidden-files: true
+
+  validar-007:
+    name: Validación 007 (contrato, integración, navegador y controles de SC-707)
+    needs: calidad
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.15.0'
+          cache: npm
+          cache-dependency-path: tecnologia/*/package-lock.json
+      - name: Instalar dependencias y navegadores
+        shell: bash
+        run: |
+          npm --prefix tecnologia/backend ci
+          npm --prefix tecnologia/frontend ci
+          (cd tecnologia/frontend && node node_modules/@playwright/test/cli.js install --with-deps chromium firefox webkit)
+          sudo apt-get install -y libnss3-tools
+      - name: Bloquear la salida al proveedor y comprobar que no hay credenciales
+        run: bash tecnologia/scripts/bloquear-proveedor-ci.sh
+      - name: PostgreSQL desechable de la 007
+        shell: bash
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          clave=$(openssl rand -hex 24)
+          echo "::add-mask::$clave"
+          docker run -d --rm --name wasimaki-007-aislado-ci --label wasimaki.validacion=007 \
+            -e POSTGRES_USER=wasimaki007 -e POSTGRES_DB=wasimaki007 -e "POSTGRES_PASSWORD=$clave" \
+            -p 127.0.0.1::5432 --tmpfs /var/lib/postgresql:rw \
+            postgres:18@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc -c cluster_name=wasimaki007-aislado
+          for _ in $(seq 60); do docker exec wasimaki-007-aislado-ci pg_isready -U wasimaki007 -d wasimaki007 > /dev/null 2>&1 && break; sleep 1; done
+          test "$(docker exec wasimaki-007-aislado-ci psql -U wasimaki007 -d wasimaki007 -tAc 'SHOW cluster_name')" = wasimaki007-aislado
+          puerto=$(docker port wasimaki-007-aislado-ci 5432/tcp | head -n1 | sed 's/.*://')
+          echo "DATABASE_URL_007_PRUEBAS=postgresql://wasimaki007:$clave@127.0.0.1:$puerto/wasimaki007" >> "$GITHUB_ENV"
+      - name: Contrato 007
+        run: npm --prefix tecnologia/backend run test:contract -- --testPathPatterns asistente-ia --json --outputFile="$EVIDENCIA_007/backend-contract.json"
+        env:
+          EVIDENCIA_JEST: ${{ env.EVIDENCIA_007 }}/backend-contract
+      - name: Integración 007 (sin la regresión de contratación, que corre en regresion-t033)
+        run: >-
+          npm --prefix tecnologia/backend run test:integration -- --runInBand --testPathPatterns asistente-ia
+          --testPathIgnorePatterns contratacion-por-adaptador --json --outputFile="$EVIDENCIA_007/backend-integration.json"
+        env:
+          EVIDENCIA_JEST: ${{ env.EVIDENCIA_007 }}/backend-integration
+      - name: Certificado local y CA efímera para los tres navegadores
+        shell: bash
+        run: |
+          bash tecnologia/scripts/preparar-tls-linux.sh
+          ca="$GITHUB_WORKSPACE/tecnologia/.local/tls/ca.crt"
+          sudo install -m 0644 "$ca" /usr/local/share/ca-certificates/wasimaki-007.crt
+          sudo update-ca-certificates
+          nss="${XDG_DATA_HOME:-$HOME/.local/share}/pki/nssdb"
+          mkdir -p "$nss"
+          if [ ! -f "$nss/cert9.db" ]; then certutil -d "sql:$nss" -N --empty-password; fi
+          certutil -d "sql:$nss" -A -n wasimaki-007 -t 'C,,' -i "$ca"
+          politicas="$RUNNER_TEMP/wasimaki-007-firefox.json"
+          CA="$ca" SALIDA="$politicas" node -e 'require("node:fs").writeFileSync(process.env.SALIDA, JSON.stringify({policies:{Certificates:{Install:[process.env.CA]}}}));'
+          echo "NODE_EXTRA_CA_CERTS=$ca" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_FIREFOX_POLICIES_JSON=$politicas" >> "$GITHUB_ENV"
+      - name: Navegador 007 (9 proyectos, intérprete simulado)
+        working-directory: tecnologia/frontend
+        timeout-minutes: 30
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: ${{ env.EVIDENCIA_007 }}/e2e/playwright-junit.xml
+        run: node node_modules/@playwright/test/cli.js test --config playwright.007.config.ts
+      - name: Liberar el PostgreSQL desechable
+        if: always()
+        run: docker stop wasimaki-007-aislado-ci || true
+      - name: Conservar evidencia de la validación 007
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: asistente-ia-007-validacion-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            tecnologia/.local/evidencia/007/ci/**/*.xml
+            tecnologia/.local/evidencia/007/ci/*.json
+            tecnologia/.local/evidencia/007/ci/*.txt
+          if-no-files-found: warn
+          include-hidden-files: true
+
+  controles-sc707:
+    name: Controles de SC-707 sobre todos los informes
+    needs: [calidad, validar-007]
+    if: always() && needs.calidad.result != 'skipped' && needs.validar-007.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.15.0'
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: asistente-ia-007-*-${{ github.sha }}-${{ github.run_attempt }}
+          path: informes
+          merge-multiple: true
+      - name: Exigir el 100 % en privacidad, validación del catálogo, confirmación explícita y continuidad de la búsqueda manual
+        shell: bash
+        run: |
+          mapfile -t informes < <(find informes -type f \( -name 'backend-*.json' -o -name 'frontend-unit-junit.xml' -o -name 'playwright-junit.xml' \) | sort)
+          node tecnologia/scripts/verificar-ci-007.mjs "${informes[@]}"
+
+  regresion-t033:
+    name: T033 · Contratación de la 004 con los dos adaptadores (entorno integrado de la 003)
+    needs: calidad
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.15.0'
+          cache: npm
+          cache-dependency-path: tecnologia/*/package-lock.json
+      - name: Instalar el backend con el lockfile
+        run: npm --prefix tecnologia/backend ci
+      - name: Bloquear la salida al proveedor y comprobar que no hay credenciales
+        run: bash tecnologia/scripts/bloquear-proveedor-ci.sh
+      - name: Preparar el entorno integrado de la 003 de esta ejecución
+        shell: bash
+        run: |
+          compose003=(docker compose -p ayacucho-003-validacion --env-file tecnologia/.local/003/compose.env -f tecnologia/compose.yaml -f tecnologia/compose.003.yaml)
+          npm --prefix tecnologia/backend run dev:prepare:003 -- --validation
+          "${compose003[@]}" up -d --wait postgres redis correo objetos
+          npm --prefix tecnologia/backend run db:migrate:003
+          npm --prefix tecnologia/backend run storage:init:003
+          npm --prefix tecnologia/backend run test:seed:003
+      - name: Regresión de contratación por adaptador
+        run: >-
+          npm --prefix tecnologia/backend run test:integration -- --runInBand --testPathPatterns asistente-ia/contratacion-por-adaptador
+          --json --outputFile="$EVIDENCIA_007/t033/backend-integration-t033.json"
+        env:
+          EVIDENCIA_JEST: ${{ env.EVIDENCIA_007 }}/t033
+      - name: Verificar que no quedan bases temporales
+        if: always()
+        shell: bash
+        run: |
+          residuales=$(docker exec ayacucho-003-validacion-postgres-1 psql -X -v ON_ERROR_STOP=1 -U ayacucho_validacion_003 -d postgres -tA -c "select count(*) from pg_database where datname ~ '^ayacucho_003_test_[0-9a-f]{32}$'")
+          echo "Bases temporales residuales: $residuales"
+          [ "$residuales" -eq 0 ]
+      - name: Conservar evidencia de T033
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: asistente-ia-007-t033-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            tecnologia/.local/evidencia/007/ci/t033/**/*.xml
+            tecnologia/.local/evidencia/007/ci/t033/*.json
+          if-no-files-found: warn
+          include-hidden-files: true
+      - name: Liberar la infraestructura
+        if: always()
+        shell: bash
+        run: |
+          if [ -f tecnologia/.local/003/compose.env ]; then
+            docker compose -p ayacucho-003-validacion --env-file tecnologia/.local/003/compose.env -f tecnologia/compose.yaml -f tecnologia/compose.003.yaml down -v || true
+          fi

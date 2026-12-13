@@ -97,6 +97,8 @@ describe('punto de entrada', () => {
     expect(composicionSolicitada({ COMPOSICION: 'oferta-004' })).toBe('oferta-004');
     expect(composicionSolicitada({ COMPOSICION: 'oferta-003' })).toBe('oferta-003');
     expect(composicionSolicitada({ COMPOSICION: 'oferta-006' })).toBe('oferta-006');
-    expect(() => composicionSolicitada({ COMPOSICION: 'oferta-007' })).toThrow('COMPOSICION no es válida');
+    // D-706A: oferta-007 solo se reconoce cuando se pide de forma explícita; un valor desconocido sigue rechazándose.
+    expect(composicionSolicitada({ COMPOSICION: 'oferta-007' })).toBe('oferta-007');
+    expect(() => composicionSolicitada({ COMPOSICION: 'oferta-008' })).toThrow('COMPOSICION no es válida');
   });
 });

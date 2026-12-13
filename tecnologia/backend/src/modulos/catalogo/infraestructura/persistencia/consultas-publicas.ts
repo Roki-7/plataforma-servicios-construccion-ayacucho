@@ -1,3 +1,4 @@
+import type { ContextoTransaccion } from '../../../../compartido/aplicacion/transaccion.js';
 import type { UnidadDeTrabajoPostgres } from '../../../../compartido/infraestructura/postgres/unidad-de-trabajo.js';
 import type { ConsultasPublicas, FiltrosOferta, PaginaDto, PrestadorResumenDto, ServicioPublicoDto } from '../../aplicacion/puertos/consultas-publicas.js';
 
@@ -31,15 +32,20 @@ export const sqlBuscarPrestadores = `WITH f AS MATERIALIZED (SELECT pr.prestador
 export class ConsultasPublicasPostgres implements ConsultasPublicas {
   constructor(private readonly uow: UnidadDeTrabajoPostgres) {}
 
+  /** Con `tx` (007) la consulta participa en la unidad de trabajo del llamador; sin ella, se comporta igual que en la 002. */
+  private consultar(sql: string, parametros: unknown[], tx?: ContextoTransaccion): Promise<unknown> {
+    return tx ? this.uow.runner(tx).query(sql, parametros) : this.uow.db.query(sql, parametros);
+  }
+
   /** Una sola sentencia: el total y la página provienen de la misma instantánea. Orden estable por UUID. */
-  async buscarServicios(f: FiltrosOferta): Promise<PaginaDto<ServicioPublicoDto>> {
-    const filas = await this.uow.db.query(sqlBuscarServicios, enlazados(f)) as FilaServicio[];
+  async buscarServicios(f: FiltrosOferta, tx?: ContextoTransaccion): Promise<PaginaDto<ServicioPublicoDto>> {
+    const filas = await this.consultar(sqlBuscarServicios, enlazados(f), tx) as FilaServicio[];
     return { total: filas[0]?.total ?? 0, elementos: filas.filter(r => r.id !== null).map(aServicio) };
   }
 
   /** Con filtro de categoría se exige al menos un servicio visible del prestador que coincida. La raíz incluye sus subcategorías activas. */
-  async buscarPrestadores(f: FiltrosOferta): Promise<PaginaDto<PrestadorResumenDto>> {
-    const filas = await this.uow.db.query(sqlBuscarPrestadores, enlazados(f)) as FilaPrestador[];
+  async buscarPrestadores(f: FiltrosOferta, tx?: ContextoTransaccion): Promise<PaginaDto<PrestadorResumenDto>> {
+    const filas = await this.consultar(sqlBuscarPrestadores, enlazados(f), tx) as FilaPrestador[];
     return { total: filas[0]?.total ?? 0, elementos: filas.filter(r => r.prestador_id !== null).map(r => ({ prestadorId: r.prestador_id!, nombrePublico: r.nombre_publico, tipo: r.tipo,
       especialidadesIds: r.especialidades, distritos: r.distritos, disponibilidadDeclarada: r.disponibilidad_declarada })) };
   }

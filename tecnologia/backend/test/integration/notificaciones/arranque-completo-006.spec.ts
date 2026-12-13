@@ -81,7 +81,9 @@ describe('punto de entrada', () => {
   test('COMPOSICION=oferta-006 es una composición reconocida, las anteriores se conservan y un valor desconocido se rechaza', () => {
     expect(composicionSolicitada({ COMPOSICION: 'oferta-006' })).toBe('oferta-006');
     expect(composicionSolicitada({ COMPOSICION: 'oferta-005' })).toBe('oferta-005');
-    expect(() => composicionSolicitada({ COMPOSICION: 'oferta-007' })).toThrow('COMPOSICION no es válida');
+    // D-706A: oferta-007 solo se reconoce cuando se pide de forma explícita; un valor desconocido sigue rechazándose.
+    expect(composicionSolicitada({ COMPOSICION: 'oferta-007' })).toBe('oferta-007');
+    expect(() => composicionSolicitada({ COMPOSICION: 'oferta-008' })).toThrow('COMPOSICION no es válida');
   });
 });
 

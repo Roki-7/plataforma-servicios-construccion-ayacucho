@@ -4,9 +4,16 @@ import { resolve } from 'node:path';
 // El contexto automático de fallos puede copiar valores de campos privados.
 process.env['PLAYWRIGHT_NO_COPY_PROMPT'] = '1';
 
+// Aislamiento de evidencias (INC-007-03): en el contexto 007 este ejecutor no se carga, ni siquiera para --list, porque sus reporteros escriben la evidencia de la 001.
+if (process.env['WASIMAKI_ESPECIFICACION'] === '007' || process.argv.some(a => a.includes('asistente-ia'))) {
+  throw new Error('Contexto 007: use playwright.007.config.ts. Esta configuración escribe la evidencia de la 001.');
+}
+
 const evidencia = resolve(process.env['E2E_EVIDENCIA'] ?? '../.local/evidencia/001');
 export default defineConfig({
   timeout: 60000,
+  // Las pruebas 007 tienen su propia configuración, entorno y evidencia (`playwright.007.config.ts`); este ejecutor de la 001 no las recoge.
+  testIgnore: '**/asistente-ia/**',
   testDir: './test/e2e', fullyParallel: true, forbidOnly: Boolean(process.env['CI']), retries: 0,
   outputDir: resolve(evidencia, 'playwright-results'),
   reporter: [['./test/soporte/reportes-seguros.ts', { evidencia }], ['list'], ['html', { outputFolder: resolve(evidencia, 'playwright'), open: 'never' }], ['json', { outputFile: resolve(evidencia, 'playwright.json') }], ['junit', { outputFile: resolve(evidencia, 'playwright-junit.xml') }]],
