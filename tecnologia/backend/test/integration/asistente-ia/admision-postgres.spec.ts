@@ -51,7 +51,7 @@ describe('admisión duradera 007 con PostgreSQL', () => {
     const columnas = await db.query(`SELECT table_name AS tabla, column_name AS columna FROM information_schema.columns
       WHERE table_name IN ('catalogo_asistencia_demostraciones','catalogo_asistencia_intentos') ORDER BY 1, 2`) as { tabla: string; columna: string }[];
     expect(columnas.filter(x => x.tabla === 'catalogo_asistencia_demostraciones').map(x => x.columna)).toEqual(
-      ['concesion_hasta', 'concesion_intento', 'coste', 'fallos_consecutivos', 'generacion', 'id', 'intentos', 'pausa_hasta']);
+      ['concesion_hasta', 'concesion_intento', 'coste', 'eliminar_en', 'fallos_consecutivos', 'generacion', 'id', 'intentos', 'pausa_hasta']);
     expect(columnas.filter(x => x.tabla === 'catalogo_asistencia_intentos').map(x => x.columna).sort()).toEqual(
       ['admitido_en', 'cuenta', 'demostracion', 'estado', 'generacion', 'huella_clave', 'huella_peticion', 'id', 'reserva', 'resultado', 'vence_despacho', 'vence_resultado']);
     const indices = await db.query(`SELECT indexdef FROM pg_indexes WHERE tablename='catalogo_asistencia_intentos' ORDER BY indexname`) as { indexdef: string }[];

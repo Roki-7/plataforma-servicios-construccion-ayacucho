@@ -435,7 +435,7 @@ Los dos quedan por debajo de la reserva de 1 254 400 por intento.
   - `categoria` incluye también sus subcategorías (`s.categoria_id = id OR c.categoria_padre_id = id`).
   - Por tanto, esta combinación es válida y segura, pero puede dar menos resultados de los esperados.
 - **Qué no está afectado.** No altera la cota ni la custodia, y la confirmación del cliente se mantiene.
-- **Pendiente de decisión del PO antes de T052** (T066). No se ha cambiado código.
+- **Resuelta (T066, 2026-12-11).** El PO eligió la opción (a): una categoría principal sugerida con `especialidad` se aplica como `categoria`. Una subcategoría conserva su filtro. Solo cambia el tipo de criterio, nunca el catálogo; detalle y pruebas en `tasks.md` T066.
 
 ## 10. Siguiente paso
 

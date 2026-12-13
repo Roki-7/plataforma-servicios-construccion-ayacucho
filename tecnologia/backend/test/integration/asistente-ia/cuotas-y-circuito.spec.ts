@@ -29,7 +29,7 @@ describe('cuota y circuito compartidos 007 (D-704)', () => {
 
   beforeAll(async () => {
     base = await baseAislada007();
-    expect(await aplicarMigracion007(base.url)).toBe(2);
+    expect(await aplicarMigracion007(base.url)).toBe(3); // control, circuito y retención (T054, D4)
     replicaA = await crearDataSource(base.url).initialize();
     replicaB = await crearDataSource(base.url).initialize();
     datos = await sembrar007(base.url);

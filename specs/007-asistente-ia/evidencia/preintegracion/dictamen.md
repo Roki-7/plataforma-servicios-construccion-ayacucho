@@ -9,6 +9,18 @@ Para poder emitir un dictamen favorable falta:
 - resolver **I-5** (T054);
 - obtener la autorización expresa de integración (T051).
 
+**2026-12-12 · Dictamen limitado aparte.** Para la evaluación académica D-705 con datos ficticios hay una propuesta de dictamen separada, **pendiente de firma del PO**: [dictamen-evaluacion-academica.md](dictamen-evaluacion-academica.md). No cambia este dictamen, que sigue en **NO HABILITABLE para usuarios reales** mientras I-5 siga abierto.
+
+**2026-12-12 · D-705 completada.** El PO aprobó el dictamen limitado. T052 y T053 están cerradas: ejecución 1 con 20/20 y 9/10, ejecución 2 con 19/20 y 9/10, **aceptada** ([evaluacion-d705.md](../evaluacion-d705.md)).
+
+Esto acredita la **calidad técnica** del candidato con el corpus ficticio. **No cambia este dictamen**, que sigue en **NO HABILITABLE** para personas reales. Siguen abiertos:
+
+- I-5: D3 sin confirmación jurídica, y C1 y C2 para personas reales (T067);
+- C7 (accesibilidad, EXC-007-01);
+- T068.
+
+Además falta una autorización operativa aparte. Gemini sigue desconectado de la aplicación.
+
 ## Estado de las comprobaciones
 
 | Comprobación | Estado | Evidencia |
@@ -29,7 +41,7 @@ Para poder emitir un dictamen favorable falta:
 | I-2 | **RESUELTO (2026-12-11).** `v1/interactions` con `gemini-3.5-flash-lite` respondió 200 `completed` en el proyecto, sin `Api-Revision` (diagnóstico C1). | [revision-api.md](revision-api.md) |
 | I-3 | **RESUELTO (2026-12-11).** Cota acreditada con C1, C3 y C2 (T047). Historial: la cota de entrada no estaba acreditada para el catálogo completo. Fase 1 (`countTokens`) hecha el 2026-12-10: propuesta provisional con cota de 1 538 para los casos D-705. Como `countTokens` no cuenta el esquema, falta contrastar con ≤ 5 interacciones reales. 2026-12-11: C1 dio 136 tokens informados, frente a una cota de 1 538; el uso informado no incluye el esquema. Faltan C3 (entrada máxima) y C2. El modo `contraste-c3-c2` está preparado (T065), pero su ejecución no está autorizada. | Autorización del PO para las interacciones ([modelo-y-calibracion.md](modelo-y-calibracion.md) §7 y §9) |
 | I-4 | **RESUELTO (2026-12-10).** El PO aprobó la opción A. Se aplica la enmienda D-704a. | [decision-i4.md](decision-i4.md) |
-| I-5 | Términos: mayoría de edad de la audiencia y finalidad profesional o comercial. | T054 y asesoría del PO |
+| I-5 | **ABIERTO (2026-12-11).** Términos: mayoría de edad de la audiencia y finalidad profesional o comercial. D1 limita Gemini al corpus ficticio y a pruebas autorizadas. D2 está aprobada como requisito, pero sin mecanismo (T067). **D3 (finalidad) está pendiente de confirmación.** D4 (retención) está implementada. No es habilitable para uso real. | T054, [privacidad-uso-real.md](../privacidad-uso-real.md) §4–§5 y asesoría del PO |
 | I-6 | **RESUELTO (2026-12-10).** El PO eligió `gemini-3.5-flash-lite`, sin fecha de retiro anunciada. | [modelo-y-calibracion.md](modelo-y-calibracion.md) |
 
 ### I-4 · Nombres oficiales frente a los límites de tokens (histórico: resuelto con la opción A)

@@ -61,17 +61,22 @@ describe('estados de la respuesta 200', () => {
     const fuga = await e.interpretar(casos007.fuga);
     expect(fuga.body).toEqual({ estado: 'PROPUESTA', alternativas: [{ filtro: 'categoria', clasificacionId: c.plomeria, nombre: 'Plomería', categoriaPadreId: null, nombrePadre: null }] });
     const electrica = await e.interpretar(casos007.electrica);
-    expect(electrica.body.alternativas).toEqual([{ filtro: 'especialidad', clasificacionId: c.electricidad, nombre: 'Electricidad', categoriaPadreId: null, nombrePadre: null }]);
-    for (const r of [fuga, electrica]) conforme('C007Interpretacion', r.body);
+    // T066: «Electricidad» es una categoría principal; la sugerencia con `especialidad` se aplica como `categoria`.
+    expect(electrica.body.alternativas).toEqual([{ filtro: 'categoria', clasificacionId: c.electricidad, nombre: 'Electricidad', categoriaPadreId: null, nombrePadre: null }]);
+    // T066: una subcategoría conserva el filtro `especialidad` sugerido, con su identificador y su padre intactos.
+    const subcategoria = await e.interpretar(casos007.especialidadSubcategoria);
+    expect(subcategoria.body).toEqual({ estado: 'PROPUESTA', alternativas: [{ filtro: 'especialidad', clasificacionId: c.albanileria, nombre: 'Albañilería', categoriaPadreId: c.construccion, nombrePadre: 'Construcción' }] });
+    for (const r of [fuga, electrica, subcategoria]) conforme('C007Interpretacion', r.body);
   });
 
   test('PROPUESTA con varias alternativas: como máximo tres y una sola por par filtro y clasificacionId aunque cambie la etiqueta', async () => {
     const multi = await e.interpretar(casos007.multitrabajo);
     conforme('C007Interpretacion', multi.body);
-    expect(pares(multi.body.alternativas)).toEqual([`categoria:${c.plomeria}`, `categoria:${c.pintura}`, `especialidad:${c.electricidad}`]);
+    expect(pares(multi.body.alternativas)).toEqual([`categoria:${c.plomeria}`, `categoria:${c.pintura}`, `categoria:${c.electricidad}`]);
     const equivalentes = await e.interpretar(casos007.equivalentes);
     conforme('C007Interpretacion', equivalentes.body);
-    expect(pares(equivalentes.body.alternativas)).toEqual([`categoria:${c.plomeria}`, `especialidad:${c.plomeria}`]);
+    // T066: la sugerencia `especialidad: plomería` se normaliza a `categoria` y se deduplica con las otras dos.
+    expect(pares(equivalentes.body.alternativas)).toEqual([`categoria:${c.plomeria}`]);
     expect(new Set(pares(equivalentes.body.alternativas)).size).toBe(equivalentes.body.alternativas.length);
   });
 

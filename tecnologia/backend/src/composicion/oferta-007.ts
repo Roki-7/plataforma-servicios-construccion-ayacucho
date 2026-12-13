@@ -1,4 +1,5 @@
 import type { Provider, Type } from '@nestjs/common';
+import type { DataSource } from 'typeorm';
 import type { UnidadDeTrabajoPostgres } from '../compartido/infraestructura/postgres/unidad-de-trabajo.js';
 import type { ClasificacionesEfectivas, RevisionDeOferta } from '../modulos/catalogo/api-publica.js';
 import { ConfirmarBusquedaAsistida } from '../modulos/catalogo/aplicacion/confirmar-busqueda-asistida.js';
@@ -6,6 +7,7 @@ import { InterpretarBusqueda } from '../modulos/catalogo/aplicacion/interpretar-
 import { ResolverClasificacionesAsistidas } from '../modulos/catalogo/aplicacion/resolver-clasificaciones-asistidas.js';
 import { AdmisionAsistenciaPostgres } from '../modulos/catalogo/infraestructura/persistencia/admision-asistencia-007.js';
 import { CatalogoVigentePostgres } from '../modulos/catalogo/infraestructura/persistencia/catalogo-vigente-007.js';
+import { iniciarRetencionPeriodica007, RetencionAsistencia007 } from '../modulos/catalogo/infraestructura/persistencia/retencion-asistencia-007.js';
 import { ConsultasPublicasPostgres } from '../modulos/catalogo/infraestructura/persistencia/consultas-publicas.js';
 import { MetricasAsistenciaEnMemoria } from '../modulos/catalogo/infraestructura/metricas-asistencia-007.js';
 import { evaluarPrivacidad } from '../modulos/catalogo/infraestructura/privacidad-descripcion.js';
@@ -21,6 +23,14 @@ export function conectarAsistencia007(config: ConfiguracionAsistencia007, uow: U
     interprete: config.interprete,
     admision: new AdmisionAsistenciaPostgres(uow, config.demostracion, llave, config.limites),
   };
+}
+
+/**
+ * Retención periódica de los datos de la asistencia (T054, D4) en la composición `oferta-007`. Corre en cualquier modo, también deshabilitado, porque los datos
+ * de una etapa anterior deben caducar igual. Sin la migración de retención no hace nada. Solo escribe conteos.
+ */
+export function iniciarRetencion007(db: DataSource, escribir: (linea: string) => void = linea => process.stdout.write(linea)): () => Promise<void> {
+  return iniciarRetencionPeriodica007(new RetencionAsistencia007(db), undefined, conteos => escribir(`Retención periódica 007: ${JSON.stringify(conteos)}\n`), () => db.isInitialized);
 }
 
 /** Las dos operaciones de la 007. Con las 74 de la composición de la 006 forman las 76 de `oferta-007`. */

@@ -5,15 +5,24 @@ import type { Alternativa007, CatalogoVigente007, ClasificacionVigente007, Descr
 export const maximoAlternativas007 = 3;
 
 const clave = (a: { readonly filtro: string; readonly clasificacionId: string }) => `${a.filtro}:${a.clasificacionId}`;
+/**
+ * T066 (decisión del PO del 2026-12-11, opción a). Una categoría principal (sin padre) propuesta con `especialidad` se aplica como `categoria`.
+ * Así la búsqueda incluye sus subcategorías, como espera quien la elige: el filtro `especialidad` exige esa clasificación exacta en el perfil del
+ * prestador. Una subcategoría conserva el filtro propuesto. Solo cambia el tipo de criterio: el identificador, el nombre y la jerarquía son los del
+ * catálogo vigente.
+ */
+export const filtroAplicable007 = (filtro: Descriptor007['filtro'], c: ClasificacionVigente007): Descriptor007['filtro'] =>
+  filtro === 'especialidad' && c.categoriaPadreId === null ? 'categoria' : filtro;
 const alternativa = (filtro: Descriptor007['filtro'], c: ClasificacionVigente007): Alternativa007 => ({
-  filtro, clasificacionId: c.id, nombre: c.nombre, categoriaPadreId: c.categoriaPadreId, nombrePadre: c.nombrePadre,
+  filtro: filtroAplicable007(filtro, c), clasificacionId: c.id, nombre: c.nombre, categoriaPadreId: c.categoriaPadreId, nombrePadre: c.nombrePadre,
 });
 
 /**
  * D-702. Traduce los descriptores sin autoridad del intérprete a clasificaciones oficiales efectivamente activas. Compara con la normalización de nombres
  * de la 002 y su jerarquía de dos niveles: un nombre presente bajo varios padres (homónimo) solo se acepta si el descriptor indica el padre y este lo
  * desambigua. Descarta lo inexistente, lo inactivo (incluida la inactividad heredada) y lo ambiguo. Devuelve hasta tres alternativas distintas por el par
- * `filtro` y `clasificacionId`, en el orden propuesto.
+ * `filtro` y `clasificacionId`, en el orden propuesto. Una categoría principal propuesta como `especialidad` se normaliza a `categoria` (T066)
+ * antes de quitar duplicados.
  */
 export class ResolverClasificacionesAsistidas implements ResolverClasificaciones007 {
   constructor(private readonly catalogo: CatalogoVigente007) {}

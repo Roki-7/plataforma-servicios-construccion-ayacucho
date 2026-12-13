@@ -26,7 +26,8 @@ describe('CA-IA-01 · casos claros y equivalencia con los filtros manuales', () 
   test.each([
     [casos007.muro, 'categoria', c.albanileria],
     [casos007.fuga, 'categoria', c.plomeria],
-    [casos007.electrica, 'especialidad', c.electricidad],
+    [casos007.electrica, 'categoria', c.electricidad], // T066: categoría principal sugerida como especialidad
+    [casos007.especialidadSubcategoria, 'especialidad', c.albanileria], // T066: subcategoría conserva el filtro específico
   ])('«%s» propone %s y la confirmación devuelve la misma página que la 002 en ambos tipos', async (texto, filtro, id) => {
     const propuesta = await proponer(texto);
     expect(propuesta.estado).toBe('PROPUESTA');
@@ -62,9 +63,9 @@ describe('CA-IA-02 y CA-IA-03 · varias alternativas, falta de detalle y ausenci
   test('varias interpretaciones: hasta tres alternativas con nombres del catálogo y una sola por par filtro y clasificacionId', async () => {
     const multi = await proponer(casos007.multitrabajo);
     expect(multi.alternativas!.map(a => [a.filtro, a.clasificacionId, a.nombre])).toEqual([
-      ['categoria', c.plomeria, 'Plomería'], ['categoria', c.pintura, 'Pintura'], ['especialidad', c.electricidad, 'Electricidad']]);
+      ['categoria', c.plomeria, 'Plomería'], ['categoria', c.pintura, 'Pintura'], ['categoria', c.electricidad, 'Electricidad']]);
     const equivalentes = await proponer(casos007.equivalentes);
-    expect(equivalentes.alternativas!.map(a => `${a.filtro}:${a.clasificacionId}:${a.nombre}`)).toEqual([`categoria:${c.plomeria}:Plomería`, `especialidad:${c.plomeria}:Plomería`]);
+    expect(equivalentes.alternativas!.map(a => `${a.filtro}:${a.clasificacionId}:${a.nombre}`)).toEqual([`categoria:${c.plomeria}:Plomería`]); // T066: normalizada y deduplicada
   });
 
   test('una descripción insuficiente pide el detalle y una necesidad sin clasificación lo informa, sin consultar la oferta', async () => {

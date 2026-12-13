@@ -14,6 +14,7 @@ import { crearAplicacionCompleta005 } from './aplicacion-005.js';
 import { crearAplicacionCompleta006 } from './aplicacion-006.js';
 import { crearAplicacionCompleta007 } from './aplicacion-007.js';
 import { configurarAsistencia007, type ConfiguracionAsistencia007 } from './configuracion-asistencia-007.js';
+import { iniciarRetencion007 } from './oferta-007.js';
 import { CONTRATACIONES_004 } from './contrataciones-004.js';
 import { leerLimiteDeAbiertas005 } from './seguimiento-005.js';
 import { iniciarVencimientoPeriodico004, leerIntervaloDeVencimiento004, leerPlazoDeConfirmacion004 } from './vencimiento-004.js';
@@ -241,6 +242,7 @@ export async function iniciarOferta007(entorno: NodeJS.ProcessEnv = process.env,
   const cache = { almacen: redis, entorno: config.validacion ? 'validacion' : 'produccion' };
   let detenerLimpieza: (() => Promise<void>) | undefined;
   let detenerVencimiento: (() => Promise<void>) | undefined;
+  let detenerRetencion: (() => Promise<void>) | undefined;
   try {
     const almacen = new SolicitudesS3(cliente, config.s3.bucket);
     const { app, db } = await crearAplicacionCompleta007(config, { prestadores: { almacen: new PortafolioS3(cliente, config.s3.bucket) }, busqueda: { cache }, categorias: { cache },
@@ -250,12 +252,14 @@ export async function iniciarOferta007(entorno: NodeJS.ProcessEnv = process.env,
 `));
     detenerVencimiento = iniciarVencimientoPeriodico004(app.get(CONTRATACIONES_004), intervalo, conteos => process.stdout.write(`Vencimiento periódico 004: ${JSON.stringify(conteos)}
 `));
-    app.getHttpServer().once('close', () => { void detenerVencimiento?.(); void detenerLimpieza?.(); cliente.destroy(); redis.cerrar(); });
+    // Retención de los datos de la asistencia (T054, D4).
+    detenerRetencion = iniciarRetencion007(db);
+    app.getHttpServer().once('close', () => { void detenerRetencion?.(); void detenerVencimiento?.(); void detenerLimpieza?.(); cliente.destroy(); redis.cerrar(); });
     await app.listen(config.puerto, config.validacion ? '127.0.0.1' : '0.0.0.0');
     process.stdout.write(`Backend iniciado con la composición optativa de la 007 (76 operaciones, asistencia ${configuracionAsistencia.modo}).
 `);
     return { cerrar: () => app.close() };
-  } catch (error) { await detenerVencimiento?.(); await detenerLimpieza?.(); cliente.destroy(); redis.cerrar(); throw error; }
+  } catch (error) { await detenerRetencion?.(); await detenerVencimiento?.(); await detenerLimpieza?.(); cliente.destroy(); redis.cerrar(); throw error; }
 }
 
 /** Nombre anterior de la composición completa en validación. Se conserva para `start:validation:002` y las pruebas. */

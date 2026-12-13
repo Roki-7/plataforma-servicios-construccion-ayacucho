@@ -95,7 +95,7 @@ Las fases 1 a 6 se diseñan para ejecutarse con simuladores en entornos aislados
 
 ## Fase 6 — Regresión, CI y preparación de D-705
 
-- [ ] T038 [P] Configurar la verificación simulada de 007 en `.github/workflows/asistente-ia.yml`. Ejecutar las suites aplicables sin credenciales de Gemini y con egress al proveedor bloqueado. Exigir 100 % en privacidad, validación del catálogo, confirmación explícita y continuidad de búsqueda manual. Dep. T022, T030, T037. *Estado 2026-12-08:* flujo `.github/workflows/asistente-ia.yml`, `verificar-ci-007.mjs` y `bloquear-proveedor-ci.sh` configurados; verificador validado en local (4 controles al 100 %, caso negativo detectado). Falta la primera ejecución en GitHub (requiere push del PO). Evidencia: `tecnologia/.local/evidencia/007/t038-ci-simulada.md`.
+- [x] T038 [P] Configurar la verificación simulada de 007 en `.github/workflows/asistente-ia.yml`. Ejecutar las suites aplicables sin credenciales de Gemini y con egress al proveedor bloqueado. Exigir 100 % en privacidad, validación del catálogo, confirmación explícita y continuidad de búsqueda manual. Dep. T022, T030, T037. *Estado 2026-12-08:* flujo `.github/workflows/asistente-ia.yml`, `verificar-ci-007.mjs` y `bloquear-proveedor-ci.sh` configurados; verificador validado en local (4 controles al 100 %, caso negativo detectado). Falta la primera ejecución en GitHub (requiere push del PO). Evidencia: `tecnologia/.local/evidencia/007/t038-ci-simulada.md`.
   - 2026-12-11, revisión previa al push, en una copia limpia que reproduce el commit (`HEAD` más los 122 archivos de la 007, sin los cambios locales de la 001 y sin `.local`):
     - lint, `typecheck` y `build` del backend y el frontend sin errores;
     - unidad 007: 201 pasan y 7 se omiten (leen evidencia local);
@@ -104,11 +104,33 @@ Las fases 1 a 6 se diseñan para ejecutarse con simuladores en entornos aislados
       - Ni la prueba ni `configuracion.ts` cambian con la 007, y el flujo `asistente-ia.yml` no ejecuta esa suite.
       - Quedan **sin verificar** hasta ejecutarlas con la configuración de la 001.
     - No se repitieron el navegador 007, la regresión T033 ni `verificar-ci-007.mjs`: los cubre la primera ejecución en GitHub.
+  - *Cerrada 2026-12-11* con la ejecución [48875060811](https://github.com/Roki-7/plataforma-servicios-construccion-ayacucho/actions/runs/48875060811) de GitHub Actions (push del PO, commit `265ae6c`, 2026-12-11, 9 min 49 s): **éxito**, con los 4 trabajos y todos sus pasos en `success`. Verificado por la API pública de GitHub:
+    - `calidad`: lint, `typecheck` y `build`; unidad y arquitectura 007; unidad del frontend.
+    - `validar-007`: contrato, integración y navegador en 9 proyectos, con PostgreSQL desechable.
+    - `regresion-t033`: contratación de la 004 con los dos adaptadores; sin bases residuales.
+    - `controles-sc707`: `verificar-ci-007.mjs` terminó con éxito. Por construcción, eso exige:
+      - ninguna prueba fallida en ningún informe;
+      - en cada uno de los 4 controles, todos sus archivos presentes, con pruebas aprobadas y sin fallidas ni omitidas;
+      - en navegador, ejecución en los 9 proyectos.
+    - El paso de bloqueo del proveedor terminó con éxito en los 3 trabajos con pruebas: no había credenciales en el entorno y los hosts del proveedor resultaron inalcanzables.
+    - **Artefactos** (conservados en GitHub hasta el 2027-03-11):
+      - `asistente-ia-007-calidad-…` (sha256:63ce4534…);
+      - `asistente-ia-007-validacion-…` (sha256:d05de326…);
+      - `asistente-ia-007-t033-…` (sha256:ec8847d7…).
+      - Su descarga exige autenticación, así que los **recuentos exactos por suite no se han leído**; el veredicto se apoya en el éxito del verificador. Se recomienda descargarlos a `.local` antes de esa fecha.
+    - `fundacion.spec.ts` (001) sigue **sin verificar**: no forma parte de este flujo.
+    - Detalle en `tecnologia/.local/evidencia/007/t038-ci-simulada.md`.
 - [x] T039 [P] Verificar composición y arquitectura en `tecnologia/backend/test/contract/asistente-ia/composicion-contratos.spec.ts` y `tecnologia/backend/test/architecture/asistente-ia.spec.ts`. Comparar los seis contratos byte a byte con sus espejos, validar inventarios 17/40/58/65/71/74/76, ausencia de colisiones y dependencias permitidas de los puertos. Dep. T020, T033. *Cerrada 2026-12-08:* composición 16/16 y arquitectura 11/11; dependencia T033 aprobada. Evidencia: `tecnologia/.local/evidencia/007/t039-composicion-arquitectura.md`.
 - [x] T040 [P] Ejecutar regresiones dirigidas de 001–006 en el entorno descartable y conservar evidencia en `tecnologia/.local/evidencia/007/regresion-001-006.md`. Comprobar 001 sesión y perfiles, 002 búsqueda y visibilidad, 003 elegibilidad, 004 unicidad y aceptación, 005 finalización atómica y 006 avisos desacoplados. Verificar composición 006 con la asistencia ausente y 007 degradada. Dep. T022, T030, T037. *Cerrada 2026-12-08:* fases A, B y C autorizadas y aprobadas (001 64 + 121, 002 34, 003 PASS por suite, 004 63, 005 26, 006 55, 007 composición 6/6, T033 1/1); evidencia 001–006 idéntica; incidencias de entorno y limitaciones registradas. Evidencia: `tecnologia/.local/evidencia/007/regresion-001-006.md`.
 - [x] T041 [P] Preparar y revisar el corpus versionado en `tecnologia/backend/test/soporte/asistente-ia/corpus-d705.json`. Fijar 30 casos ficticios de construcción, reparación y mantenimiento en lenguaje cotidiano de Ayacucho. Documentar 20 claros y 10 ambiguos, incompletos, con varios trabajos o sin clasificación, resultados esperados y la referencia compatible con el catálogo vigente. Conservar expectativas sin cambios retroactivos. Dep. T015, T022.
-- [ ] T042 Actualizar la trazabilidad aditiva de la 007 en `docs/trazabilidad.md` y las referencias de verificación en `specs/007-asistente-ia/quickstart.md`. Vincular HU06, RF11, ADR-007/008, EQ-05/EQ-08, PR05/PR08 y los resultados reales de cada verificación. Vincular CA-IA-18 con PR04/EQ-04 y la evidencia T031 de los dos POST. Las decisiones y pruebas pendientes de 001–006 conservan su estado. Dep. T038, T039, T040. *Estado 2026-12-08:* redactada en `docs/trazabilidad.md` (apartado 007) y `quickstart.md` §5 con resultados reales; queda abierta hasta registrar el resultado de CI de T038.
-- [ ] T043 Verificar el cierre de la entrega simulada en `tecnologia/.local/evidencia/007/cierre-simulado.md`. Revisar CA-IA-01 a CA-IA-19, SC-701 a SC-706 y los cuatro controles automatizados obligatorios de SC-707. Conservar D-705 con Gemini pendiente de autorización y ejecución real. Dep. T038, T039, T040, T041, T042. *Estado 2026-12-08:* verificación hecha en `tecnologia/.local/evidencia/007/cierre-simulado.md`: CA-IA-01–19 y SC-701–706 aprobados en local (CA-IA-15 por EXC-007-01) y controles de SC-707 al 100 % en local; cierre no declarado hasta la primera ejecución de CI (T038). D-705 con Gemini pendiente.
+- [x] T042 Actualizar la trazabilidad aditiva de la 007 en `docs/trazabilidad.md` y las referencias de verificación en `specs/007-asistente-ia/quickstart.md`. Vincular HU06, RF11, ADR-007/008, EQ-05/EQ-08, PR05/PR08 y los resultados reales de cada verificación. Vincular CA-IA-18 con PR04/EQ-04 y la evidencia T031 de los dos POST. Las decisiones y pruebas pendientes de 001–006 conservan su estado. Dep. T038, T039, T040. *Estado 2026-12-08:* redactada en `docs/trazabilidad.md` (apartado 007) y `quickstart.md` §5 con resultados reales; queda abierta hasta registrar el resultado de CI de T038.
+  - *Cerrada 2026-12-11:* resultado de la 48875060811 registrado en `docs/trazabilidad.md` (fila y apartado de la 007) y en `quickstart.md` §5. Las decisiones y pruebas pendientes de 001–006 no cambian.
+- [x] T043 Verificar el cierre de la entrega simulada en `tecnologia/.local/evidencia/007/cierre-simulado.md`. Revisar CA-IA-01 a CA-IA-19, SC-701 a SC-706 y los cuatro controles automatizados obligatorios de SC-707. Conservar D-705 con Gemini pendiente de autorización y ejecución real. Dep. T038, T039, T040, T041, T042. *Estado 2026-12-08:* verificación hecha en `tecnologia/.local/evidencia/007/cierre-simulado.md`: CA-IA-01–19 y SC-701–706 aprobados en local (CA-IA-15 por EXC-007-01) y controles de SC-707 al 100 % en local; cierre no declarado hasta la primera ejecución de CI (T038). D-705 con Gemini pendiente.
+  - *Cerrada 2026-12-11:* **entrega simulada cerrada** en `cierre-simulado.md`.
+    - T038 (CI en GitHub, ejecución 48875060811), T039, T040, T041 y T042 están cerradas, y los 4 controles de SC-707 pasan al 100 % en CI.
+    - Se mantienen:
+      - CA-IA-15 acreditado solo por la excepción EXC-007-01, con la observación humana completa pendiente antes de T054;
+      - D-705 con Gemini pendiente de T051–T053.
 
 ## Fase 7 — Comprobaciones previas a la integración de Gemini
 
@@ -158,6 +180,14 @@ Estas comprobaciones preparan el dictamen del modo real. La parte documental pue
   - Será definitivo cuando cierren T044, T045 y T047. Los criterios de cierre están en `evidencia/preintegracion/decision-i4.md` §5.
   - 2026-12-11: T044, T045, T046, T047 y T048 cerradas; I-1, I-2, I-3, I-4 e I-6 resueltos.
   - **Sigue abierta:** falta resolver I-5 (condiciones de uso y audiencia, T054). El dictamen sigue en **NO HABILITABLE** y no se emite como favorable de forma automática.
+  - *2026-12-12 · dictamen limitado:* propuesta separada para la evaluación académica D-705 en `evidencia/preintegracion/dictamen-evaluacion-academica.md`.
+    - Veredicto técnico propuesto: **habilitable solo para la evaluación**, con 60 envíos, cuentas ficticias, entorno local aislado y nivel gratuito sin facturación.
+    - Condiciones: autorización expresa con la huella de la evaluación y constancia del PO sobre D3 para este ámbito.
+    - **Pendiente de firma del PO.** El dictamen general sigue en **NO HABILITABLE** para usuarios reales.
+  - *2026-12-12 · dictamen limitado aprobado por el PO*, solo para la evaluación técnica con datos ficticios.
+    - Autoriza como máximo 60 interacciones acumuladas (T052–T053), con la segunda ejecución después de revisar la primera.
+    - Finalidad declarada por el PO en `privacidad-uso-real.md` §5, sin valor de confirmación jurídica.
+    - **T049 sigue abierta** para el dictamen general, que continúa en **NO HABILITABLE**.
 
 ## Fase 8 — Adaptador, evaluación D-705 y revisión previa a usuarios reales
 
@@ -171,11 +201,75 @@ La integración del adaptador y la evaluación real quedan como trabajo futuro s
   - Adaptador preparado en `gemini-interactions-007.ts`: pasa el contrato simulado y la arquitectura.
   - **No está conectado** a `aplicacion-007.ts` ni seleccionable: `configurarAsistencia007('gemini')` sigue lanzando un error.
   - Faltan el dictamen favorable y la autorización de integración.
-- [ ] T052 Solo con autorización expresa de llamadas reales y sin activar facturación automáticamente, ejecutar dos veces D-705 fuera de CI con el corpus fijo y la misma configuración. Registrar resultados por caso e intento, versiones y consumo D-704 en `specs/007-asistente-ia/evidencia/evaluacion-d705.md`. Dep. T041, T049, T051.
-- [ ] T053 Evaluar la aceptación del candidato en `specs/007-asistente-ia/evidencia/evaluacion-d705.md`. Exigir por separado 18/20 claros y 9/10 tratamientos en cada ejecución y 100 % de las cuatro familias de pruebas simuladas. Si falla un umbral, conservar la evidencia y repetir con las expectativas fijadas después de corregir la causa y obtener la autorización aplicable. Dep. T038, T043, T052.
+  - *2026-12-12 · integración limitada al entorno aislado de evaluación, preparada sin llamadas reales:* `src/composicion/evaluacion-aislada-007.ts`.
+    - Compone el caso de uso real `InterpretarBusqueda` con `GeminiInteractions007`, el catálogo de referencia en memoria y una admisión en memoria: 10/min en ventana deslizante, reserva D-704a y cupo.
+    - Exige `WASIMAKI_ESPECIFICACION=007`, y rechaza `NODE_ENV=production` y los marcadores de Azure, identidad administrada y CI.
+    - Exige una cota acreditada para el catálogo completo. Solo admite cuentas `cuenta-ficticia-d705-*`.
+    - **No conectada a la aplicación:** ni `main`, `app.module`, `aplicacion-007`, `oferta-007` ni `configurarAsistencia007` la importan, y `configurarAsistencia007('gemini')` sigue lanzando un error. Lo comprueba `evaluacion-d705-aislada.spec.ts`.
+    - Azure no se modifica. **Sigue abierta:** la conexión desde `aplicacion-007.ts` para personas reales exige el dictamen general favorable y una autorización aparte.
+- [x] T052 Solo con autorización expresa de llamadas reales y sin activar facturación automáticamente, ejecutar dos veces D-705 fuera de CI con el corpus fijo y la misma configuración. Registrar resultados por caso e intento, versiones y consumo D-704 en `specs/007-asistente-ia/evidencia/evaluacion-d705.md`. Dep. T041, T049, T051.
+  - *2026-12-12 · preparada y verificada con simuladores. **No ejecutada: las 60 llamadas no están autorizadas.***
+    - Núcleo `scripts/evaluacion-d705-007.ts` y orden `scripts/evaluar-d705-007.ts`, con los modos `plan`, `simular`, `ejecutar-1`, `ejecutar-2` y `aceptacion`.
+    - Dos ejecuciones × 30 = 60 envíos, misma huella (`cbd22582…afc3`). Pausa ≥ 6,1 s y ≤ 10/min.
+    - Autorización `AUTORIZO_EVALUACION_D705_007=<huella>` **siempre obligatoria**. Cada ejecución una sola vez, marca previa, cupo de 60 con cierre seguro y bloqueo de simultaneidad.
+    - Detención ante un 4xx, uso mayor que la cota, un caso sin envío o 3 fallos seguidos.
+    - Evidencia sin clave, descripciones ni datos personales.
+    - Unidad `evaluacion-d705-aislada` **18/18**, con `fetch` bloqueado; **4/4 mutaciones** detectadas.
+    - Regresión: unidad 007 242/242, arquitectura 15/15, contrato `gemini-interactions` 33/33 y `composicion-contratos` 16/16. `tsc` y `eslint` sin errores.
+    - Contrato e integración con base de datos **no ejecutados**: Docker estaba apagado. No les afecta, porque la aplicación no cambió.
+    - Orden simulada, 4 escenarios: `oraculo` aceptada, `limite-18` aceptada, `bajo-umbral` no aceptada y `saturacion` detenida en D705-12. **0 de 60 envíos reales consumidos.**
+    - Detalle y procedimiento en `evidencia/evaluacion-d705.md`.
+  - *2026-12-12 · autorizada por el PO:* 60 interacciones como máximo, con la segunda ejecución solo después de revisar la primera.
+    - Verificación previa con un PostgreSQL desechable: contrato 007 74/74 e integración 007 114/114 (sin `contratacion-por-adaptador`). Dos incidencias de entorno resueltas al repetir (`timeout expired` con Docker en frío y 0xC0000409).
+    - Huellas de 001–006 sin cambios. Cupo 0 de 60.
+    - **Ejecución 1 pendiente de lanzar por el PO.**
+  - *2026-12-12 · ejecución 1 completada por el PO* (`d705-e1-2026-12-13T01-39-07-233Z.json`).
+    - Resultado: **claras 20/20 y tratamientos 9/10, umbrales cumplidos**; 30/30 envíos con HTTP 200 `completed`.
+    - Consumo: entrada ≤ 136 frente a cotas ≥ 1 473; máximo 9 envíos por minuto; latencia máxima 3,7 s; coste real US$0.
+    - Recálculo independiente sin discrepancias; evidencia sin descripciones ni claves.
+    - Único fallo: **D705-23** (ambigua). Gemini añadió la categoría principal «Techos, coberturas e impermeabilización», que no figura entre las pertinentes. Las expectativas no se cambian.
+    - Cupo: 30 de 60; huella y código sin cambios.
+    - **Ejecución 2 pendiente. T052 sigue abierta.**
+  - *Cerrada 2026-12-12:* ejecución 2 completada por el PO (`d705-e2-2026-12-13T01-52-36-643Z.json`).
+    - Resultado: **claras 19/20 y tratamientos 9/10, umbrales cumplidos**; 30/30 envíos con HTTP 200 `completed`. Máximo 9 por minuto, latencia máxima 3,9 s y coste real US$0.
+    - Recálculo independiente sin discrepancias; evidencia sin descripciones ni claves.
+    - Fallos:
+      - D705-01: las mismas dos subcategorías sanitarias, en orden inverso;
+      - D705-21: añadió la genérica «Reparaciones y mantenimiento general», que no es pertinente.
+    - Observación O-2 registrada en `evaluacion-d705.md` §6.5. Expectativas sin cambios.
+    - Las dos ejecuciones tienen la misma huella `cbd22582…afc3`, y el código no cambió entre ellas.
+    - **60 de 60 envíos usados.** La herramienta rechaza repetir cualquiera de las dos ejecuciones y cualquier configuración nueva («cupo agotado»).
+- [x] T053 Evaluar la aceptación del candidato en `specs/007-asistente-ia/evidencia/evaluacion-d705.md`. Exigir por separado 18/20 claros y 9/10 tratamientos en cada ejecución y 100 % de las cuatro familias de pruebas simuladas. Si falla un umbral, conservar la evidencia y repetir con las expectativas fijadas después de corregir la causa y obtener la autorización aplicable. Dep. T038, T043, T052.
+  - *2026-12-12 · criterio implementado y probado* (`evaluarAceptacionD705`). Exige:
+    - exactamente las ejecuciones 1 y 2, reales, completas, con la misma huella, el mismo modelo y el corpus aprobado;
+    - ≥ 18/20 y ≥ 9/10 en **cada** ejecución, sin compensación entre ellas;
+    - ≤ 10 envíos por minuto;
+    - las 4 familias simuladas al 100 % (T038).
+  - **Pendiente de T052.**
+  - *Cerrada 2026-12-12:* **ACEPTADA**, sin motivos en contra (`aceptacion-2026-12-13T01-58-18-907Z.json`).
+    - Ejecución 1: 20/20 y 9/10. Ejecución 2: 19/20 y 9/10. Cada una cumple los umbrales por separado.
+    - Misma configuración, mismo modelo y corpus aprobado. Las 4 familias simuladas al 100 % (T038).
+    - **Ámbito:** aceptación de Gemini para la evaluación académica con datos ficticios. **No habilita a personas reales:** siguen pendientes T049 (dictamen general), T054, T067, T068 y C7.
 - [ ] T054 [P] Revisar privacidad y someter a aprobación el plazo de retención de metadatos antes de atender usuarios reales en `specs/007-asistente-ia/evidencia/privacidad-uso-real.md`. Documentar condiciones, finalidad, región, audiencia elegible y política de ciclo de vida para contadores y resultados idempotentes, preservando el presupuesto acumulado y los registros sin información personal. La decisión y la activación quedan pendientes hasta su aprobación. Dep. T043, T048. *Estado 2026-12-10:* propuesta en `evidencia/privacidad-uso-real.md`, **sin aprobar**.
   - Condiciones C1–C7: nivel de pago o aceptación expresa, mayoría de edad, finalidad, región, D-703, D-705 y CI, y las 6 observaciones de EXC-007-01.
   - Inventario de datos conservados y ciclo de vida propuesto (48 h, 24 h, demostración y 90 días).
+  - *Decisiones del PO del 2026-12-11:*
+    - **D1 aprobada:** nivel gratuito solo para desarrollo y evaluación, con el corpus ficticio y pruebas autorizadas; sin facturación ni uso público.
+    - **D2 aprobada como requisito de diseño:** control de mayoría de edad pendiente (T067).
+    - **D3 pendiente de confirmación:** finalidad, términos y dudas en §5.
+    - **D4 aprobada:** huella y resultado 24 h, vínculo con la cuenta 48 h, contadores hasta `eliminar_en` y métricas 90 días.
+  - *D4 implementada y verificada (2026-12-11), con datos ficticios y sin Gemini:*
+    - migración `RetencionAsistencia1797000000003`, `RetencionAsistencia007` y `iniciarRetencion007` (cada 900 s en `oferta-007`);
+    - la admisión responde «vencida» a una clave cuya huella se retiró;
+    - unidad `retencion` 6/6 e integración `retencion` 9/9; 2/2 mutaciones detectadas.
+    - Regresión 007: unidad 224/224, contrato 74/74, integración 114/114 sin `contratacion-por-adaptador`, que necesita la infraestructura de la 003 (PostgreSQL 54331) y se cubre en la CI; arquitectura 15/15. `tsc` y `eslint` sin errores. Huellas de 001–006 sin cambios.
+  - **Sigue abierta.** Faltan:
+    - D3;
+    - C1 y C2 para uso real (T067);
+    - la fecha de eliminación de la demostración real (180 días por omisión, a confirmar);
+    - los 90 días en el colector de registros, sin tocar Azure;
+    - la supresión al eliminar cuentas (T068);
+    - C6 (T052–T053) y C7.
 
 ## Fase 9 — Decisión I-4: lista cerrada de clasificaciones (opción A)
 
@@ -252,14 +346,41 @@ Decisión del PO del 2026-12-10: modelo `gemini-3.5-flash-lite` y fase 1 de cali
     - C2: 200 `completed`, entrada de 136 frente a una cota de 584, 1/1 válida.
     - Cupo: 4 de 5 consumidas; queda 1 de reserva.
     - Pruebas con la evidencia real: contraste 43/43. La herramienta se niega a repetir y a tocar la reserva.
-- [ ] T066 Decidir el tratamiento de una **categoría** propuesta con `filtro: "especialidad"` (observación O-1 de C2, `modelo-y-calibracion.md` §9.6) antes de T052.
+- [x] T066 Decidir el tratamiento de una **categoría** propuesta con `filtro: "especialidad"` (observación O-1 de C2, `modelo-y-calibracion.md` §9.6) antes de T052.
   - Con `especialidad`, la búsqueda exige esa clasificación exacta en el perfil del prestador. Con `categoria`, incluye sus subcategorías.
-  - La combinación es válida y segura, pero puede dar menos resultados.
-  - Opciones, pendientes de decisión del PO:
-    - (a) normalizarla a `categoria` en la aplicación;
-    - (b) rechazarla como no válida;
-    - (c) mantenerla y medirla en D-705.
-  - Dep. T065. **Abierta, sin cambios de código.**
+  - Opciones: (a) normalizarla a `categoria`; (b) rechazarla; (c) mantenerla y medirla en D-705.
+  - **Decisión del PO del 2026-12-11: opción (a).** FR-704 de `spec.md` y la «Propuesta revisable» de `data-model.md` actualizados.
+  - **Implementación:** `filtroAplicable007` en `resolver-clasificaciones-asistidas.ts`.
+    - Solo cambia el filtro cuando la clasificación **resuelta contra el catálogo vigente** es principal (`categoriaPadreId === null`).
+    - Una subcategoría conserva el filtro sugerido. Identificador, nombre y padre salen del catálogo sin cambios.
+    - La deduplicación por `filtro:clasificacionId` se aplica después de normalizar. Lo inexistente, ambiguo o inactivo se sigue descartando.
+    - La confirmación explícita y la búsqueda manual no cambian: la confirmación revalida el criterio y llama a la consulta de la 002.
+  - **Pruebas actualizadas:** `interpretacion.spec.ts` (unidad, 5 casos nuevos), contrato `interpretacion` e integración `catalogo-y-confirmacion`.
+    - Nuevo caso simulado `especialidadSubcategoria` (Albañilería, hija de Construcción), que mantiene la cobertura de `especialidad` y su equivalencia con la búsqueda manual en servicios y prestadores.
+    - Las expectativas de Electricidad y Plomería (categorías principales) pasan de `especialidad` a `categoria`.
+  - **Verificada 2026-12-11** con simuladores y PostgreSQL desechable, sin llamadas a Gemini:
+    - unidad 007: 9 archivos, 218/218 (`interpretacion` 51/51, `corpus-d705` 17/17, `contraste-interacciones` 43/43);
+    - contrato 007: 74/74;
+    - integración 007: 104/104 + 1 caso nuevo = 105/105, sin `contratacion-por-adaptador`, que no se ve afectada;
+    - arquitectura (`asistente-ia`, `dependencias`, `prestadores-catalogo`): 15/15; frontend 007: 54/54;
+    - `tsc` y `eslint` sin errores.
+  - **D-705:** la puntuación compara nombres, no filtros, así que el corpus no cambia (17/17).
+  - **001–006:** ningún archivo modificado. Huellas de evidencia: 5 359 de 5 362 iguales; las 3 distintas son las del incidente del 2026-12-08 (`incidentes-evidencia.md`), sin cambios hoy.
+  - **Evidencia real de C2:** el JSON del 2026-12-11 conserva lo recibido de Gemini. Si se repitiera, la validación de la herramienta, que usa el mismo resolutor, ya mostraría `categoria`.
+  - Dep. T065.
+
+## Fase 11 — Requisitos de T054 para personas reales (decisiones del PO del 2026-12-11)
+
+- [ ] T067 Diseñar el control de acceso al asistente que impida usar Gemini a personas menores de edad (D2), sin modificar la 001 sin autorización. Documentar que una declaración de mayoría de edad no es, por sí sola, una verificación efectiva, y proponer al PO el mecanismo de cumplimiento. Durante la evaluación solo se usan cuentas ficticias. Dep. T054. **Abierta.**
+  - *2026-12-12 · diseño propuesto* en `evidencia/control-mayoria-edad.md`.
+    - Verificado: la 001 no guarda edad, documento ni declaración, y no tiene rol de administrador.
+    - Distingue la declaración (no impide el acceso) de la verificación (fuente independiente, con método, fecha y responsable).
+    - Recomendación:
+      - **opción A** (sin Gemini para el público) durante la evaluación;
+      - **opción C** para un eventual piloto real: verificación documental manual con registro mínimo propio de la 007 (`catalogo_asistencia_elegibilidad`, sin fecha de nacimiento, número ni imagen), puerto `ElegibilidadAsistencia007` con cierre seguro (403 `ASISTENCIA_REQUIERE_VERIFICACION_EDAD`) y la 001 sin modificar.
+    - Ya implementado para la evaluación: la admisión aislada rechaza cualquier cuenta no ficticia (mutación M3 detectada).
+  - **Sigue abierta** hasta que el PO elija el mecanismo. No hay código para personas reales.
+- [ ] T068 Conectar `RetencionAsistencia007.suprimirCuenta` con la eliminación de cuentas cuando la 001 la ofrezca o el PO autorice el cambio. La operación ya existe y está probada en la integración `retencion` (punto 6). Mientras tanto, el plazo de 48 h es el límite. Dep. T054. **Abierta.**
 
 ## Dependencias y orden de ejecución
 

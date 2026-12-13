@@ -86,9 +86,11 @@ Complementar con la regresión de sesión y perfiles de 001, la composición 006
 3. Programar dos ejecuciones independientes con esa misma configuración y el mismo conjunto. Repartirlas dentro de las ventanas de D-704 y la cuota efectiva del proyecto. Contabilizar cada envío. No reintentar automáticamente y registrar los bloqueos o fallos que dejen una ejecución inconclusa.
 4. Exigir en **cada** ejecución al menos 18/20 clasificaciones correctas y 9/10 tratamientos correctos. Exigir también el 100 % de las verificaciones automatizadas simuladas de privacidad, catálogo, confirmación y continuidad manual. Guardar resultados por caso y por ejecución. Si falta un umbral o la evidencia está incompleta, dejar la aceptación pendiente, corregir la causa y repetir la evaluación con las expectativas fijadas.
 
+**Herramienta (2026-12-12):** `tecnologia/backend/scripts/evaluar-d705-007.ts`, con los modos `plan`, `simular`, `ejecutar-1`, `ejecutar-2` y `aceptacion`. El procedimiento completo está en [evaluacion-d705.md](evidencia/evaluacion-d705.md) §5. El cupo autorizado (60) está agotado.
+
 Los resultados de esta evaluación no comprueban por sí solos las condiciones de activación para usuarios reales. Esa activación depende de la revisión de tratamiento y retención documentada. [SC-707](spec.md#measurable-outcomes) · [Decisiones de privacidad y presupuesto](research.md)
 
-## 5. Referencias de verificación y resultados reales (2026-12-08)
+## 5. Referencias de verificación y resultados reales (2026-12-08; CI del 2026-12-11)
 
 Todos los resultados son locales, con intérprete simulado y datos ficticios. La evidencia está en `tecnologia/.local/evidencia/007/`. La trazabilidad está en [`docs/trazabilidad.md`](../../docs/trazabilidad.md#asistente-de-búsqueda-con-ia-007--hu06).
 
@@ -103,5 +105,5 @@ Todos los resultados son locales, con intérprete simulado y datos ficticios. La
 | Composición y arquitectura | T039 | Contratos 16/16 (7 espejos, inventarios 17/40/58/65/71/74/76); arquitectura 11/11 | `t039-composicion-arquitectura.md` |
 | Regresión de 001–006 | T040 | Fases A, B y C aprobadas; evidencia histórica idéntica | `regresion-001-006.md` |
 | Corpus D-705 | T041, SC-707 (preparación) | 30 casos verificados contra el catálogo aprobado; 17/17 | `t041-corpus-d705.md` |
-| CI simulada y 4 controles de SC-707 | T038 | Flujo configurado; verificador al 100 % en local. **Pendiente:** la primera ejecución en GitHub | `t038-ci-simulada.md` |
-| Evaluación D-705 con Gemini | SC-707 | **Pendiente de autorización.** No se ha hecho ninguna llamada real | — |
+| CI simulada y 4 controles de SC-707 | T038 | **GitHub Actions, [ejecución 48875060811](https://github.com/Roki-7/plataforma-servicios-construccion-ayacucho/actions/runs/48875060811)** (commit `265ae6c`, 2026-12-11): éxito en `calidad`, `validar-007`, `regresion-t033` y `controles-sc707`, con los 4 controles al 100 %, sin credenciales y con el proveedor bloqueado | `t038-ci-simulada.md` |
+| Evaluación D-705 con Gemini | SC-707, T052, T053 | **Aceptada (2026-12-12).** Dos ejecuciones reales autorizadas en un entorno local aislado con datos ficticios: 20/20 y 9/10, y 19/20 y 9/10. 60/60 envíos y coste real US$0. **No habilita a personas reales.** | `specs/007-asistente-ia/evidencia/evaluacion-d705.md` |

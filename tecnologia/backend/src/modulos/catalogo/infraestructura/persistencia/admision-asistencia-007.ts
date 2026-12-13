@@ -19,15 +19,21 @@ type Estado = 'reservado' | 'enviado' | 'cerrado' | 'sin_envio';
 interface Intento {
   readonly id: string;
   readonly estado: Estado;
-  readonly huella_peticion: Buffer;
+  /** NULL cuando la retención (T054, D4) la retiró a las 24 h. */
+  readonly huella_peticion: Buffer | null;
   readonly generacion: string;
   readonly reserva: string;
   readonly resultado: ResultadoIntento007 | null;
   readonly vigente: boolean;
 }
 
-export async function crearDemostracion007(db: DataSource, id: string): Promise<void> {
-  await db.query('INSERT INTO catalogo_asistencia_demostraciones(id) VALUES($1)', [id]);
+/**
+ * Crea la fila de control de una demostración. `eliminarEn` es la fecha en que la retención (T054, D4) elimina sus contadores agregados; sin ella rige el
+ * valor por omisión de la migración de retención. Con la migración de retención sin aplicar, `eliminarEn` no se admite.
+ */
+export async function crearDemostracion007(db: DataSource, id: string, eliminarEn?: Date): Promise<void> {
+  if (eliminarEn === undefined) await db.query('INSERT INTO catalogo_asistencia_demostraciones(id) VALUES($1)', [id]);
+  else await db.query('INSERT INTO catalogo_asistencia_demostraciones(id, eliminar_en) VALUES($1, $2)', [id, eliminarEn]);
 }
 
 /**
@@ -70,6 +76,8 @@ export class AdmisionAsistenciaPostgres implements AdmisionAsistencia007 {
         FROM catalogo_asistencia_intentos WHERE demostracion=$1 AND cuenta=$2 AND huella_clave=$3`,
       [this.demostracion, cuenta, hk, ahora]) as Intento[];
       if (previo) {
+        // Huella retirada por la retención (T054, D4): la clave ya se consumió y su resultado no puede reproducirse.
+        if (!previo.huella_peticion) return { tipo: 'vencida' };
         if (!timingSafeEqual(hp, previo.huella_peticion)) return { tipo: 'conflicto' };
         if (!previo.vigente || previo.estado === 'sin_envio') return { tipo: 'vencida' };
         return previo.resultado ? { tipo: 'replay', resultado: previo.resultado } : { tipo: 'en_curso' };

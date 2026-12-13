@@ -14,6 +14,8 @@ export const casos007 = {
   homonimoConPadre: 'Reparación de una pared agrietada',
   equivalentes: 'Gasfitero para la cocina',
   sinResultados: 'Pintar la fachada',
+  /** T066: subcategoría propuesta como especialidad; conserva el filtro específico. */
+  especialidadSubcategoria: 'Busco un albañil que sepa levantar muros',
 } as const;
 
 export const salidas007: Readonly<Record<string, unknown>> = {
@@ -31,6 +33,7 @@ export const salidas007: Readonly<Record<string, unknown>> = {
   [casos007.equivalentes]: { estado: 'PROPUESTA', sugerencias: [
     { filtro: 'categoria', nombre: 'Plomería' }, { filtro: 'categoria', nombre: '  PLOMERIA ' }, { filtro: 'especialidad', nombre: 'plomería' }] },
   [casos007.sinResultados]: { estado: 'PROPUESTA', sugerencias: [{ filtro: 'categoria', nombre: 'Pintura' }] },
+  [casos007.especialidadSubcategoria]: { estado: 'PROPUESTA', sugerencias: [{ filtro: 'especialidad', nombre: 'Albañilería', padre: 'Construcción' }] },
 };
 
 export const responderPorCatalogo007 = (texto: string): unknown => salidas007[texto] ?? { estado: 'SIN_CLASIFICACION' };

@@ -47,6 +47,44 @@ describe('contrato estricto de salida del intérprete', () => {
   ])('descarta %s', (_caso, salida) => { expect(validarSalidaInterprete(salida)).toBeNull(); });
 });
 
+describe('T066 · filtro aplicable de una categoría principal propuesta como especialidad (decisión del PO del 2026-12-11)', () => {
+  const instantanea = () => JSON.parse(JSON.stringify(catalogo)) as ClasificacionVigente007[];
+
+  it('una categoría principal válida con filtro especialidad se aplica como categoria', async () => {
+    const r = new ResolverClasificacionesAsistidas(fuente());
+    expect(await r.resolver([{ filtro: 'especialidad', nombre: 'Mantenimiento' }]))
+      .toEqual([{ filtro: 'categoria', clasificacionId: id(2), nombre: 'Mantenimiento', categoriaPadreId: null, nombrePadre: null }]);
+  });
+
+  it('una subcategoría válida conserva el filtro específico (y una propuesta como categoria también se conserva)', async () => {
+    const r = new ResolverClasificacionesAsistidas(fuente());
+    expect(await r.resolver([{ filtro: 'especialidad', nombre: 'Reparación', padre: 'Construcción' }]))
+      .toEqual([{ filtro: 'especialidad', clasificacionId: id(3), nombre: 'Reparación', categoriaPadreId: id(1), nombrePadre: 'Construcción' }]);
+    expect((await r.resolver([{ filtro: 'categoria', nombre: 'Reparación', padre: 'Mantenimiento' }]))[0]?.filtro).toBe('categoria');
+  });
+
+  it('una clasificación inexistente, ambigua o fuera del catálogo sigue rechazándose aunque venga como especialidad', async () => {
+    const r = new ResolverClasificacionesAsistidas(fuente());
+    expect(await r.resolver([{ filtro: 'especialidad', nombre: 'Carpintería metálica' }])).toEqual([]);
+    expect(await r.resolver([{ filtro: 'especialidad', nombre: 'Reparación' }])).toEqual([]); // homónimo sin padre: ambiguo
+    expect(await r.resolver([{ filtro: 'especialidad', nombre: 'Mantenimiento', padre: 'Construcción' }])).toEqual([]); // padre incorrecto
+  });
+
+  it('no altera el catálogo: identificadores, nombres y relaciones padre-hijo quedan idénticos', async () => {
+    const antes = instantanea();
+    const r = new ResolverClasificacionesAsistidas(fuente(catalogo));
+    await r.resolver([{ filtro: 'especialidad', nombre: 'Construcción' }, { filtro: 'especialidad', nombre: 'Reparación', padre: 'Mantenimiento' }]);
+    expect(catalogo).toEqual(antes);
+  });
+
+  it('la revalidación previa a la confirmación conserva el filtro normalizado y sigue comprobando la vigencia', async () => {
+    const r = new ResolverClasificacionesAsistidas(fuente());
+    const [a] = await r.resolver([{ filtro: 'especialidad', nombre: 'Pintura' }]);
+    expect(await r.revalidar([a!])).toEqual([{ ...a, filtro: 'categoria' }]);
+    expect(await new ResolverClasificacionesAsistidas(fuente(catalogo.filter(c => c.id !== id(6)))).revalidar([a!])).toBeNull();
+  });
+});
+
 describe('resolución contra el catálogo vigente (D-702)', () => {
   it('usa la normalización de la 002, desambigua homónimos por el padre y deduplica por filtro y clasificación', async () => {
     const r = new ResolverClasificacionesAsistidas(fuente());
@@ -54,7 +92,8 @@ describe('resolución contra el catálogo vigente (D-702)', () => {
     expect(await r.resolver([{ filtro: 'categoria', nombre: ' REPARACION ', padre: 'mantenimiento' }]))
       .toEqual([{ filtro: 'categoria', clasificacionId: id(4), nombre: 'Reparación', categoriaPadreId: id(2), nombrePadre: 'Mantenimiento' }]);
     expect((await r.resolver([{ filtro: 'categoria', nombre: 'Plomería' }, { filtro: 'categoria', nombre: 'PLOMERIA' }, { filtro: 'especialidad', nombre: 'plomería' }]))
-      .map(a => `${a.filtro}:${a.clasificacionId}`)).toEqual([`categoria:${id(5)}`, `especialidad:${id(5)}`]);
+      // T066: «Plomería» es una categoría principal; la propuesta con `especialidad` se normaliza a `categoria` y se deduplica con las demás.
+      .map(a => `${a.filtro}:${a.clasificacionId}`)).toEqual([`categoria:${id(5)}`]);
     expect(await r.resolver([{ filtro: 'categoria', nombre: 'Inexistente' }, { filtro: 'categoria', nombre: 'Construcción', padre: 'Mantenimiento' }])).toEqual([]);
   });
 
