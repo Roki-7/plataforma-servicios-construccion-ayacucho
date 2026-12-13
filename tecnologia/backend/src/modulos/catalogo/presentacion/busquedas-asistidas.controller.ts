@@ -15,6 +15,8 @@ export const USUARIOS_ASISTENCIA_007 = Symbol('UsuariosAcceso para la búsqueda 
 export interface ServiciosAsistencia007 {
   readonly interpretar?: InterpretarBusqueda;
   readonly confirmar: ConfirmarBusquedaAsistida;
+  /** Restricción de cuentas de la composición (demostración privada). Ausente o `true`: la cuenta puede pedir interpretaciones. */
+  readonly cuentaAdmitida?: (cuentaId: string) => boolean;
 }
 
 const alternativa = (a: Alternativa007) => ({
@@ -42,7 +44,8 @@ export class BusquedasAsistidasController {
     // El plazo backend (≤ 7 s) empieza al recibir la solicitud: autorización, admisión, espera externa y cierre cuentan dentro de él.
     const plazo = this.servicios.interpretar?.iniciarPlazo();
     const { identidad } = await autorizarAsistencia(this.usuarios, req.headers.authorization);
-    if (!this.servicios.interpretar) {
+    // Una cuenta fuera de la demostración privada recibe la misma indisponibilidad permanente que el modo deshabilitado: no toca cuota ni proveedor.
+    if (!this.servicios.interpretar || this.servicios.cuentaAdmitida?.(identidad.cuentaId) === false) {
       // Indisponibilidad permanente de esta composición (no transitoria): `motivo: deshabilitada`, como el detalle de `/salud`. La interfaz retira el panel.
       throw new ErrorAplicacion(503, 'ASISTENCIA_NO_DISPONIBLE', 'La asistencia no está habilitada en este servicio. Puede continuar con los filtros de búsqueda.',
         [{ motivo: 'deshabilitada' }]);

@@ -37,6 +37,15 @@ export async function crearDemostracion007(db: DataSource, id: string, eliminarE
 }
 
 /**
+ * Crea la fila de control de una demostración solo si no existe (preparación aditiva de la demostración privada). Devuelve `true` si la creó; una fila
+ * existente conserva sus contadores, su pausa y su fecha de retención.
+ */
+export async function asegurarDemostracion007(db: DataSource, id: string): Promise<boolean> {
+  const filas = await db.query('INSERT INTO catalogo_asistencia_demostraciones(id) VALUES($1) ON CONFLICT (id) DO NOTHING RETURNING id', [id]) as unknown[];
+  return filas.length === 1;
+}
+
+/**
  * Control duradero de consumo, idempotencia, despacho y circuito de la asistencia 007 en PostgreSQL (D-704). Cada operación es una transacción corta que
  * bloquea la fila de demostración: las cuotas, la pausa y el inicio del envío quedan serializados entre sesiones y réplicas. La respuesta del proveedor se
  * espera siempre fuera de la transacción.

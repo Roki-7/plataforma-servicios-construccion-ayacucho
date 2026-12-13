@@ -2,14 +2,17 @@ import { ErrorApi } from '../../usuarios-acceso/aplicacion/puertos.js';
 import type { ApiBusqueda } from '../aplicacion/puertos.js';
 import type { FiltrosBusqueda, PaginaPublica, PerfilPublico, PrestadorResumen, ServicioPublico } from '../modelos/contratos.js';
 
-/** Cliente HTTP anónimo del mismo origen. Nunca envía credenciales ni identidad. */
+/**
+ * Cliente HTTP anónimo del mismo origen: nunca envía la identidad (`Authorization`). Usa `credentials: 'same-origin'` para que el navegador adjunte las
+ * cookies del propio origen que exija el proxy del despliegue (corrección aplicada en Azure el 2026-12-13); sin ellas el catálogo no cargaba.
+ */
 export class ApiBusquedaHttp implements ApiBusqueda {
   constructor(private readonly solicitar: typeof fetch = (...a) => fetch(...a), private readonly base = '/api/v1') {
     if (base !== '/api/v1') throw new Error('La API debe utilizar el mismo origen /api/v1.');
   }
   private async leer<T>(ruta: string): Promise<T> {
     let r: Response;
-    try { r = await this.solicitar(this.base + ruta, { method: 'GET', headers: { Accept: 'application/json' }, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' }); }
+    try { r = await this.solicitar(this.base + ruta, { method: 'GET', headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store', referrerPolicy: 'no-referrer' }); }
     catch { throw new ErrorApi(503, 'DEPENDENCIA_NO_DISPONIBLE', 'No fue posible comunicarse con el servidor.'); }
     let datos: unknown;
     try { datos = await r.json(); } catch { throw new ErrorApi(503, 'DEPENDENCIA_NO_DISPONIBLE', 'Respuesta del servidor no válida.'); }
