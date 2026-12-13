@@ -23,7 +23,10 @@ export class CatalogoLocal implements CatalogoContrasenasRechazadas {
   private rutaHashes = '';
   private cantidad = 0;
   private archivos: { ruta: string; size: number; mtimeMs: number }[] = [];
-  constructor(private readonly manifiesto: string, private readonly validacion: boolean) {}
+  private reverificacion: Promise<boolean> | undefined;
+  private ultimaReverificacion = Number.NEGATIVE_INFINITY;
+  /** reintentoMs acota la reverificación completa cuando el corpus no está disponible (montaje tardío, stat transitorio o mtime alterado). */
+  constructor(private readonly manifiesto: string, private readonly validacion: boolean, private readonly reintentoMs = 30000) {}
   private ruta(archivo: string): string {
     const base = resolve(dirname(this.manifiesto)); const destino = resolve(base, archivo);
     if (!destino.startsWith(base + sep)) throw dependenciaNoDisponible();
@@ -58,10 +61,28 @@ export class CatalogoLocal implements CatalogoContrasenasRechazadas {
     } catch (error) { registrarFallo('catalogo.inicializacion', error); this.lista = undefined; throw dependenciaNoDisponible(); }
   }
   async preparada(): Promise<boolean> {
-    if (!this.lista) { registrarFallo('catalogo.disponibilidad', undefined, 'no_inicializada'); return false; }
+    if (this.lista) { if (await this.vigente()) return true; }
+    else if (!this.reverificacion) registrarFallo('catalogo.disponibilidad', undefined, 'no_inicializada');
+    return this.reverificar();
+  }
+  private async vigente(): Promise<boolean> {
     try { for (const a of this.archivos) { const actual = await stat(a.ruta); if (actual.size !== a.size || actual.mtimeMs !== a.mtimeMs) { registrarFallo('catalogo.integridad', undefined, 'modificado'); this.lista = undefined; return false; } } return true; }
     catch (error) { registrarFallo('catalogo.disponibilidad', error); this.lista = undefined; return false; }
   }
+  /**
+   * Sin corpus vigente se repite la verificación completa de inicializar (manifiesto aprobado, SHA-256, orden y recuento), una sola a la vez y
+   * como máximo cada reintentoMs. Un contenido alterado sigue rechazándose; solo se recupera un corpus íntegro que antes no pudo leerse o
+   * cuyo mtime cambió sin cambiar su contenido. Antes el estado no disponible era permanente hasta reiniciar el proceso.
+   */
+  private reverificar(): Promise<boolean> {
+    if (this.reverificacion) return this.reverificacion;
+    const ahora = Date.now();
+    if (ahora - this.ultimaReverificacion < this.reintentoMs) return Promise.resolve(false);
+    this.ultimaReverificacion = ahora;
+    this.reverificacion = this.inicializar().then(() => true, () => false).finally(() => { this.reverificacion = undefined; });
+    return this.reverificacion;
+  }
+
   async rechazada(contrasena: string): Promise<boolean> {
     textoUnicode(contrasena, 128);
     if (!await this.preparada() || !this.lista) throw dependenciaNoDisponible();
