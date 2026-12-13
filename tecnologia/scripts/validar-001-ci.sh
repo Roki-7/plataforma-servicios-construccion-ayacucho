@@ -25,8 +25,8 @@ backend test:seed
 
 export JEST_JUNIT_OUTPUT_DIR="$EVIDENCIA_001"
 JEST_JUNIT_OUTPUT_NAME=u.xml backend test:unit -- --testPathIgnorePatterns "prestadores-catalogo|solicitudes-cotizaciones|contratacion|seguimiento|notificaciones"
-JEST_JUNIT_OUTPUT_NAME=i.xml backend test:integration -- --runInBand --testPathIgnorePatterns "prestadores-catalogo|solicitudes-cotizaciones|contratacion|seguimiento|notificaciones"
-JEST_JUNIT_OUTPUT_NAME=c.xml backend test:contract -- --testPathIgnorePatterns "prestadores-catalogo|solicitudes-cotizaciones|contratacion|seguimiento|notificaciones"
+JEST_JUNIT_OUTPUT_NAME=i.xml backend test:integration -- --runInBand --testPathIgnorePatterns "prestadores-catalogo|solicitudes-cotizaciones|contratacion|seguimiento|notificaciones|asistente-ia"
+JEST_JUNIT_OUTPUT_NAME=c.xml backend test:contract -- --testPathIgnorePatterns "prestadores-catalogo|solicitudes-cotizaciones|contratacion|seguimiento|notificaciones|asistente-ia"
 JEST_JUNIT_OUTPUT_NAME=arquitectura.xml backend test:architecture -- --testPathIgnorePatterns "solicitudes-cotizaciones|contratacion|seguimiento|notificaciones"
 frontend test:unit -- --exclude "test/unit/prestadores-catalogo/**" --exclude "test/unit/solicitudes-cotizaciones/**" --exclude "test/unit/contrataciones/**" --exclude "test/unit/seguimiento/**" --exclude "test/unit/notificaciones/**" --outputFile.junit="$EVIDENCIA_001/v.xml"
 backend test:container
