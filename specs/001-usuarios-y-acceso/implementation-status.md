@@ -6,6 +6,88 @@ Las siete historias y sus 53 CA conservan su evidencia por nivel. La versión de
 identifican instantáneas locales de fuentes y pruebas sobre ese commit. Cada
 intento nuevo está debajo de `tecnologia/.local/evidencia/001/cierre/`.
 
+## Corrección 2026-12-08 — recuperación del catálogo de contraseñas y diagnóstico del registro (validada el 2026-12-12)
+
+**Problema.** En el despliegue de Azure (`wasimaki-backend-pr11-reintento`), `POST /cuentas` respondía 503 `DEPENDENCIA_NO_DISPONIBLE`. El registro de fallos solo mostraba `no_disponible` en la etapa `db.trabajo`, dentro de `idempotencia.js`. Es decir, señalaba la transacción que envuelve el registro, no la operación que fallaba.
+
+**Causa identificada en el código.**
+- Sin fotografía, el único punto del registro que lanza un 503 propio es la política de contraseñas (`dominio/politica-contrasena.ts`), cuando `catalogo.preparada()` devuelve `false`.
+- `CatalogoLocal` (`infraestructura/seguridad/catalogo-contrasenas.ts`) no se recuperaba en dos casos:
+  - si no cargaba al arrancar (por ejemplo, con el volumen montado tarde);
+  - si `preparada()` encontraba un `stat` fallido o un `mtime` distinto.
+
+  En ambos descartaba la lista y **no volvía a intentarlo**. El registro quedaba en 503 en esa réplica hasta reiniciar el proceso.
+- **No confirmado en Azure:** el disparador concreto. Sería una línea `catalogo.disponibilidad` o `catalogo.integridad` con el mismo `peticionId` que la de `db.trabajo`.
+
+**Corrección y controles de seguridad.**
+- Sin un catálogo vigente, `preparada()` repite la **verificación completa** de `inicializar()`: manifiesto aprobado, SHA-256 de los dos archivos, orden y recuento.
+- **No se relaja ningún control:**
+  - un contenido alterado se sigue rechazando y el registro sigue en 503;
+  - solo se recupera un corpus íntegro que antes no pudo leerse, o cuyo `mtime` cambió sin cambiar su contenido;
+  - el confinamiento de rutas del manifiesto no cambia.
+- **Una sola reverificación a la vez,** compartida por las peticiones simultáneas.
+- **Como máximo una cada 30 s** (`reintentoMs`). Así se evita releer el corpus en cada petición mientras dure la indisponibilidad.
+
+**Cambios de diagnóstico.** Ninguno añade datos de la petición, contraseñas, correos, rutas absolutas, SQL, parámetros, bucket, claves de objeto ni credenciales a los registros.
+- `compartido/infraestructura/diagnostico-fallos.ts`:
+  - **Nuevas etapas:** `registro.politica`, `registro.hash`, `registro.fotografia`, `registro.persistencia` y `almacenamiento.objeto`.
+  - **Clases y códigos reconocidos:**
+    - nombres fijos de excepciones del SDK de S3 y de cancelación;
+    - más códigos SQLSTATE (permisos, esquema, tipos y servidor), y de red y TLS;
+    - `DEPENDENCIA_NO_DISPONIBLE` de `ErrorAplicacion`.
+  - **Estado HTTP:** campo `estadoHttp` (entero entre 100 y 599) cuando la excepción lo trae.
+  - **`trazarEtapa(puerto, etapa)`:** envuelve un componente para anotar su etapa antes de propagar el fallo, sin cambiarlo. No anota los rechazos contractuales menores de 500, como el 409 por correo en uso.
+- `composicion/app.module.ts`: aplica `trazarEtapa` a los cuatro componentes de `RegistrarCuenta` (persistencia, hash, política y fotografía). La capa de aplicación no depende de la infraestructura.
+- `infraestructura/almacenamiento/fotografias-s3.ts`: registra la causa del SDK (`almacenamiento.objeto`) antes de convertirla en 503, al almacenar, leer o eliminar.
+- **Efecto operativo:**
+  - donde antes salía `no_disponible`, los registros pueden mostrar el código concreto;
+  - un fallo del registro puede producir dos líneas (causa y etapa) con el mismo `peticionId`.
+
+  Las consultas o alertas que filtren literalmente por `no_disponible` deben revisarse.
+
+**Contratos y datos.** No cambian `contracts/openapi.json`, las respuestas HTTP, las migraciones, el esquema ni el frontend.
+
+**Archivos.**
+- Código: los 3 de diagnóstico y composición más `catalogo-contrasenas.ts`.
+- Pruebas nuevas:
+  - `test/unit/usuarios-acceso/catalogo-recuperacion.spec.ts`, 4 casos:
+    - montaje tardío;
+    - `mtime` alterado sin cambio de contenido;
+    - contenido alterado, que se sigue rechazando;
+    - reverificación única y acotada.
+  - `test/unit/usuarios-acceso/registro-diagnostico.spec.ts`, 3 casos:
+    - fallo SQL con SQLSTATE y sin datos;
+    - rechazo de S3 con causa, etapa y `peticionId` comunes;
+    - `trazarEtapa` sin anotar los rechazos menores de 500.
+- Origen: el parche local `registro-azure-v2.patch` (SHA-256 `3154e9d017e174f229fdb0715991a7363ceed73be6039b932bd688c4ba6d5bf1`), preparado sobre `d9db06a` el 2026-12-08.
+
+**Pruebas (2026-12-12).** Se ejecutaron en un worktree independiente (`fix/001-registro-diagnostico` sobre `main` = `d9db06a`), con Node 24.15.0 y `npm ci`.
+- `tsc --noEmit` y `eslint --max-warnings=0` sin errores.
+- **Unidad: 806/806** en 55 suites, con las 7 nuevas.
+- **Arquitectura: 37/37** en 6 suites.
+- **Integración de `usuarios-acceso`: 123/123** en 11 suites, un proceso por archivo, sin fallos ni omisiones:
+  - registro 10, diagnostico-recuperacion 2, contrasena 7, correo 16, garantias-transversales 10;
+  - perfil-validacion 25, perfil 9, permisos 10, recuperacion-perfil 1, recuperacion 14, sesiones 19.
+
+**Entorno de la integración.**
+- **PostgreSQL desechable:**
+  - Windows tenía reservado el puerto 54329 (rango dinámico 54286–54385), así que se usó un PostgreSQL desechable con la misma imagen (`postgres:18@sha256:2ea8630d…`, versión 18.7) en `127.0.0.1:55329`;
+  - datos en `tmpfs` y sin volúmenes;
+  - se eliminó al terminar.
+- **Servicios de la 001:** Redis, correo y Garage, los contenedores existentes de `ayacucho-001-validacion`, que se detuvieron después.
+- **Datos:**
+  - cada suite usó bases `ayacucho_001_test_<uuid>` y no quedó ninguna residual;
+  - el bucket conservó sus 239 objetos con la misma huella;
+  - el PostgreSQL de validación y su volumen no se usaron.
+- **Evidencia:** JUnit en el `.local` del worktree, `fix-001-20261212` y `fix-001-20261212-integracion`. Las evidencias históricas de 001–006 no cambiaron.
+- **No ejecutadas en local:** contratos de 001, frontend y E2E. No hay cambios en contratos ni frontend. Quedan para la CI del PR, junto con la regresión de 002–006.
+
+**Estado en Azure: despliegue de esta corrección NO confirmado.**
+- No hay evidencia de que este parche se desplegara en Azure el 2026-12-08 ni después.
+- En Azure se hizo una reparación relacionada con Garage S3 sobre una imagen existente, pero no está acreditado que la corrección del catálogo ni el diagnóstico del registro llegaran a producción.
+- **No debe atribuirse a esta corrección la recuperación del registro en Azure.**
+- Desplegarla requiere una autorización propia y comprobar antes la imagen y la revisión activas.
+
 ## Enmienda controlada 2026-11-25 — validación de contacto del perfil (revisión manual de T080 de la 002)
 
 **Origen.** En la revisión manual de T080 «Editar mi perfil» guardó un teléfono con letras. La especificación no definía qué caracteres admite un teléfono (solo prohibía formatos nacionales). El responsable del producto aprobó expresamente cuatro decisiones como enmienda controlada de 001; no cambian autenticación, permisos ni privacidad.
