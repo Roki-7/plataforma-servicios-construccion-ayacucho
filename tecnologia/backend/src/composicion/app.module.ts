@@ -17,6 +17,7 @@ import { IdempotenciaPostgres } from '../compartido/infraestructura/idempotencia
 import { RelojServidor, SecretosCrypto } from '../modulos/usuarios-acceso/infraestructura/seguridad/crypto.js';
 import { RepositorioCuentasPostgres } from '../modulos/usuarios-acceso/infraestructura/persistencia/repositorio-cuentas.js';
 import { RegistrarCuenta } from '../modulos/usuarios-acceso/aplicacion/registrar-cuenta.js';
+import { trazarEtapa } from '../compartido/infraestructura/diagnostico-fallos.js';
 import { HabilitarPerfil } from '../modulos/usuarios-acceso/aplicacion/habilitar-perfil.js';
 import { RegistroController, REGISTRAR_CUENTA, HABILITAR_PERFIL } from '../modulos/usuarios-acceso/presentacion/registro.controller.js';
 import { RepositorioSesionesPostgres } from '../modulos/usuarios-acceso/infraestructura/persistencia/repositorio-sesiones.js';
@@ -177,7 +178,9 @@ export async function crearAplicacion(config: Configuracion, opciones: Opciones 
   const serviciosPerfil = { consultar:new ConsultarPerfil(cuentas,lector,uow,reloj),actualizar:new ActualizarPerfil(cuentas,perfiles,consentimientos,fotos,idempotencia,lector,reloj) };
   const evaluarAcceso=new EvaluarAcceso(lector);const usuariosAcceso=new ApiUsuariosAcceso(evaluarAcceso,serviciosPerfil.consultar);
   const servicioFotografias = new Fotografias(cuentas,fotos,idempotencia,lector,reloj);
-  const registrar = new RegistrarCuenta(cuentas, idempotencia, hash, catalogo, reloj, new SecretosCrypto(), fotos);
+  // Trazabilidad por etapas del registro: cada puerto anota su etapa fija antes de propagar un fallo interno, sin datos de la petición.
+  const registrar = new RegistrarCuenta(trazarEtapa(cuentas, 'registro.persistencia'), idempotencia, trazarEtapa(hash, 'registro.hash'),
+    trazarEtapa(catalogo, 'registro.politica'), reloj, new SecretosCrypto(), trazarEtapa(fotos, 'registro.fotografia'));
   const habilitar = new HabilitarPerfil(cuentas, idempotencia, lector, reloj);
   const sesiones = new RepositorioSesionesPostgres(db, uow); const secretos = new SecretosCrypto(); const csrf = new CsrfHmac(config.hmac, config.hmacId);
   const serviciosSesion = {
