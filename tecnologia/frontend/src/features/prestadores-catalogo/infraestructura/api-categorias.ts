@@ -8,14 +8,17 @@ const esCategoria = (v: unknown): v is CategoriaPublica => {
   return typeof c === 'object' && c !== null && typeof c.categoriaId === 'string' && typeof c.nombre === 'string' && (c.categoriaPadreId === null || typeof c.categoriaPadreId === 'string');
 };
 
-/** Cliente HTTP anónimo del mismo origen. Nunca envía credenciales ni identidad. */
+/**
+ * Cliente HTTP anónimo del mismo origen: nunca envía la identidad (`Authorization`). Usa `credentials: 'same-origin'`, igual que la búsqueda pública:
+ * con `'omit'` el navegador no reenvía la autenticación de un proxy de entrada del despliegue (motivo por el que la búsqueda ya usa 'same-origin').
+ */
 export class ApiCategoriasHttp implements ApiCategorias {
   constructor(private readonly solicitar: typeof fetch = (...a) => fetch(...a), private readonly base = '/api/v1') {
     if (base !== '/api/v1') throw new Error('La API debe utilizar el mismo origen /api/v1.');
   }
   async listar(): Promise<readonly CategoriaPublica[]> {
     let r: Response;
-    try { r = await this.solicitar(`${this.base}/categorias`, { method: 'GET', headers: { Accept: 'application/json' }, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' }); }
+    try { r = await this.solicitar(`${this.base}/categorias`, { method: 'GET', headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store', referrerPolicy: 'no-referrer' }); }
     catch { throw noDisponible(); }
     let datos: unknown;
     try { datos = await r.json(); } catch { throw noDisponible('Respuesta del servidor no válida.'); }

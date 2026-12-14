@@ -1486,3 +1486,85 @@ La n.º 19 (commit `b740034`) queda como antecedente de T093. «n.º 18» de 002
 
 ### Pendientes posteriores al cierre (fuera de 002)
 Recorridos en celular físico (SC-04); k6 y E2E de 002 en CI o en el entorno de demostración; las mejoras futuras listadas en T080.
+
+## Corrección posterior al cierre: filtros de catálogo y especialidad (T104, 2026-12-13)
+
+**Estado: IMPLEMENTADA Y VERIFICADA EN LOCAL; PENDIENTE DE REVISIÓN, COMMIT, DESPLIEGUE Y VERIFICACIÓN EN AZURE.**
+- Rama: `fix/002-filtros-catalogo-especialidades`, desde `main` `4ca2946`.
+- Autorización del Product Owner: fases P0 y P1, como corrección funcional de la 002, y ajustes finales del mismo día (cascada, puerto alterno para las E2E, INC-007-04).
+- Fuera de esta corrección: backend de producción, base de datos, contrato OpenAPI, Azure, Gemini, carga del catálogo y la especificación 008.
+- Identificador: se registró primero como «T095», que ya existía (US4, línea 134 de `tasks.md`). Se renumeró a **T104**.
+
+### Hallazgos (auditoría del 2026-12-13)
+
+| Hallazgo | Evidencia | Clase |
+|---|---|---|
+| La búsqueda ocultaba el selector de categoría si la carga fallaba o venía vacía, sin mensaje ni reintento | `PantallaBusqueda` descartaba `error`; `BuscarOferta` condicionaba el selector a `categorias.length > 0` | B |
+| RF09 exige buscar por especialidad, pero la interfaz no lo ofrecía. CA-BUS-01 solo se había verificado por la API | Borrador sin `especialidad`; la API y el cliente HTTP ya lo admitían | B |
+| La consulta de categorías era el único cliente con `credentials: 'omit'` | En Azure, la búsqueda falló con `'omit'` y pasó a `'same-origin'`; para las categorías es una hipótesis aún no verificada en Azure | B (hipótesis de despliegue) |
+
+### Comportamiento implementado
+
+- **Selectores en cascada:**
+  - «Categoría» lista solo las categorías principales activas.
+  - «Subcategoría (especialidad)» está siempre visible:
+    - sin categoría elegida, deshabilitada, con «Seleccione primero una categoría»;
+    - con una categoría elegida, habilitada, con solo sus subcategorías y la opción «Todas las subcategorías», que busca solo por la categoría;
+    - si la categoría no tiene subcategorías, deshabilitada, con «Sin subcategorías».
+  - Al cambiar de categoría se limpia la subcategoría anterior.
+  - La rejilla de filtros usa como máximo 2 columnas, para que el texto de la subcategoría no se recorte a 1366 px.
+- **Traducción a la API** (`filtrosParaConsulta`):
+  - Servicios: la subcategoría viaja como `categoria` de la subcategoría. Así se conserva «Subcategoría: solo la suya» (E2E de CA-BUS-01) y la equivalencia con el criterio confirmado de la 007.
+  - Prestadores: la subcategoría viaja como `especialidad`, la declarada en el perfil, sin `categoria`.
+  - Solo categoría: `categoria` en ambos tipos, como antes.
+- **Estados del catálogo**, distintos de la búsqueda sin resultados:
+  - cargando: selectores deshabilitados y anuncio `role=status`;
+  - vacío: «Todavía no hay categorías disponibles en el catálogo…»;
+  - error: aviso `role=alert` con **Reintentar**.
+
+  Zona, disponibilidad y búsqueda siguen operativas en los tres.
+- **Limpiar filtros** vacía los cuatro selectores y deja la subcategoría deshabilitada otra vez.
+- **007:** el criterio confirmado se refleja, deshabilitado, en «Categoría» y «Subcategoría (especialidad)». Si es una categoría principal, la subcategoría muestra «Todas las subcategorías». Al quitarlo vuelven los filtros manuales. Contratos sin cambios.
+- **Composición:** `App.tsx` entrega el estado del catálogo. La consulta pública de categorías usa `credentials: 'same-origin'`, nunca `Authorization`.
+
+### Puerto alterno para las E2E de la 002 (solo local)
+
+- **Problema:** Windows reserva rangos dinámicos de puertos (WinNAT/Hyper-V) que cambian al reiniciar Docker o WSL.
+  - El 2026-12-13 incluían primero 54286-54385, con el 54330 del PostgreSQL de validación.
+  - Tras un reinicio de Docker a las 20:5x pasaron a incluir 55408-55507.
+  - No se modificó WinNAT ni ninguna reserva ni servicio del sistema.
+- **Cambio:**
+  - `PUERTO_POSTGRES_002` es opcional en `tecnologia/frontend/scripts/independencia-002.mjs` (con su `.d.mts`) y en `tecnologia/backend/scripts/entorno-002.ts`. Por omisión sigue siendo 54330.
+  - Rechaza valores fuera de 1024-65535 y los puertos de 001, 002, 003 y del ensayo de restauración.
+  - Solo redirige la `DATABASE_URL` de loopback que use 54330.
+  - El *override* de Compose está en `tecnologia/.local/002/compose.puerto-alterno.yaml` y no se versiona. Se usó el **59430**, comprobado libre y fuera de los rangos justo antes de ejecutar.
+- **Pruebas:** 4 casos nuevos en `ejecutor-e2e-002.test.ts`. Resultado: **33 de 33** (`vitest/12-puerto-alterno-tipado.xml`).
+
+### Resultados verificables
+
+La evidencia nueva está en `tecnologia/.local/evidencia/002-correccion-filtros-20261213/`, `tecnologia/.local/evidencia/002/correccion-filtros-20261213*/` y `tecnologia/.local/evidencia/007/correccion-002-filtros-20261213/`.
+
+| Verificación | Resultado |
+|---|---|
+| Vitest, suites afectadas por la cascada | **78 de 78** (`vitest/10-cascada-suites-afectadas.xml`) |
+| Vitest, regresión completa del frontend (contexto 007, antes de la cascada) | 382 de 386. Las 4 restantes son `ejecutor-e2e-003`, bloqueadas por la guarda 007 por diseño; fuera de ese contexto, 7 de 7 |
+| ESLint (`--max-warnings=0`), `tsc --noEmit` del frontend y del backend, `vite build` y build con `VITE_ASISTENCIA_007=true` | Aprobados tras la cascada (`estatico/*-cascada*.log`, `*-inc-007-04.log`) |
+| Navegador real (build de producción, API simulada con datos ficticios que aplica los filtros): Chromium, Firefox y WebKit a 360, 768 y 1366 px | **234 de 234 comprobaciones** (`navegador-cascada-2/verificacion-navegador.json`, capturas y `galeria.html`). Cubre: estado inicial, solo categorías principales, subcategorías de la categoría elegida, búsqueda solo por categoría, limpieza al cambiar de categoría, categoría sin subcategorías, parámetros por tipo, Limpiar, error y vacío, sin desbordamiento ni solapes, controles de 44 px o más, texto sin recortar, orden de tabulación y foco visible |
+| Playwright 002 contra la API y la base reales de validación (puerto 59430, recursos efímeros), `busqueda`, `accesibilidad-responsive` y `diseno-visual` | **104 de 108 en la serie completa; las 4 fallidas aprobaron al repetirlas aisladas (10 de 10).** `busqueda.spec`: **36 de 36** en 3 motores × 3 anchos, incluida CA-BUS-01 con la cascada. Fallos de la serie: 3 en accesibilidad y 1 en diseño visual. Las 4 fueron esperas en vistas no modificadas (perfil, detalle de servicio) o un 503 de la API. **Causa comprobada del 503:** PostgreSQL 18 del contenedor de validación se reinició por la caída de un proceso hijo («untracked child process exited with exit code 2», 04:03:57Z) y estuvo en recuperación hasta 04:07:02Z (`57P03` en el registro de la API) |
+| Playwright 002, intentos anteriores | Intento 1: sin proxy, no llegó a ejecutar. Intento 2: interrumpido por un reinicio de Docker tras 14 aprobadas y 1 fallo (503 en el inicio de sesión). Su evidencia está en `e2e-002/intento-2-interrumpido/`, y sus recursos efímeros los retiró el ejecutor en el intento 3 |
+| Playwright 007 con simuladores (PostgreSQL desechable en 57407, sin Gemini), `confirmacion.spec` y `degradacion.spec` | **125 de 126.** La fallida (CA-IA-02 multitrabajo, chromium-1366, panel del asistente: 0 alternativas visibles) aprobó al repetirla aislada (`e2e-007-rep-ca-ia-02.xml`). La equivalencia asistida/manual con la cascada aprobó en los 9 proyectos |
+| INC-007-04 | Corregido: las mediciones van a `<junit>-us2-mediciones/` con `wx`. Prueba aislada: 6 de 6 (`vitest/15-…xml`). En la ejecución real, las 9 mediciones se escribieron en `007/correccion-002-filtros-20261213/e2e-007-cascada-inc04-us2-mediciones/` |
+| Evidencia histórica de 001–007 | Huellas SHA-256 antes y después de las E2E de 002 y 007: **0 cambiados y 0 borrados**; solo hay archivos nuevos en las carpetas de esta corrección. `007/navegadores` se respaldó y se restauró |
+
+### Estado de los criterios afectados
+
+- **CA-BUS-01:** verificado con la cascada en la interfaz, en navegador real y en la E2E contra la API real de validación (36 de 36).
+- **RF09:** la interfaz ofrece categoría, subcategoría (especialidad), zona y disponibilidad. **No se declara cerrada la corrección** hasta revisarla, hacer el commit, desplegar y verificar en Azure.
+
+### Pendientes y riesgos
+
+- Diagnóstico de Azure, de solo lectura: contenido real del catálogo y comportamiento del proxy con `/api/v1/categorias`.
+- **Catálogo:** revisión del cargador PR11 en `tecnologia/.local/auditoria-catalogo/revision-cargador-pr11-20261213.md`. El manifiesto local coincide con 14 + 71 = 85 y con las etapas 27, 36 y 22 (etapa 1 = 5 + 22). Lo que haya en Azure no está verificado. **Antes de cualquier carga hay que ejecutar en la VM `--verificar`, sin escrituras.**
+- Un prestador que declaró como especialidad solo una categoría raíz no aparece al filtrar por una subcategoría suya: coincidencia exacta de la API. Cambiarlo requiere una enmienda de RF09.
+- El ejecutor E2E de la 002 conserva en `playwright-junit.xml` y `ejecucion-002.json` solo el último lote. Los lotes anteriores constan en `intento-3.log`.
+- La búsqueda por texto y los sinónimos siguen fuera de alcance (especificación 008 no autorizada).

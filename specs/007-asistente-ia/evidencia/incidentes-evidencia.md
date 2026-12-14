@@ -98,3 +98,33 @@ Verificación en `tecnologia/.local/evidencia/007/aislamiento-descubrimiento.txt
 La evidencia de 001–007 quedó idéntica antes y después, en contenido y fecha. Línea base de huellas de 001–006 tras esta verificación: `tecnologia/.local/evidencia/007/huellas-001-006-2026-12-08.txt`, con 5362 archivos.
 
 Desde las 09:44 del 2026-12-08, cuando se escribieron los avisos de incidente, no se modificó ningún archivo de 001–006.
+
+## INC-007-04 · Mediciones por proyecto de US2 reescritas por la suite e2e completa de la 007 (2026-12-13)
+
+Origen: regresión de la 007 con simuladores (162 pruebas, Playwright 007, PostgreSQL desechable, sin Gemini) ejecutada para validar la corrección P0/P1 de la 002 (rama `fix/002-filtros-catalogo-especialidades`).
+
+- **Qué se reescribió:** los 9 archivos `tecnologia/.local/evidencia/007/us2-mediciones/<proyecto>.json`. `degradacion.spec.ts` los escribe en una ruta fija en su `afterAll`. La protección del JUnit explícito no cubre esa ruta.
+- **Detección:** comparación de huellas SHA-256 de toda la evidencia (6458 archivos) antes y después de las pruebas. Fueron los únicos archivos cambiados; ninguno de 001–006 cambió.
+- **Copias:** no existe copia del contenido anterior. Sus huellas, y las nuevas, quedan en `tecnologia/.local/evidencia/002-correccion-filtros-20261213/inc-007-04-huellas-us2-mediciones.csv`. No se puede afirmar si el contenido anterior era aún el de la suite del 2026-12-08 o el de una ejecución posterior.
+- **Impacto:** los resultados agregados de T025/PR08 (mínimo y máximo por caso de los 9 proyectos del 2026-12-08) siguen transcritos en `tecnologia/.local/evidencia/007/us2-pr08.md`, que ya describía la carpeta como «la última ejecución». Se pierde el detalle crudo por proyecto de aquella ejecución. Las mediciones nuevas también se copiaron en `tecnologia/.local/evidencia/007/correccion-002-filtros-20261213/us2-mediciones-20261213/`.
+- **Otros efectos de la misma ejecución:**
+  - `evidencia/007/navegadores` se respaldó antes de ejecutar y su `error-context.md` se restauró, con la huella verificada;
+  - el archivo regenerado se conserva aparte, en `evidencia/007/correccion-002-filtros-20261213/generado-en-ejecucion/`.
+- **Medida propuesta inicialmente:** que `degradacion.spec.ts` derivara la carpeta de mediciones del JUnit explícito de cada ejecución, respaldando `us2-mediciones` hasta entonces.
+- **Corrección aplicada (2026-12-13, autorizada por el PO; pendiente de commit):**
+  - `degradacion.spec.ts` usa ahora `tecnologia/frontend/test/soporte/asistente-ia/mediciones.ts`. Cada ejecución escribe en `<junit>-us2-mediciones/`, una carpeta hermana del JUnit explícito, que ya es nuevo y está dentro de `evidencia/007`, nunca en `evidencia/007/us2-mediciones`.
+  - Cada archivo se crea con `wx`: si existe, la ejecución falla en lugar de sobrescribirlo.
+  - El nombre del proyecto se valida (`<navegador>-<ancho>`).
+  - La carpeta compartida `us2-mediciones` deja de escribirse y conserva su contenido actual.
+- **Verificación aislada:** `tecnologia/frontend/test/unit/asistente-ia/mediciones-007.test.ts`, 6 de 6, en un directorio temporal propio, sin tocar la evidencia real (`002-correccion-filtros-20261213/vitest/15-inc-007-04-mediciones.xml`). Comprueba:
+  - que la carpeta se deriva del JUnit y no es la compartida;
+  - que dos ejecuciones no se pisan;
+  - que no se sobrescribe un archivo existente;
+  - que la carpeta compartida queda intacta;
+  - el rechazo sin JUnit, fuera de la evidencia o con un nombre de proyecto inválido.
+- **ESLint y `tsc`:** aprobados. La suite e2e completa de la 007 no se volvió a ejecutar para esta medida.
+- **Búsqueda de copias legítimas del contenido anterior (2026-12-13):** sin resultados.
+  - Se buscó en `Downloads` (incluidos el repositorio, `.local` y las copias de *worktree*), `AppData\Local\Temp`, OneDrive, Documentos y Escritorio.
+  - Solo aparecen la carpeta reescrita y la copia de las mediciones nuevas.
+  - `.local` no está versionado, así que Git no guarda copias. No se consultaron instantáneas de volumen: requieren permisos de administrador.
+  - **No se reconstruyó ni se inventó el contenido perdido.** El incidente sigue abierto en cuanto a la pérdida del detalle crudo.

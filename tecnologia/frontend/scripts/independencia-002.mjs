@@ -6,9 +6,31 @@ export const navegadores002 = Object.freeze(['chromium', 'firefox', 'webkit']);
 export const anchos002 = Object.freeze([360, 768, 1366]);
 export const origen002 = 'https://localhost:8444';
 
+/**
+ * Puerto de PostgreSQL de la validación 002: 54330 por omisión. Solo para pruebas locales, `PUERTO_POSTGRES_002` admite un puerto alterno de loopback, por
+ * ejemplo cuando Windows reserva 54330 (rangos excluidos de WinNAT/Hyper-V). Rechaza cualquier valor que no sea un puerto entre 1024 y 65535 o que coincida con
+ * otro puerto de 001, 002, 003 o del ensayo de restauración. Debe coincidir con `puertoPostgres002` de tecnologia/backend/scripts/entorno-002.ts.
+ */
+export const puertoPostgres002Predeterminado = 54330;
+const puertosAjenos002 = Object.freeze([54329, 54331, 54341, 63799, 63800, 63851, 3900, 3910, 3911, 3930, 3000, 3002, 5173, 5175, 1025, 1026, 8025, 8026, 8443, 8444]);
+export function puertoPostgres002(valor = process.env.PUERTO_POSTGRES_002) {
+  if (valor === undefined || valor === '') return puertoPostgres002Predeterminado;
+  const n = /^[1-9]\d{3,4}$/.test(valor) ? Number(valor) : Number.NaN;
+  if (!(n >= 1024 && n <= 65535) || puertosAjenos002.includes(n)) throw new Error('PUERTO_POSTGRES_002 debe ser un puerto entre 1024 y 65535 distinto de los de 001, 002, 003 y del ensayo de restauración.');
+  return n;
+}
+/** Con un puerto alterno, solo la cadena de conexión de loopback que usa 54330 se dirige a ese puerto; el resto del entorno no cambia. */
+export function conPuertoPostgres002(env, puerto = puertoPostgres002()) {
+  if (puerto === puertoPostgres002Predeterminado || !env['DATABASE_URL']) return env;
+  const url = new URL(env['DATABASE_URL']);
+  if (url.hostname !== '127.0.0.1' || url.port !== String(puertoPostgres002Predeterminado)) return env;
+  url.port = String(puerto);
+  return { ...env, DATABASE_URL: url.href };
+}
+
 /** Identidad dedicada de la validación 002 (coincide con tecnologia/backend/scripts/entorno-002.ts). */
 export const identidad002Esperada = Object.freeze({
-  proyectoCompose: 'ayacucho-002-validacion', baseDatos: 'ayacucho_002_validacion', puertoBaseDatos: 54330,
+  proyectoCompose: 'ayacucho-002-validacion', baseDatos: 'ayacucho_002_validacion', puertoBaseDatos: puertoPostgres002(),
   puertoRedis: 63800, espacioRedis: 'ayacucho:002:validacion', bucket: 'portafolio-002-validacion', puertoObjetos: 3910,
   puertoApi: 3002, puertoWeb: 5175, puertoSmtp: 1026, puertoCorreoWeb: 8026, origen: 'https://localhost:8444',
 });

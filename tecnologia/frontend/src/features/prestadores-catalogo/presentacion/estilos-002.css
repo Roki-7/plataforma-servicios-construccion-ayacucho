@@ -106,10 +106,16 @@
 .superficie .p002 .p002-formulario-anidado { padding: 1rem 0 0; border: 0; border-top: 1px solid var(--p-borde); border-radius: 0; background: transparent; box-shadow: none; }
 .superficie .p002 .p002-filtros { gap: 1.1rem; }
 .superficie .p002 .p002-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; align-items: end; }
+/* Búsqueda: como máximo dos columnas (Categoría | Subcategoría, Zona | Disponibilidad) para que los textos de los selectores no se recorten; se apilan cuando no caben. */
+.superficie .p002 .p002-campos.p002-campos-busqueda { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(22rem, calc(50% - .5rem))), 1fr)); }
 .superficie .p002 .p002-campos.p002-campos-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
 .superficie .p002 .p002-grupo-campo { display: grid; gap: .35rem; min-width: 0; }
 .superficie .p002 .p002-campo { display: grid; gap: .4rem; color: var(--p-texto); font-size: .95rem; font-weight: 700; }
-.superficie .p002 .p002-accion-filtro { display: flex; align-items: end; }
+/* Acciones de la búsqueda en su propia fila: Buscar y Limpiar filtros nunca se comprimen junto a los selectores. */
+.superficie .p002 .p002-accion-filtro { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .75rem; grid-column: 1 / -1; }
+/* Aviso del catálogo de categorías (error con reintento); no oculta ni desplaza los demás filtros. */
+.superficie .p002 .p002-aviso-catalogo { display: grid; gap: .45rem; justify-items: start; }
+.superficie .p002 .p002-aviso-catalogo p { margin: 0; }
 .superficie .p002 input:not([type='checkbox']):not([type='radio']):not([type='file']), .superficie .p002 select, .superficie .p002 textarea {
   width: 100%;
   min-width: 0;
@@ -233,7 +239,8 @@
 @media (max-width: 480px) {
   .superficie .p002 .p002-tarjeta { padding: 1rem; }
   .superficie .p002 .p002-acciones .boton, .superficie .p002 .p002-acciones-formulario .boton, .superficie .p002 .p002-accion-filtro .boton { flex: 1 1 100%; }
-  .superficie .p002 .p002-accion-filtro { display: grid; }
+  .superficie .p002 .p002-accion-filtro { display: grid; justify-content: stretch; }
+  .superficie .p002 .p002-accion-filtro .boton { width: 100%; }
   .superficie .p002 .p002-chips { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

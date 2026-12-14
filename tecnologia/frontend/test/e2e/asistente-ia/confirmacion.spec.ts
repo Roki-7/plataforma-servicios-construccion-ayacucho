@@ -93,7 +93,9 @@ test('CA-IA-01 y CA-IA-04 caso claro: cero consultas antes del gesto, confirmaci
   const asistido = await titulos(page);
   // La misma consulta por la vía manual de 002 devuelve lo mismo.
   await page.getByRole('button', { name: 'Quitar criterio sugerido' }).click();
-  await page.getByLabel('Categoría').selectOption({ label: 'Construcción › Albañilería' });
+  // Corrección 002 P0/P1: la subcategoría se elige en cascada: Categoría y luego «Subcategoría (especialidad)»; en servicios viaja como `categoria` de la subcategoría (equivalencia con la 007).
+  await page.getByLabel(/^Categoría/).selectOption({ label: 'Construcción' });
+  await page.getByRole('form', { name: 'Filtros de búsqueda' }).getByLabel('Subcategoría (especialidad)').selectOption({ label: 'Albañilería' });
   await page.getByRole('button', { name: 'Buscar', exact: true }).click();
   await expect.poll(() => titulos(page)).toEqual(asistido);
   expect(asistidas.interpretaciones()).toBe(1);
@@ -135,7 +137,7 @@ test('CA-IA-03 y CA-IA-05 texto insuficiente, sin clasificación y sugerencias i
   await expect(panel(page).getByRole('radio')).toHaveCount(0);
   // Los filtros manuales siguen operables.
   await panel(page).getByRole('button', { name: 'Usar los filtros' }).click();
-  await expect(page.getByLabel('Categoría')).toBeFocused();
+  await expect(page.getByLabel(/^Categoría/)).toBeFocused();
   await page.getByLabel('Zona de atención').selectOption('ayacucho');
   await page.getByRole('button', { name: 'Buscar', exact: true }).click();
   await expect(page.getByText(/\d+ resultados?/).first()).toBeVisible();

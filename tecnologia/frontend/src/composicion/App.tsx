@@ -11,7 +11,7 @@ import { RecuperarAcceso } from '../features/usuarios-acceso/presentacion/Recupe
 import { EstablecerContrasena } from '../features/usuarios-acceso/presentacion/EstablecerContrasena.js';
 import { PerfilProfesional } from '../features/prestadores-catalogo/presentacion/PerfilProfesional.js';
 import { ServiciosPropios } from '../features/prestadores-catalogo/presentacion/ServiciosPropios.js';
-import { BuscarOferta } from '../features/prestadores-catalogo/presentacion/BuscarOferta.js';
+import { BuscarOferta, type EstadoCatalogo } from '../features/prestadores-catalogo/presentacion/BuscarOferta.js';
 import { DetallePrestador, DetalleServicio } from '../features/prestadores-catalogo/presentacion/DetallePrestador.js';
 import { asistenciaWeb, busquedaWeb, categoriasWeb, portafolioWeb, serviciosWeb } from './prestadores-catalogo.js';
 import type { AccesoAsistencia } from '../features/prestadores-catalogo/presentacion/AsistenteBusqueda.js';
@@ -193,11 +193,16 @@ function useCategorias(): EstadoCategorias & { readonly reintentar: () => void }
   return { ...estado, reintentar: () => { categoriasWeb.reiniciar(); setEstado({}); setIntento(n => n + 1); } };
 }
 
-/** La búsqueda pública no requiere sesión ni categorías: si estas no cargan, se busca sin el filtro de categoría. */
+/**
+ * La búsqueda pública no requiere sesión ni categorías. El estado del catálogo (cargando, error con reintento, vacío o cargado) se entrega a la pantalla,
+ * que mantiene visibles los selectores de categoría y especialidad y lo informa; la zona, la disponibilidad y la búsqueda siguen disponibles.
+ */
 function PantallaBusqueda({ sesionActiva, alVerPrestador, alVerServicio }: { readonly sesionActiva: boolean; readonly alVerPrestador: (id: string) => void; readonly alVerServicio: (id: string) => void }) {
-  const { opciones } = useCategorias();
+  const { opciones, error, reintentar } = useCategorias();
   const { acceso, vinculo } = useAccesoAsistencia(sesionActiva);
-  return <BuscarOferta busqueda={busquedaWeb} categorias={opciones ?? []} alVerPrestador={alVerPrestador} alVerServicio={alVerServicio}
+  // La búsqueda redacta su propio aviso (es una consulta de solo lectura); el mensaje genérico de las pantallas profesionales no se reutiliza aquí.
+  const catalogo: EstadoCatalogo = error ? { estado: 'error', reintentar } : opciones ? { estado: 'listo' } : { estado: 'cargando' };
+  return <BuscarOferta busqueda={busquedaWeb} categorias={opciones ?? []} catalogo={catalogo} alVerPrestador={alVerPrestador} alVerServicio={alVerServicio}
     {...(asistenciaOfrecida ? { asistente: { asistencia: asistenciaWeb, acceso, vinculo } } : {})} />;
 }
 

@@ -1,7 +1,11 @@
 import type { CategoriaPublica } from '../modelos/contratos.js';
 import type { ApiCategorias } from './puertos.js';
 
-export interface OpcionCategoria { readonly id: string; readonly nombre: string }
+/**
+ * Opción de clasificación para los selectores. `nombre` es el texto completo («Raíz» o «Raíz › Subcategoría»); `padreId` y `nombreCorto` permiten a la
+ * búsqueda presentar la jerarquía (categoría y especialidad) sin otra consulta. Son opcionales para no exigirlos a quien solo usa la lista plana.
+ */
+export interface OpcionCategoria { readonly id: string; readonly nombre: string; readonly padreId?: string | null; readonly nombreCorto?: string }
 
 /**
  * Lista plana para los selectores: cada raíz seguida de sus subcategorías («Raíz › Subcategoría»). Una subcategoría cuyo padre no llegó en la respuesta
@@ -11,8 +15,10 @@ export function opcionesDeCategorias(categorias: readonly CategoriaPublica[]): r
   const raices = categorias.filter(c => c.categoriaPadreId === null);
   const salida: OpcionCategoria[] = [];
   for (const raiz of raices) {
-    salida.push({ id: raiz.categoriaId, nombre: raiz.nombre });
-    for (const hija of categorias.filter(c => c.categoriaPadreId === raiz.categoriaId)) salida.push({ id: hija.categoriaId, nombre: `${raiz.nombre} › ${hija.nombre}` });
+    salida.push({ id: raiz.categoriaId, nombre: raiz.nombre, padreId: null, nombreCorto: raiz.nombre });
+    for (const hija of categorias.filter(c => c.categoriaPadreId === raiz.categoriaId)) {
+      salida.push({ id: hija.categoriaId, nombre: `${raiz.nombre} › ${hija.nombre}`, padreId: raiz.categoriaId, nombreCorto: hija.nombre });
+    }
   }
   return salida;
 }
