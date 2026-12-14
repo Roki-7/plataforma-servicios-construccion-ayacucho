@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
-  anchos002, clasificarPropietarioBloqueo, conteosDeTablas, diferenciaDeConteos, elementosNuevos, entornoSeguro, filasDeClasificaciones, identidad001Referencia, identidad002Esperada, leerEnv, navegadores002, origen002, recursosEfimeros, semillaClasificaciones, validarIndependencia, validarRecursosEfimeros, validarSemilla,
+  anchos002, clasificarPropietarioBloqueo, conPuertoPostgres002, puertoPostgres002, puertoPostgres002Predeterminado, conteosDeTablas, diferenciaDeConteos, elementosNuevos, entornoSeguro, filasDeClasificaciones, identidad001Referencia, identidad002Esperada, leerEnv, navegadores002, origen002, recursosEfimeros, semillaClasificaciones, validarIndependencia, validarRecursosEfimeros, validarSemilla,
 } from '../../../scripts/independencia-002.mjs';
 
 const env002 = leerEnv([
@@ -130,5 +130,30 @@ describe('T075 · configuración del ejecutor de navegador 002', () => {
     expect(fuente).toMatch(/fullyParallel: false, workers: 1, retries: 0/);
     expect(fuente).toContain("'playwright-junit.xml'"); expect(fuente).toContain("'playwright.json'"); expect(fuente).toContain('./test/soporte/reporte-002.ts');
     expect(fuente).toContain("globalSetup: './test/e2e/prestadores-catalogo/global-setup.ts'");
+  });
+});
+describe('puerto alterno de PostgreSQL 002 (solo pruebas locales)', () => {
+  test('sin PUERTO_POSTGRES_002 se conserva 54330 y el entorno no cambia', () => {
+    expect(puertoPostgres002(undefined)).toBe(54330);
+    expect(puertoPostgres002('')).toBe(puertoPostgres002Predeterminado);
+    expect(conPuertoPostgres002(env002, 54330)).toBe(env002);
+  });
+  test('acepta un puerto libre y solo redirige la cadena de loopback que usa 54330', () => {
+    expect(puertoPostgres002('55430')).toBe(55430);
+    const alterno = conPuertoPostgres002(env002, 55430);
+    expect(new URL(alterno['DATABASE_URL']!).port).toBe('55430');
+    expect(new URL(alterno['DATABASE_URL']!).pathname).toBe('/ayacucho_002_validacion');
+    expect({ ...alterno, DATABASE_URL: undefined }).toEqual({ ...env002, DATABASE_URL: undefined });
+    expect(new URL(env002['DATABASE_URL']!).port).toBe('54330');
+  });
+  test('no toca cadenas remotas ni de otros puertos', () => {
+    const remota = { DATABASE_URL: 'postgresql://u:c@db.ejemplo:54330/x' };
+    const otra = { DATABASE_URL: 'postgresql://u:c@127.0.0.1:54329/x' };
+    expect(conPuertoPostgres002(remota, 55430)).toBe(remota);
+    expect(conPuertoPostgres002(otra, 55430)).toBe(otra);
+    expect(conPuertoPostgres002({}, 55430)).toEqual({});
+  });
+  test.each(['54329', '54331', '63800', '3002', '5175', '8444', '1023', '65536', '0', 'abc', '5543O', '-1', '55430 '])('rechaza %j', (valor) => {
+    expect(() => puertoPostgres002(valor)).toThrow(/PUERTO_POSTGRES_002/);
   });
 });

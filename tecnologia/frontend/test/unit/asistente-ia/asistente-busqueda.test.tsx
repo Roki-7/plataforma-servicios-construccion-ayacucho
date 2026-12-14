@@ -420,3 +420,33 @@ describe('US2 · plazo desde el gesto y degradación (T028)', () => {
     await expect(api.interpretar('x', 'k')).rejects.toMatchObject({ http: 503, detalles: [{ motivo: 'deshabilitada' }, { motivo: 'm' }] });
   });
 });
+
+describe('Corrección 002 P0/P1 · el criterio confirmado se refleja en los filtros existentes', () => {
+  test('una subcategoría sugerida se muestra como categoría y especialidad bloqueadas; al quitarla vuelven los filtros manuales con zona y disponibilidad', async () => {
+    const { asistida, vista } = preparar({ interpretar: async () => propuesta(instalaciones) });
+    render(vista());
+    fireEvent.change(screen.getByLabelText('Zona de atención'), { target: { value: 'ayacucho' } });
+    describir('Cambiar el tablero eléctrico'); pedir(); await screen.findByRole('radio', { name: /Instalaciones eléctricas/ }); aplicar();
+    await screen.findByRole('group', { name: 'Criterio sugerido aplicado' });
+    const categoria = screen.getByLabelText('Categoría'); const especialidad = screen.getByLabelText('Subcategoría (especialidad)');
+    expect(categoria).toBeDisabled(); expect(especialidad).toBeDisabled();
+    expect(within(categoria).getByRole('option')).toHaveTextContent('Construcción');
+    expect(within(especialidad).getByRole('option')).toHaveTextContent('Instalaciones eléctricas');
+    expect(categoria).toHaveAttribute('aria-describedby', 'ayuda-categoria-asistida');
+    expect(screen.getByText('Para elegir otra categoría o subcategoría, quite el criterio sugerido.')).toBeInTheDocument();
+    // El criterio confirmado viaja sin cambios a la confirmación del servidor (el filtro manual no lo sustituye).
+    await waitFor(() => expect(asistida.confirmar).toHaveBeenLastCalledWith({ tipo: 'servicios', criterio: { filtro: 'categoria', clasificacionId: uuid(702) }, distrito: 'ayacucho', pagina: 1, tamano: 20 }, expect.any(AbortSignal)));
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar criterio sugerido' }));
+    expect(screen.getByLabelText('Categoría')).toBeEnabled();
+    expect(screen.getByLabelText('Zona de atención')).toHaveValue('ayacucho');
+  });
+
+  test('una clasificación principal sugerida se refleja como categoría, con «Todas las subcategorías»', async () => {
+    const { vista } = preparar();
+    render(vista());
+    describir('Se malogró el tomacorriente'); pedir(); await screen.findByRole('radio', { name: /Electricidad/ }); aplicar();
+    await screen.findByRole('group', { name: 'Criterio sugerido aplicado' });
+    expect(within(screen.getByLabelText('Categoría')).getByRole('option')).toHaveTextContent('Electricidad');
+    expect(within(screen.getByLabelText('Subcategoría (especialidad)')).getByRole('option')).toHaveTextContent('Todas las subcategorías');
+  });
+});

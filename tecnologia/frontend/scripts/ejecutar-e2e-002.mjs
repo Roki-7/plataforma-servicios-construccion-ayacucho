@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { strict as assert } from 'node:assert';
 import { iniciarMuestreoContenedores, levantarReplicas } from './replicas-002.mjs';
 import {
-  clasificarPropietarioBloqueo, conteosDeTablas, diferenciaDeConteos, elementosNuevos, filasDeClasificaciones, identidad002Esperada, leerEnv, recursosEfimeros, validarIndependencia, validarRecursosEfimeros, validarSemilla,
+  clasificarPropietarioBloqueo, conPuertoPostgres002, conteosDeTablas, diferenciaDeConteos, elementosNuevos, filasDeClasificaciones, identidad002Esperada, leerEnv, recursosEfimeros, validarIndependencia, validarRecursosEfimeros, validarSemilla,
 } from './independencia-002.mjs';
 
 const frontend = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -138,7 +138,7 @@ for (const [nombre, puerto] of [...(modoCarga && opcionesCarga.replicas > 0 ? []
 }
 
 // --- 1) Independencia de la configuración 002 ---
-const env002 = leerEnv(await readFile(resolve(local, '002/backend.env'), 'utf8'));
+const env002 = conPuertoPostgres002(leerEnv(await readFile(resolve(local, '002/backend.env'), 'utf8')));
 const env001 = await readFile(resolve(local, 'backend.env'), 'utf8').then(leerEnv, () => undefined);
 const independencia = validarIndependencia({ env002, env001 });
 assert.ok(independencia.ok, `Independencia de la 002 no verificada:\n- ${independencia.problemas.join('\n- ')}`);

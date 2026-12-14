@@ -48,22 +48,35 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.resetModules(); history.r
 test('la búsqueda pública funciona sin sesión: sin credenciales ni Authorization, con las categorías activas como filtro', async () => {
   const { llamadas } = await montar('/buscar');
   expect(await screen.findByRole('heading', { name: 'Buscar servicios y prestadores' })).toBeInTheDocument();
-  const filtro = await screen.findByLabelText('Categoría');
-  expect(within(filtro).getAllByRole('option').map(o => o.textContent)).toEqual(['Todas', 'Construcción', 'Construcción › Albañilería', 'Acabados']);
+  // Desplegables en cascada (RF09): categorías principales; la subcategoría se habilita al elegir una y muestra solo las suyas.
+  await waitFor(() => expect(within(screen.getByLabelText('Categoría')).getAllByRole('option').map(o => o.textContent)).toEqual(['Todas', 'Construcción', 'Acabados']));
+  expect(screen.getByLabelText('Subcategoría (especialidad)')).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('Categoría'), { target: { value: '00000000-0000-4000-8000-000000000001' } });
+  expect(within(screen.getByLabelText('Subcategoría (especialidad)')).getAllByRole('option').map(o => o.textContent)).toEqual(['Todas las subcategorías', 'Albañilería']);
   await waitFor(() => expect(llamadas.some(l => l.ruta.startsWith('/servicios?'))).toBe(true));
-  // Sin Authorization en ninguna consulta pública. La búsqueda usa solo cookies del mismo origen (proxy del despliegue); las categorías, ninguna.
+  // Sin Authorization en ninguna consulta pública. Todas usan solo las cookies del mismo origen (proxy del despliegue), también las categorías.
   for (const l of llamadas.filter(x => x.ruta === '/categorias' || x.ruta.startsWith('/servicios?') || x.ruta.startsWith('/prestadores?'))) {
-    expect(l.autorizacion).toBeNull(); expect(l.credenciales).toBe(l.ruta === '/categorias' ? 'omit' : 'same-origin'); expect(l.metodo).toBe('GET');
+    expect(l.autorizacion).toBeNull(); expect(l.credenciales).toBe('same-origin'); expect(l.metodo).toBe('GET');
   }
   expect(screen.queryByRole('heading', { name: 'Iniciar sesión' })).toBeNull();
   expect(enlaces()).toEqual(['Buscar servicios', 'Crear cuenta', 'Acceder']);
 });
 
-test('la búsqueda sigue disponible si las categorías no cargan, sin el filtro de categoría', async () => {
-  await montar('/buscar', { respuestas: ruta => ruta === '/categorias' ? json(503, { codigo: 'DEPENDENCIA_NO_DISPONIBLE', mensaje: 'Servicio temporalmente no disponible.', detalles: [] }) : undefined });
+test('T02 si las categorías no cargan, los selectores siguen visibles, se informa el error y Reintentar las recupera sin perder la búsqueda', async () => {
+  let fallar = true;
+  const { llamadas } = await montar('/buscar', { respuestas: ruta => ruta === '/categorias' && fallar ? json(503, { codigo: 'DEPENDENCIA_NO_DISPONIBLE', mensaje: 'Servicio temporalmente no disponible.', detalles: [] }) : undefined });
   expect(await screen.findByRole('heading', { name: 'Buscar servicios y prestadores' })).toBeInTheDocument();
+  const aviso = await screen.findByRole('alert');
+  expect(aviso).toHaveTextContent('No fue posible cargar las categorías y especialidades.');
+  expect(screen.getByLabelText('Categoría')).toBeDisabled(); expect(screen.getByLabelText('Subcategoría (especialidad)')).toBeDisabled();
+  // El resto de filtros y la búsqueda siguen disponibles.
+  expect(screen.getByLabelText('Zona de atención')).toBeEnabled();
   await waitFor(() => expect(screen.getByText(/No hay coincidencias/)).toBeInTheDocument());
-  expect(screen.queryByLabelText('Categoría')).toBeNull();
+  fallar = false;
+  fireEvent.click(within(aviso).getByRole('button', { name: 'Reintentar' }));
+  await waitFor(() => expect(screen.getByLabelText('Categoría')).toBeEnabled());
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(llamadas.filter(l => l.ruta === '/categorias')).toHaveLength(2);
 });
 
 test('con sesión, las consultas públicas siguen siendo anónimas y la navegación ofrece los flujos profesionales', async () => {
@@ -71,7 +84,7 @@ test('con sesión, las consultas públicas siguen siendo anónimas y la navegaci
   await screen.findByRole('heading', { name: 'Buscar servicios y prestadores' });
   await waitFor(() => expect(enlaces()).toEqual(expect.arrayContaining(['Buscar servicios', 'Mi cuenta', 'Mi perfil profesional', 'Mis servicios'])));
   await waitFor(() => expect(llamadas.some(l => l.ruta === '/categorias')).toBe(true));
-  for (const l of llamadas.filter(x => x.ruta === '/categorias' || x.ruta.startsWith('/servicios?'))) { expect(l.autorizacion).toBeNull(); expect(l.credenciales).toBe(l.ruta === '/categorias' ? 'omit' : 'same-origin'); }
+  for (const l of llamadas.filter(x => x.ruta === '/categorias' || x.ruta.startsWith('/servicios?'))) { expect(l.autorizacion).toBeNull(); expect(l.credenciales).toBe('same-origin'); }
 });
 
 test('un visitante en una pantalla profesional ve el acceso y, tras iniciar sesión, vuelve a esa misma pantalla', async () => {

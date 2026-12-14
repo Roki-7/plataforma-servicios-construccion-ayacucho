@@ -4,11 +4,10 @@
  * El canal de control del entorno (`backend/test/soporte/asistente-ia/servidor-e2e.ts`) fija el modo del simulador, retiene la petición en el proxy,
  * agota el presupuesto o sirve la API deshabilitada o de la 006. Cada prueba restablece el estado.
  */
-import { writeFileSync, mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { registrarSensible007 } from '../../soporte/asistente-ia/reportes-seguros.js';
 import { evidencia007 } from '../../soporte/asistente-ia/entorno.js';
+import { carpetaMediciones007, guardarMediciones007 } from '../../soporte/asistente-ia/mediciones.js';
 
 const cuentas = JSON.parse(process.env['E2E_007_CUENTAS'] ?? '{}') as { cliente: string; doble: string; prestador: string };
 const contrasena = process.env['E2E_007_CONTRASENA'] ?? '';
@@ -29,12 +28,11 @@ async function control(ruta: string, metodo: 'GET' | 'POST' = 'POST') {
 }
 const llamadas = async () => (await control('/estado', 'GET'))!.llamadas;
 
-/** Mediciones de esta ejecución, por proyecto, para la evidencia de T030. */
+/** Mediciones de esta ejecución, por proyecto, para la evidencia de T030 (INC-007-04: carpeta nueva derivada del JUnit de la ejecución; nunca sobrescribe). */
 const mediciones: { proyecto: string; caso: string; ms: number }[] = [];
 test.afterAll(async ({ browserName: _navegador }, info) => {
   if (!mediciones.length) return;
-  const carpeta = resolve(evidencia007, 'us2-mediciones'); mkdirSync(carpeta, { recursive: true });
-  writeFileSync(resolve(carpeta, `${info.project.name}.json`), JSON.stringify(mediciones, null, 2));
+  guardarMediciones007(carpetaMediciones007(process.env['PLAYWRIGHT_JUNIT_OUTPUT_FILE'], evidencia007), info.project.name, mediciones);
 });
 
 async function entrar(page: Page, correo = cuentas.cliente) {

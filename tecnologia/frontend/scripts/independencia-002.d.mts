@@ -21,6 +21,9 @@ export function entornoSeguro(identidad: Identidad002): Record<string, string | 
 export const navegadores002: readonly ['chromium', 'firefox', 'webkit'];
 export const anchos002: readonly [360, 768, 1366];
 export const origen002: 'https://localhost:8444';
+export const puertoPostgres002Predeterminado: 54330;
+export function puertoPostgres002(valor?: string | undefined): number;
+export function conPuertoPostgres002<T extends Record<string, string | undefined>>(env: T, puerto?: number): T;
 export interface RecursosEfimeros { id: string; baseDatos: string; bucket: string; espacioRedis: string }
 export function recursosEfimeros(id: string): RecursosEfimeros;
 export function validarRecursosEfimeros(recursos: { baseDatos?: string | undefined; bucket?: string | undefined; espacioRedis?: string | undefined }): { ok: boolean; problemas: string[] };

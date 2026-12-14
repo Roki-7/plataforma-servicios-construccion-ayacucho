@@ -78,8 +78,16 @@ async function esperarResultados(page: Page, tipo: 'Servicio' | 'Prestador', esp
   const nombres = esperados.map((t) => `${tipo}: ${t}`).sort();
   await expect.poll(async () => (await resultados(page, tipo).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''))).sort(), { timeout: esperaCarga }).toEqual(nombres);
 }
+/**
+ * Corrección P0/P1 de la 002: «Raíz › Subcategoría» se elige en cascada (Categoría y luego «Subcategoría (especialidad)», deshabilitada hasta elegir la categoría; al cambiar de categoría se limpia). En servicios, la especialidad
+ * viaja como `categoria` de la subcategoría, así que los resultados esperados de una subcategoría no cambian. Los selectores se buscan dentro del formulario de
+ * filtros: en la pestaña Prestadores las tarjetas tienen listas «Especialidades de …».
+ */
 async function buscarEnUi(page: Page, filtros: { categoria?: string; zona?: string; disponibilidad?: string }): Promise<void> {
-  await page.getByLabel('Categoría').selectOption({ label: filtros.categoria ?? 'Todas' });
+  const formulario = page.getByRole('form', { name: 'Filtros de búsqueda' });
+  const [raiz, especialidad] = (filtros.categoria ?? 'Todas').split(' › ');
+  await formulario.getByLabel(/^Categoría/).selectOption({ label: raiz! });
+  if (especialidad) await formulario.getByLabel('Subcategoría (especialidad)').selectOption({ label: especialidad });
   await page.getByLabel('Zona de atención').selectOption({ label: filtros.zona ?? 'Todas' });
   await page.getByLabel('Disponibilidad declarada').selectOption({ label: filtros.disponibilidad ?? 'Cualquiera' });
   await page.getByRole('button', { name: 'Buscar', exact: true }).click();
@@ -125,7 +133,7 @@ test.describe('HU05 · búsqueda y consulta de la oferta', () => {
       await buscarEnUi(pagina, { categoria: o.raiz.nombre, zona: 'Jesús Nazareno' });
       await expect(pagina.getByText(textoVacio)).toBeVisible({ timeout: esperaCarga }); await expect(resultados(pagina, 'Servicio')).toHaveCount(0); await expect(pagina.getByRole('alert')).toHaveCount(0);
       await pagina.getByRole('button', { name: 'Quitar filtros' }).click(); await expect(pagina.getByText(textoVacio)).toHaveCount(0);
-      await expect(pagina.getByLabel('Categoría')).toHaveValue('', { timeout: esperaCarga });
+      await expect(pagina.getByLabel(/^Categoría/)).toHaveValue('', { timeout: esperaCarga });
       await buscarEnUi(pagina, { categoria: o.raiz.nombre, zona: 'Ayacucho' }); await esperarResultados(pagina, 'Servicio', [t(o.s1), t(o.s3), t(o.s4)]);
       // Prestadores: mismos filtros sobre el otro tipo de resultado.
       await pagina.getByRole('radio', { name: 'Prestadores' }).check();
@@ -186,7 +194,7 @@ test.describe('HU05 · búsqueda y consulta de la oferta', () => {
       expect(new Set([...primera, ...segunda]).size).toBe(total); expect([...primera, ...segunda].sort()).toEqual(todos);
       await pagina.getByRole('button', { name: 'Anterior' }).click(); await expect(pagina.getByText('Página 1 de 2')).toBeVisible({ timeout: esperaCarga });
       await expect(resultados(pagina, 'Servicio')).toHaveCount(20); expect(await resultados(pagina, 'Servicio').evaluateAll((els) => els.map((e) => (e.getAttribute('aria-label') ?? '').replace('Servicio: ', '')))).toEqual(primera);
-      await pagina.getByLabel('Categoría').selectOption({ label: cat.nombre }); await expect(pagina.getByLabel('Categoría')).toHaveValue(cat.categoriaId);
+      await pagina.getByLabel(/^Categoría/).selectOption({ label: cat.nombre }); await expect(pagina.getByLabel(/^Categoría/)).toHaveValue(cat.categoriaId);
     } finally { await contexto.close(); }
     await hechos(testInfo, 'ca-bus-01-paginacion', {
       total, api: { tamano: 7, paginas: [7, 7, 7, 1], unionExacta: true, sinRepetidos: true, totalConstante: true, paginaRepetidaIgual: true, paginaFueraDeRango: { http: fuera.status, elementos: 0, total: fuera.cuerpo.total } },
