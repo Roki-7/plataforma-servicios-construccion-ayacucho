@@ -217,3 +217,9 @@ Evidencia y criterios: [cierre académico](evidencia/cierre-academico.md).
 T031 comprueba ambas operaciones con origen y cuerpos válidos y verifica la continuidad de los GET públicos de 002 con todos los actores.
 
 [Historias de usuario](../../docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Requisitos funcionales](../../docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [ADR](../../docs/01-analisis-de-sistema/07-decisiones-arquitectonicas.md) · [Trazabilidad del proyecto](../../docs/trazabilidad.md)
+
+## Enmienda INC-007-05 · equivalencia de búsqueda (2026-12-14)
+
+RF09, CA-BUS-01/02, CA-IA-01/05/06/07/10 y FR-706. Al confirmar una alternativa vigente, la misma selección debe devolver los mismos identificadores públicos, orden y total que la pantalla manual. La raíz conserva la regla de categoría de la 002. Para una subcategoría, Servicios exige esa clasificación exacta y Prestadores la especialidad declarada, aun sin publicaciones en ella. El filtro sugerido puede ser `categoria` o `especialidad`. La jerarquía oficial decide su aplicación. Se conserva la selección al cambiar de pestaña y se vuelve a la primera página. Se mantienen el distrito y la disponibilidad, incluido el valor falso. Un resultado vacío sigue vacío y una clasificación obsoleta se rechaza.
+
+La comprobación compara ambos recorridos con expectativas calculadas a partir de las clasificaciones de cada servicio y las declaraciones de cada perfil, sin derivarlas del parámetro sugerido.

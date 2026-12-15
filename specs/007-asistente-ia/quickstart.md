@@ -108,3 +108,19 @@ Todos los resultados son locales, con intérprete simulado y datos ficticios. La
 | CI simulada y 4 controles de SC-707 | T038 | **GitHub Actions, [ejecución 48875060811](https://github.com/Roki-7/plataforma-servicios-construccion-ayacucho/actions/runs/48875060811)** (commit `265ae6c`, 2026-12-11): éxito en `calidad`, `validar-007`, `regresion-t033` y `controles-sc707`, con los 4 controles al 100 %, sin credenciales y con el proveedor bloqueado | `t038-ci-simulada.md` |
 | Cierre académico | D-706 | Alcance académico terminado. 63 tareas cerradas y 5 diferidas para uso real. **No habilitado** para personas reales | `specs/007-asistente-ia/evidencia/cierre-academico.md` |
 | Evaluación D-705 con Gemini | SC-707, T052, T053 | **Aceptada (2026-12-12).** Dos ejecuciones reales autorizadas en un entorno local aislado con datos ficticios: 20/20 y 9/10, y 19/20 y 9/10. 60/60 envíos y coste real US$0. **No habilita a personas reales.** | `specs/007-asistente-ia/evidencia/evaluacion-d705.md` |
+
+## Regresión local de búsqueda · INC-007-05
+
+Desde la raíz del worktree, usar Node 24, las dependencias de ambos proyectos y el entorno desechable de la 007 de la sección 1. La prueba de API crea y retira su propia base. Requiere `DATABASE_URL_007_PRUEBAS` de loopback, usuario y base `wasimaki007`, clúster `wasimaki007-aislado` y el catálogo de validación local. Para Playwright se necesitan el certificado HTTPS local y Chromium. El patrón explícito evita que Jest interprete el punto de una carpeta `.local` del worktree como parte del patrón.
+
+```powershell
+$env:WASIMAKI_ESPECIFICACION = '007'
+$destino = Join-Path $PWD ('tecnologia/.local/evidencia/007/equivalencia-' + [guid]::NewGuid().ToString('N'))
+$env:EVIDENCIA_JEST = $destino
+npm.cmd --prefix tecnologia/backend run test:integration -- --runInBand --testPathPatterns=asistente-ia/equivalencia-rf09 "--testMatch=**/test/integration/**/*.spec.ts"
+if ($LASTEXITCODE -ne 0) { throw 'Falló la equivalencia RF09' }
+$env:PLAYWRIGHT_JUNIT_OUTPUT_FILE = Join-Path $destino 'navegador.xml'
+npm.cmd --prefix tecnologia/frontend run test:e2e -- --config=playwright.007.config.ts --project=chromium-360 --project=chromium-1366 --grep=INC-007-05
+```
+
+Ejecutar en un worktree de pruebas limpio. Playwright usa su propio directorio temporal de navegadores. Preservar antes los adjuntos previos si se reutiliza el entorno. Para conservar las capturas enmascaradas del caso aislado, establecer `CONSERVAR_TRAZAS_007=1` solo durante esa ejecución. La matriz usa el conjunto reducido del repositorio y funciona sin la rama 008. El recorrido del navegador usa el simulador de la 007.

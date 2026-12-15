@@ -208,3 +208,40 @@ test('FR-710 sin sesión o sin perfil cliente no se ofrece la asistencia y la b�
   expect(asistidas.confirmaciones()).toHaveLength(0);
   await sinDesbordeHorizontal(page);
 });
+
+test('INC-007-05 · especialidad con dos servicios del mismo profesional, cambio de pestaña y limpieza', async ({ page }, info) => {
+  const asistidas = contarAsistidas(page);
+  await entrar(page, cuentas.cliente);
+  await buscar(page);
+  await page.getByLabel('Zona de atención').selectOption('carmen-alto');
+  await page.getByLabel('Disponibilidad declarada').selectOption('false');
+  await pedir(page, 'Busco un albañil que sepa levantar muros');
+  await expect(panel(page).getByRole('radio', { name: /Construcción › Albañilería/ })).toBeChecked();
+  await panel(page).getByRole('button', { name: 'Aplicar a la búsqueda' }).click();
+
+  const comprobar = async (nombre: string, captura?: string) => {
+    await expect.poll(() => titulos(page)).toEqual([nombre]);
+    await expect(page.getByRole('group', { name: 'Criterio sugerido aplicado' })).toContainText('Construcción › Albañilería');
+    await sinDesbordeHorizontal(page);
+    if (captura && process.env['CONSERVAR_TRAZAS_007'] === '1') {
+      await page.screenshot({ path: info.outputPath(captura + '.png'), fullPage: true, animations: 'disabled',
+        mask: [panel(page).getByLabel('Descripción del trabajo')] });
+    }
+  };
+  await comprobar('Muro ficticio de ladrillo', 'servicios');
+  await page.getByRole('radio', { name: 'Prestadores', exact: true }).check();
+  await comprobar('Oferta ficticia Carmen Alto', 'prestadores');
+  await page.getByRole('radio', { name: 'Servicios', exact: true }).check();
+  await comprobar('Muro ficticio de ladrillo');
+  expect(asistidas.confirmaciones().map(r => r.postDataJSON())).toEqual(['servicios', 'prestadores', 'servicios'].map(tipo => ({
+    tipo, criterio: { filtro: 'especialidad', clasificacionId: clasificaciones['albanileria'] },
+    distrito: 'carmen-alto', disponibilidad: false, pagina: 1, tamano: 20,
+  })));
+  await page.getByRole('button', { name: 'Limpiar filtros' }).click();
+  await expect(page.getByRole('group', { name: 'Criterio sugerido aplicado' })).toHaveCount(0);
+  await expect(page.getByLabel('Zona de atención')).toHaveValue('');
+  await expect(page.getByLabel('Disponibilidad declarada')).toHaveValue('');
+  await expect(page.getByRole('list', { name: 'Resultados' }).getByRole('article')).toHaveCount(20);
+  expect(asistidas.interpretaciones()).toBe(1);
+  expect(asistidas.confirmaciones()).toHaveLength(3);
+});

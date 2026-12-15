@@ -26,3 +26,14 @@ La salida JSON del proveedor es privada al adaptador. Solo admite descriptores b
 ## Compatibilidad OpenAPI
 
 El documento contiene referencias locales, comparte las definiciones equivalentes de seguridad y parámetros, y reutiliza los esquemas de distrito y páginas de 002. La composición ejecutable futura debe empaquetar el contrato como extensión separada y mantener la correspondencia exacta entre router y OpenAPI. Los inventarios previos deben permanecer iguales. Esta fase conserva el artefacto de diseño únicamente bajo `specs/007-asistente-ia/`.
+
+## Semántica de la confirmación · INC-007-05
+
+El cliente conserva el par original `filtro` y `clasificacionId` de la propuesta. El contrato HTTP 007 admite ambos valores del filtro. Tras validar la entrada y comprobar la vigencia de la clasificación y de su padre, el servidor adapta el criterio a los parámetros existentes de la 002.
+
+| Nivel vigente | Servicios | Prestadores |
+|---|---|---|
+| Raíz | `categoria` con la raíz | `categoria` con la raíz |
+| Subcategoría | `categoria` con el ID de la hija | `especialidad` con el ID de la hija |
+
+Los GET de 002 mantienen su contrato. Una clasificación que pierde vigencia produce 409. Una búsqueda válida sin oferta devuelve 200, lista vacía y total cero.

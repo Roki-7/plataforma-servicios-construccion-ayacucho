@@ -121,3 +121,8 @@ export interface ConsultasConfirmadas007 {
 export type Resultados007 =
   | { readonly tipo: 'servicios'; readonly resultados: PaginaPublica<ServicioPublicoDto> }
   | { readonly tipo: 'prestadores'; readonly resultados: PaginaPublica<PrestadorResumenDto> };
+
+/** Nivel vigente bajo el bloqueo de revisión de oferta. Una referencia ausente o inactiva devuelve null. */
+export interface ClasificacionConfirmada007 {
+  nivelActivo(tx: ContextoTransaccion, id: string): Promise<1 | 2 | null>;
+}

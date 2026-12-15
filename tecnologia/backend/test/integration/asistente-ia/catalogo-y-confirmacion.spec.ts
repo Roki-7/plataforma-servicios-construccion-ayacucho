@@ -36,7 +36,10 @@ describe('CA-IA-01 · casos claros y equivalencia con los filtros manuales', () 
     for (const tipo of ['servicios', 'prestadores'] as const) {
       for (const filtros of [{}, { distrito: 'ayacucho' }, { disponibilidad: true }, { distrito: 'carmen-alto', disponibilidad: false }, { pagina: 2, tamano: 5 }]) {
         const confirmada = await e.confirmar({ tipo, criterio: { filtro: a!.filtro, clasificacionId: a!.clasificacionId }, ...filtros });
-        const manual = await e.manual(tipo, consultaManual(a!, filtros));
+        // La pantalla manual elige la especialidad del perfil solo para prestadores con subcategoría.
+        const manual = await e.manual(tipo, consultaManual({
+          filtro: tipo === 'prestadores' && id === c.albanileria ? 'especialidad' : 'categoria', clasificacionId: id,
+        }, filtros));
         expect([tipo, filtros, confirmada.status]).toEqual([tipo, filtros, 200]);
         expect([tipo, filtros, confirmada.body.resultados]).toEqual([tipo, filtros, manual.body]);
       }
@@ -92,7 +95,7 @@ describe('CA-IA-04 y CA-IA-06 · selección manual de filtros y cambio de vigenc
     expect(JSON.stringify(propuesta)).not.toMatch(/distrito|disponib/);
     const a = propuesta.alternativas![0]!;
     const confirmada = await e.confirmar({ tipo: 'prestadores', criterio: { filtro: a.filtro, clasificacionId: a.clasificacionId }, distrito: 'carmen-alto' });
-    expect(confirmada.body.resultados).toEqual((await e.manual('prestadores', consultaManual(a, { distrito: 'carmen-alto' }))).body);
+    expect(confirmada.body.resultados).toEqual((await e.manual('prestadores', consultaManual({ filtro: 'categoria', clasificacionId: c.electricidad }, { distrito: 'carmen-alto' }))).body);
   });
 
   test('si la clasificación se desactiva tras la revisión, confirmar responde 409 y no amplía la búsqueda', async () => {
