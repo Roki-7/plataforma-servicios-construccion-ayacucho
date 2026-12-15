@@ -435,3 +435,11 @@ El primer incremento verificable es US1 con simulador, después de los fundament
 | Exposición de claves, datos personales o condiciones de tratamiento sin revisar | T031, T034, T036, T046, T048 y T054 separan protección técnica de autorización y retención para usuarios reales. |
 | Regresión de contratos, visibilidad o flujo transaccional previo | T001, T020, T039 y T040 exigen las 76 operaciones con los seis contratos previos preservados. |
 | Modelo por debajo de los umbrales | T041, T052 y T053 fijan expectativas, preservan evidencia y distinguen validación simulada de aceptación real. |
+
+## Fase 13 · INC-007-05 · equivalencia de la confirmación
+
+- [x] T069 Reproducir la discrepancia con un oráculo de identificadores independiente para las 71 subcategorías, 56 servicios y ambos filtros sugeridos. RF09, CA-BUS-01/02.
+- [x] T070 Normalizar al confirmar según el nivel activo y el tipo de resultado en la misma transacción. CA-IA-01/05/06/07/10, FR-706.
+- [x] T071 Verificar en PostgreSQL y navegador, registrar regresión, trazabilidad y reversión sin despliegue.
+
+[Resultado local, pruebas, riesgos y reversión de INC-007-05](evidencia/INC-007-05-equivalencia.md).

@@ -1,7 +1,7 @@
 import type { Provider, Type } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import type { UnidadDeTrabajoPostgres } from '../compartido/infraestructura/postgres/unidad-de-trabajo.js';
-import type { ClasificacionesEfectivas, RevisionDeOferta } from '../modulos/catalogo/api-publica.js';
+import type { RevisionDeOferta } from '../modulos/catalogo/api-publica.js';
 import { ConfirmarBusquedaAsistida } from '../modulos/catalogo/aplicacion/confirmar-busqueda-asistida.js';
 import { InterpretarBusqueda } from '../modulos/catalogo/aplicacion/interpretar-busqueda.js';
 import { ResolverClasificacionesAsistidas } from '../modulos/catalogo/aplicacion/resolver-clasificaciones-asistidas.js';
@@ -12,7 +12,7 @@ import { ConsultasPublicasPostgres } from '../modulos/catalogo/infraestructura/p
 import { MetricasAsistenciaEnMemoria } from '../modulos/catalogo/infraestructura/metricas-asistencia-007.js';
 import { evaluarPrivacidad } from '../modulos/catalogo/infraestructura/privacidad-descripcion.js';
 import { ASISTENCIA_007, BusquedasAsistidasController, USUARIOS_ASISTENCIA_007, type ServiciosAsistencia007 } from '../modulos/catalogo/presentacion/busquedas-asistidas.controller.js';
-import { CLASIFICACIONES_EFECTIVAS_002, REVISION_OFERTA_002, UNIDAD_DE_TRABAJO_002, USUARIOS_ACCESO_002 } from './app.module.js';
+import { REVISION_OFERTA_002, UNIDAD_DE_TRABAJO_002, USUARIOS_ACCESO_002 } from './app.module.js';
 import { AdmisionRestringida007, cuentaAdmitida007 } from './asistencia-gemini-privada-007.js';
 import type { ConfiguracionAsistencia007 } from './configuracion-asistencia-007.js';
 import type { RegistroPersistencia002 } from './persistencia.js';
@@ -51,11 +51,11 @@ export function registroOferta007(asistencia: ConfiguracionAsistencia007, llave:
 } {
   const proveedores: Provider[] = [
     { provide: USUARIOS_ASISTENCIA_007, useExisting: USUARIOS_ACCESO_002 },
-    { provide: ASISTENCIA_007, inject: [UNIDAD_DE_TRABAJO_002, REVISION_OFERTA_002, CLASIFICACIONES_EFECTIVAS_002],
-      useFactory: (uow: UnidadDeTrabajoPostgres, revision: RevisionDeOferta, clasificaciones: ClasificacionesEfectivas): ServiciosAsistencia007 => {
+    { provide: ASISTENCIA_007, inject: [UNIDAD_DE_TRABAJO_002, REVISION_OFERTA_002],
+      useFactory: (uow: UnidadDeTrabajoPostgres, revision: RevisionDeOferta): ServiciosAsistencia007 => {
         const catalogo = new CatalogoVigentePostgres(uow);
         const resolver = new ResolverClasificacionesAsistidas(catalogo);
-        const confirmar = new ConfirmarBusquedaAsistida({ uow, revision, clasificaciones, consultas: new ConsultasPublicasPostgres(uow) });
+        const confirmar = new ConfirmarBusquedaAsistida({ uow, revision, clasificaciones: catalogo, consultas: new ConsultasPublicasPostgres(uow) });
         const conectada = conectarAsistencia007(asistencia, uow, llave);
         // Métricas seguras (T034) hacia el mismo colector de eventos de petición, si existe.
         const metricas = new MetricasAsistenciaEnMemoria(registrar);

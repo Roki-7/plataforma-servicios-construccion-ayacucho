@@ -1,8 +1,8 @@
 import type { UnidadDeTrabajo } from '../../../compartido/aplicacion/transaccion.js';
 import { datosInvalidos, ErrorAplicacion } from '../../../compartido/dominio/errores.js';
-import type { ClasificacionesEfectivas, RevisionDeOferta } from '../api-publica.js';
+import type { RevisionDeOferta } from '../api-publica.js';
 import { normalizarFiltros } from './busqueda-publica.js';
-import type { ConsultasConfirmadas007, Resultados007 } from './puertos/asistencia-ia.js';
+import type { ClasificacionConfirmada007, ConsultasConfirmadas007, Resultados007 } from './puertos/asistencia-ia.js';
 
 /** Cuerpo ya validado por el contrato `C007Confirmacion` en el adaptador HTTP. */
 export interface EntradaConfirmacion007 {
@@ -25,7 +25,7 @@ export class ConfirmarBusquedaAsistida {
   constructor(private readonly d: {
     readonly uow: UnidadDeTrabajo;
     readonly revision: Pick<RevisionDeOferta, 'bloquear'>;
-    readonly clasificaciones: ClasificacionesEfectivas;
+    readonly clasificaciones: ClasificacionConfirmada007;
     readonly consultas: ConsultasConfirmadas007;
   }) {}
 
@@ -33,14 +33,21 @@ export class ConfirmarBusquedaAsistida {
     const { tipo, criterio } = entrada;
     if ((tipo !== 'servicios' && tipo !== 'prestadores') || !criterio || (criterio.filtro !== 'categoria' && criterio.filtro !== 'especialidad')
         || typeof criterio.clasificacionId !== 'string') throw datosInvalidos();
-    const filtros = normalizarFiltros({
+    const originales = normalizarFiltros({
       [criterio.filtro]: criterio.clasificacionId, distrito: entrada.distrito, disponibilidad: entrada.disponibilidad, pagina: entrada.pagina, tamano: entrada.tamano,
     });
-    const id = filtros.categoria ?? filtros.especialidad;
+    const { categoria, especialidad, ...resto } = originales;
+    const id = categoria ?? especialidad;
     if (!id) throw datosInvalidos();
     return this.d.uow.ejecutar(async tx => {
       await this.d.revision.bloquear(tx, 'compartido');
-      if (!(await this.d.clasificaciones.efectivamenteActivas(tx, [id])).has(id)) throw noVigente007();
+      const nivel = await this.d.clasificaciones.nivelActivo(tx, id);
+      if (nivel === null) throw noVigente007();
+      // RF09: el filtro de la propuesta identifica la selección original. Solo la jerarquía oficial y
+      // la pestaña determinan si consultar la clasificación del servicio o la especialidad del perfil.
+      const filtros = tipo === 'prestadores' && nivel === 2
+        ? { ...resto, especialidad: id }
+        : { ...resto, categoria: id };
       const pagina = { pagina: filtros.pagina, tamano: filtros.tamano };
       if (tipo === 'servicios') {
         const r = await this.d.consultas.buscarServicios(filtros, tx);

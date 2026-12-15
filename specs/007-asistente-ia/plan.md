@@ -112,3 +112,7 @@ En esta fase se comprobó que los seis contratos previos coinciden con sus espej
 | Dependencia de proveedor en pruebas o gasto no autorizado | CI usa simuladores. D-705 real, gastos e implementación requieren autorización separada. Ninguna activación automática de modalidad de pago. |
 
 No hay decisiones de producto que deban reabrirse para este plan. Quedan comprobaciones de integración con el proveedor y una decisión operativa de retención antes de usuarios reales. El diseño puede verificarse con simuladores aun si un requisito de habilitación externa no se cumple.
+
+## Corrección INC-007-05 · RF09 / FR-706
+
+Mantener el contrato HTTP, el criterio original de la propuesta y los predicados SQL públicos. Obtener el nivel junto con la comprobación de actividad bajo el bloqueo compartido de revisión. Aplicar el filtro por tipo de resultado en la confirmación. La pantalla ya traduce los selectores manuales y envía intacta la alternativa asistida. Verificar las rutas HTTP sobre PostgreSQL desechable y el cambio de pestañas en navegador con intérprete simulado. Sin migraciones ni llamadas externas.
